@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="invoice_report" pageWidth="800" pageHeight="842" columnWidth="760" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="20f0b7a9-a98c-4f88-9405-2e33e15904bb">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="46"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\PC\\git\\crmbackend\\src\\main\\resources\\report\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[]]>
+	</queryString>
+	<field name="staticDetail" class="java.lang.Object"/>
+	<field name="customerDTO" class="java.lang.Object"/>
+	<field name="invoiceSender" class="java.lang.Object"/>
+	<field name="createdDate" class="java.lang.String"/>
+	<field name="internalCosts" class="java.util.List"/>
+	<field name="routes" class="java.util.List"/>
+	<field name="sumOfCost" class="java.lang.Double"/>
+	<field name="sumOfInternalCost" class="java.lang.Double"/>
+	<field name="logisticProfit" class="java.lang.Double"/>
+	<variable name="sumOfInvoice" class="java.lang.Double" resetType="None">
+		<variableExpression><![CDATA[$F{sumOfCost}+$F{sumOfInternalCost}+$F{logisticProfit}]]></variableExpression>
+	</variable>
+	<variable name="strSumOfCost" class="java.lang.String" resetType="None">
+		<variableExpression><![CDATA[$V{sumOfInvoice}.toString()+"₮"]]></variableExpression>
+	</variable>
+	<variable name="strLogisticProfit" class="java.lang.String" resetType="None">
+		<variableExpression><![CDATA[$F{logisticProfit}.toString()+"₮"]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="270" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="0" width="150" height="43" uuid="2edb3683-2f39-41d5-be08-bd15ad61fb53"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="14" isBold="false" isItalic="false"/>
+				</textElement>
+				<text><![CDATA[Үнийн санал]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="264" y="11" width="212" height="18" uuid="a48cda1b-7295-4dd4-b268-9d55f3dab4e0"/>
+				<textElement textAlignment="Center">
+					<font fontName="DejaVu Sans" size="14" isBold="false" isItalic="false" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[САН ТРАНС ЛОЖИСТИК ХХК]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="174" y="29" width="384" height="20" uuid="1081c762-2a07-4362-a57f-45ed14828684"/>
+				<textElement textAlignment="Center">
+					<font fontName="DejaVu Sans" size="12"/>
+				</textElement>
+				<text><![CDATA[Тээвэр ложистикийн цогц үйлчилгээ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="49" width="760" height="20" uuid="4d10dfde-ea00-497e-b9ee-6683b120707c"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans"/>
+				</textElement>
+				<text><![CDATA[Улаанбаатар хот, Хан-Уул дүүрэг, 1-р хороо 17041, Богд Жавзандамбын гудамж 17- 5]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="599" y="69" width="161" height="20" uuid="4003b930-c2e6-4910-8efd-b0b1d2ad65ee"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Утас: 976-70077002]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="599" y="89" width="161" height="21" uuid="0683ad1a-9b53-4f3e-9978-0c8ef5bf477a"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Факс: 976-70077002]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="599" y="110" width="161" height="21" uuid="114b7629-de6e-4960-b629-58da98bfea86"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Вэб: www.stl.mn]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="111" y="226" width="291" height="20" uuid="cb85c955-80ce-41ce-86b4-1665cf2c5c17"/>
+				<textElement>
+					<font fontName="DejaVu Sans" isBold="true"/>
+				</textElement>
+			</textField>
+			<textField>
+				<reportElement x="110" y="206" width="289" height="20" uuid="244e43d8-0c32-4920-8330-6a3939bc1181"/>
+				<textElement>
+					<font fontName="DejaVu Sans" isBold="true"/>
+				</textElement>
+			</textField>
+			<textField>
+				<reportElement x="111" y="247" width="291" height="20" uuid="f37a10c6-f508-48e4-8efa-e25f98ea5f46"/>
+				<textElement>
+					<font fontName="DejaVu Sans" isBold="true"/>
+				</textElement>
+			</textField>
+			<staticText>
+				<reportElement x="-2" y="187" width="112" height="20" uuid="3cc6c0b3-2ce0-42c3-8c7c-e80536aa7822"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans"/>
+				</textElement>
+				<text><![CDATA[Нэр:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1" y="206" width="111" height="20" uuid="9eab086c-ae83-47d2-b20f-4e6e55f25217"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans"/>
+				</textElement>
+				<text><![CDATA[Хаяг:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="-1" y="226" width="111" height="20" uuid="cf165b7e-0b19-474b-b0c2-3a7e25294b40"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans"/>
+				</textElement>
+				<text><![CDATA[Утас:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="-1" y="246" width="111" height="20" uuid="3cf3ff44-c568-483b-9f72-4c70cb4455db"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans"/>
+				</textElement>
+				<text><![CDATA[Факс:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="545" y="187" width="213" height="20" uuid="d71ac263-e453-40da-a27f-5229ece0a04d"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans" isBold="true"/>
+				</textElement>
+			</textField>
+			<textField>
+				<reportElement x="545" y="227" width="213" height="20" uuid="0d174e52-ddac-4474-b58e-41f6e300f53c"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans" isBold="true"/>
+				</textElement>
+			</textField>
+			<textField>
+				<reportElement x="545" y="207" width="213" height="20" uuid="dd23b856-7bb5-4aef-96e8-768ed9629862"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans" isBold="true"/>
+				</textElement>
+			</textField>
+			<staticText>
+				<reportElement x="445" y="187" width="100" height="20" uuid="8fa94bc0-9173-4e20-8f05-218a784b58e1"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans"/>
+				</textElement>
+				<text><![CDATA[Нэр:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="445" y="207" width="100" height="20" uuid="b312681d-ec31-45da-bd91-c7eedd918e9e"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans"/>
+				</textElement>
+				<text><![CDATA[Утас:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="445" y="227" width="100" height="20" uuid="e9d7dcb8-d267-4111-971f-5c2584dcbf0d"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans"/>
+				</textElement>
+				<text><![CDATA[И-мэйл:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1" y="154" width="109" height="20" uuid="71acf762-1da0-43c3-bb06-d2c496cb6c07"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="12" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Захиалагч :]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="599" y="131" width="162" height="20" uuid="e74281f8-9b4c-4aec-b605-11774bc78fb8"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="DejaVu Sans" size="10" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{createdDate}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="462" y="154" width="296" height="20" uuid="0b830d0b-8948-4564-a60b-60648988bc6b"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans" size="12" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Үнийн санал  боловсоруулсан:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="110" y="186" width="289" height="20" uuid="28ae02a2-fa88-491f-8f0c-75fc526e6087"/>
+				<textFieldExpression><![CDATA[$F{staticDetail}.customerOrgAddress()]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<detail>
+		<band height="280" splitType="Stretch">
+			<subreport>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="47" width="759" height="45" uuid="770d0715-def3-4aa3-998e-129258da021e"/>
+				<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource($F{internalCosts})]]></dataSourceExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "invoice_internal_cost.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="1" y="149" width="759" height="45" uuid="a10203b5-cffe-4b40-88a9-83b29cb381bc"/>
+				<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource($F{routes})]]></dataSourceExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "invoice_route_report.jasper"]]></subreportExpression>
+			</subreport>
+			<staticText>
+				<reportElement positionType="Float" x="25" y="206" width="474" height="20" uuid="813ddbec-b976-47f5-8a9f-bb4d9b54b3b5"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Нийт нэхэмжилэх = (Тээвэрлэлтийн зардал + Дотоод зардал + Ашиг) :]]></text>
+			</staticText>
+			<textField>
+				<reportElement positionType="Float" x="499" y="206" width="261" height="20" uuid="4afbe7f2-93cc-485d-a610-2ecc4dd78d9e"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{strSumOfCost}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement positionType="Float" x="1" y="198" width="758" height="1" uuid="edcbbdb3-a4bf-4a0f-9481-404cf873a800"/>
+			</line>
+			<staticText>
+				<reportElement positionType="Float" x="0" y="93" width="348" height="16" isRemoveLineWhenBlank="true" uuid="8fee8f9f-655c-4519-be76-48143f99b36b"/>
+				<textElement>
+					<font fontName="DejaVu Sans" size="12" isUnderline="true"/>
+				</textElement>
+				<text><![CDATA[Тооцоолсон ашиг]]></text>
+			</staticText>
+			<line>
+				<reportElement positionType="Float" x="502" y="109" width="258" height="1" uuid="d0e05ade-3754-4c8c-b9d3-d77c904756e9"/>
+			</line>
+			<staticText>
+				<reportElement positionType="Float" x="502" y="119" width="100" height="20" uuid="613bc9f7-8e74-46c6-8826-3b0dc4152d70"/>
+				<textElement>
+					<font fontName="DejaVu Sans" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Нийт ашиг:]]></text>
+			</staticText>
+			<textField>
+				<reportElement positionType="Float" x="602" y="119" width="159" height="20" uuid="b391311c-040b-46f1-a392-488c683cfbcb"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{strLogisticProfit}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="34" width="760" height="1" uuid="055faeee-e332-4b84-9303-418b52e7e27c"/>
+			</line>
+			<staticText>
+				<reportElement x="-1" y="2" width="111" height="20" uuid="3456eeee-77db-4283-ab7f-6fe2d699ae6e"/>
+				<textElement textAlignment="Right">
+					<font fontName="DejaVu Sans"/>
+				</textElement>
+				<text><![CDATA[И-мэйл:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="112" y="2" width="291" height="20" uuid="f8038500-5c62-41e8-b905-ae4869727371"/>
+				<textElement>
+					<font fontName="DejaVu Sans" isBold="true"/>
+				</textElement>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

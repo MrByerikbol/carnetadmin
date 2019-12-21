@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="doctor_main_report" language="groovy" pageWidth="1600" pageHeight="6000" columnWidth="1560" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="e050934c-092b-48b9-8b82-cafef29e6cf6">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<field name="driver_name" class="java.lang.String"/>
+	<field name="avg_km" class="java.lang.Double"/>
+	<field name="avg_min" class="java.lang.Double"/>
+	<field name="call_urgent" class="java.lang.Integer"/>
+	<field name="call_urgent_20" class="java.lang.Integer"/>
+	<field name="call_normal" class="java.lang.Integer"/>
+	<field name="call_normal_20" class="java.lang.Integer"/>
+	<field name="wait_20" class="java.lang.Integer"/>
+	<field name="wait_40" class="java.lang.Integer"/>
+	<field name="wait_60" class="java.lang.Integer"/>
+	<field name="wait_600" class="java.lang.Integer"/>
+	<field name="serve_20" class="java.lang.Integer"/>
+	<field name="serve_40" class="java.lang.Integer"/>
+	<field name="serve_60" class="java.lang.Integer"/>
+	<field name="serve_600" class="java.lang.Integer"/>
+	<field name="total_sec" class="java.lang.Double"/>
+	<title>
+		<band height="20" splitType="Stretch">
+			<staticText>
+				<reportElement x="629" y="0" width="291" height="20" uuid="88d51599-8041-46a3-9236-1a11a84a8fa6"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Хяналтын тайлан]]></text>
+			</staticText>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="35" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="15" width="168" height="20" uuid="81860d28-9c6c-4f99-b9b3-512331b96aa5"/>
+				<text><![CDATA[Жолооч]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="168" y="15" width="61" height="20" uuid="1ef94c6e-2b56-4d06-9528-7bee0a636213"/>
+				<text><![CDATA[Дундаж км]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="229" y="15" width="63" height="20" uuid="940b065a-6fd9-4575-b7ac-2c75c3c3e4e4"/>
+				<text><![CDATA[Дун/хуг]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="292" y="15" width="100" height="20" uuid="bb93064e-5610-445b-850b-9e2bc583e21f"/>
+				<text><![CDATA[Яаралтай дуудлага]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="392" y="15" width="163" height="20" uuid="1e1c16d3-07d4-47b9-bc12-f8ab255f9068"/>
+				<text><![CDATA[Яаралтай дуулагын 20 минут]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="555" y="15" width="100" height="20" uuid="4f025983-080d-4c4c-9e88-de1a4bbe5163"/>
+				<text><![CDATA[Энгийн дуудлага]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="655" y="15" width="100" height="20" uuid="c119815f-cd90-468c-ace7-5a90f7b0a10a"/>
+				<text><![CDATA[Энгийн дуудлага 20]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="755" y="15" width="57" height="20" uuid="5deb0b6d-f6bb-4670-8c33-f518165959f9"/>
+				<text><![CDATA[Хүлээлт 20]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="812" y="15" width="58" height="20" uuid="bd34a533-9e47-449f-bab7-8c0e19454436"/>
+				<text><![CDATA[Хүлээлт 40]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="870" y="15" width="72" height="20" uuid="44119efc-e0fe-4acc-8955-143b44790578"/>
+				<text><![CDATA[Хүлээлт 60]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="942" y="15" width="72" height="20" uuid="518a5ec0-1dc7-4c02-9af6-853edfe27f5e"/>
+				<text><![CDATA[Хүлээлт > 60]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1014" y="15" width="70" height="20" uuid="0bd12d7c-0355-4f19-b474-560af6d76222"/>
+				<text><![CDATA[Үзлэг 20]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1084" y="15" width="61" height="20" uuid="12a3a334-3dad-48d6-ad63-93aa0c0ad9e7"/>
+				<text><![CDATA[Үзлэг 40]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1145" y="15" width="65" height="20" uuid="9868481b-7214-41b4-85fa-565d15287a7b"/>
+				<text><![CDATA[Үзлэг 60]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1210" y="15" width="67" height="20" uuid="dc36fe78-aaed-404f-b49a-21043f34abc2"/>
+				<text><![CDATA[Үзлэг > 60]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1277" y="15" width="100" height="20" uuid="5a9dc9f5-25c2-49cf-a2a5-8f89a44230e0"/>
+				<text><![CDATA[Нийт хугацаа]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="40">
+			<textField>
+				<reportElement x="0" y="0" width="168" height="20" uuid="aa6a0449-2018-4fbf-b098-a4d5e262d2bb"/>
+				<textFieldExpression><![CDATA[$F{driver_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="168" y="0" width="61" height="20" uuid="72f9e7ce-3191-45b0-be09-4248ae2d1c48"/>
+				<textFieldExpression><![CDATA[$F{avg_km}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="229" y="0" width="63" height="20" uuid="4c710ac3-007b-4be5-8f11-32796491f20a"/>
+				<textFieldExpression><![CDATA[$F{avg_min}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="292" y="0" width="100" height="20" uuid="ee9cac74-5112-4308-b723-fd7e9611790b"/>
+				<textFieldExpression><![CDATA[$F{call_urgent}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="392" y="0" width="163" height="20" uuid="50753e44-7b5e-4f81-8b1d-32b0af3e0a0c"/>
+				<textFieldExpression><![CDATA[$F{call_urgent_20}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="555" y="0" width="100" height="20" uuid="ff0688c7-3271-4256-b0de-8bf526b78151"/>
+				<textFieldExpression><![CDATA[$F{call_normal}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="655" y="0" width="100" height="20" uuid="d0440979-116d-45a0-9bc2-c000f91212cc"/>
+				<textFieldExpression><![CDATA[$F{call_normal_20}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="755" y="0" width="57" height="20" uuid="05a7f3a5-c8f4-4ff6-8e59-1cc22f53cedc"/>
+				<textFieldExpression><![CDATA[$F{wait_20}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="812" y="0" width="58" height="20" uuid="f63f8fae-1951-40b2-9b3a-ca64a640733b"/>
+				<textFieldExpression><![CDATA[$F{wait_40}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="870" y="0" width="72" height="20" uuid="857eab16-ba91-4863-b4ce-180408da0417"/>
+				<textFieldExpression><![CDATA[$F{serve_60}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="942" y="0" width="72" height="20" uuid="6c351e2d-318f-4f59-8a60-5263f7442b74"/>
+				<textFieldExpression><![CDATA[$F{wait_600}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1014" y="0" width="70" height="20" uuid="c757c1e8-00b8-4aa3-a317-328a94b57962"/>
+				<textFieldExpression><![CDATA[$F{serve_20}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1084" y="0" width="61" height="20" uuid="22491c70-ac97-4ab7-ad66-3b56efbe593f"/>
+				<textFieldExpression><![CDATA[$F{serve_40}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1145" y="0" width="65" height="20" uuid="a2e4c995-8dde-491f-8f75-36167dfdc5a6"/>
+				<textFieldExpression><![CDATA[$F{serve_60}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1210" y="0" width="67" height="20" uuid="706df5c8-d30d-40bd-85fd-8ff6498bec07"/>
+				<textFieldExpression><![CDATA[$F{serve_600}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1277" y="0" width="100" height="20" uuid="9cc0321f-359e-4766-9ed3-8f53f0f8a536"/>
+				<textFieldExpression><![CDATA[$F{total_sec}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="34" splitType="Stretch"/>
+	</columnFooter>
+</jasperReport>

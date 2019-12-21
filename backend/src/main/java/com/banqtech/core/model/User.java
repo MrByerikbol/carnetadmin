@@ -1,0 +1,257 @@
+package com.banqtech.core.model;
+import com.banqtech.bay.model.UserLoan;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import javax.persistence.*;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+@Entity
+@Table(name = "banqtechcore_user")
+public class User {
+
+    private Long id;
+    private String username=null;
+    private String password=null;
+    private List<UserRoleRel> vroles = new ArrayList<UserRoleRel>();
+    
+    private String customerId = null;  
+    private String majorid =  null;
+    private String phonenumber = null;
+    /*main fields*/
+    private Date datecreated;
+    private Date datemodified;
+    private String createduser_id;
+    private String branchid =null;    
+    private String lastName = null;
+    private String firstName = null;
+    private String email = null;
+    private String imagepath = null;
+    private int isMailSent=0;
+
+    private List<SDelivery> deliveries;
+    private List<SDelivery> rdeliveries;
+    private List<DeliveryCalculation> deliveryCalculations;
+    
+    //for the baybesik system
+    private List<UserLoan> userLoans ;
+    private double loanLimit;
+    private double loanBalance;
+    private Date lastLoanPaidDate;
+    private Date lastLoanTakeDate;
+    private int userType;
+    
+    @Id
+    @GeneratedValue(strategy= GenerationType.AUTO)
+    public Long getId() {
+        return id;
+    }
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    @Column(name="password")
+    @JsonIgnore
+    public String getPassword() {
+        return password;
+    }
+    public void setPassword(String password) {
+        this.password = password;
+    }
+    @CreationTimestamp
+	@Temporal(TemporalType.TIMESTAMP)
+    @Column(name="datecreated")
+    public Date getDatecreated() {
+        return datecreated;
+    }
+
+    public void setDatecreated(Date datecreated) {
+        this.datecreated = datecreated;
+    }
+    @UpdateTimestamp
+	@Temporal(TemporalType.TIMESTAMP)
+    @Column(name="datemodified")
+    public Date getDatemodified() {
+        return datemodified;
+    }
+
+    public void setDatemodified(Date datemodified) {
+        this.datemodified = datemodified;
+    }
+    
+    @Column(name="createduser_id")
+    public String getCreateduser_id() {
+        return createduser_id;
+    }
+
+    public void setCreateduser_id(String createduser_id) {
+        this.createduser_id = createduser_id;
+    }
+
+    @OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("id asc")
+    public List<UserRoleRel> getVroles() {
+        return vroles;
+    }
+
+    public void setVroles(List<UserRoleRel> vroles) {
+        this.vroles = vroles;
+    }
+    
+    
+	
+	@Column(name="majorid")
+	public String getMajorid() {
+		return majorid;
+	}
+	public void setMajorid(String majorid) {
+		this.majorid = majorid;
+	}
+	@Column(name="phonenumber")
+	public String getPhonenumber() {
+		return phonenumber;
+	}
+	public void setPhonenumber(String phonenumber) {
+		this.phonenumber = phonenumber;
+	}
+	
+	@Column(name="branchid")
+	public String getBranchid() {
+		return branchid;
+	}
+	public void setBranchid(String branchid) {
+		this.branchid = branchid;
+	}
+	
+
+	@Column(name="lastname")
+	public String getLastName() {
+		return lastName;
+	}
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+	@Column(name="firstname")
+	public String getFirstName() {
+		return firstName;
+	}
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+	@Column(name="email")
+	public String getEmail() {
+		return email;
+	}
+	public void setEmail(String email) {
+		this.email = email;
+	}
+	@Column(name="image_path")
+	public String getImagepath() {
+		return imagepath;
+	}
+	public void setImagepath(String imagepath) {
+		this.imagepath = imagepath;
+	}
+	
+	@Transient
+	public int getIsMailSent() {
+		return isMailSent;
+	}
+	public void setIsMailSent(int isMailSent) {
+		this.isMailSent = isMailSent;
+	}
+	
+
+	
+	@Column(name="customer_id")
+	public String getCustomerId() {
+		return customerId;
+	}
+	public void setCustomerId(String customerId) {
+		this.customerId = customerId;
+	}
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("id asc")
+	public List<SDelivery> getDeliveries() {
+		return deliveries;
+	}
+	public void setDeliveries(List<SDelivery> deliveries) {
+		this.deliveries = deliveries;
+	}
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="rUser", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("id asc")
+	public List<SDelivery> getRdeliveries() {
+		return rdeliveries;
+	}
+	public void setRdeliveries(List<SDelivery> rdeliveries) {
+		this.rdeliveries = rdeliveries;
+	}
+	
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("id asc")
+	public List<DeliveryCalculation> getDeliveryCalculations() {
+		return deliveryCalculations;
+	}
+	public void setDeliveryCalculations(List<DeliveryCalculation> deliveryCalculations) {
+		this.deliveryCalculations = deliveryCalculations;
+	}
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("id asc")
+	public List<UserLoan> getUserLoans() {
+		return userLoans;
+	}
+	public void setUserLoans(List<UserLoan> userLoans) {
+		this.userLoans = userLoans;
+	}
+	
+	@Column(name="loan_limit")
+	public double getLoanLimit() {
+		return loanLimit;
+	}
+	public void setLoanLimit(double loanLimit) {
+		this.loanLimit = loanLimit;
+	}
+	@Column(name="loan_balance")
+	public double getLoanBalance() {
+		return loanBalance;
+	}
+	public void setLoanBalance(double loanBalance) {
+		this.loanBalance = loanBalance;
+	}
+	@Column(name="last_loan_paid_date")
+	public Date getLastLoanPaidDate() {
+		return lastLoanPaidDate;
+	}
+	public void setLastLoanPaidDate(Date lastLoanPaidDate) {
+		this.lastLoanPaidDate = lastLoanPaidDate;
+	}
+	@Column(name="last_loan_take_date")
+	public Date getLastLoanTakeDate() {
+		return lastLoanTakeDate;
+	}
+	public void setLastLoanTakeDate(Date lastLoanTakeDate) {
+		this.lastLoanTakeDate = lastLoanTakeDate;
+	}
+	@Column(name="user_type")
+	public int getUserType() {
+		return userType;
+	}
+	public void setUserType(int userType) {
+		this.userType = userType;
+	}
+	
+	
+	
+}

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="fleet_total_km_detail" language="groovy" pageWidth="1600" pageHeight="6000" columnWidth="1560" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="3699f958-67ae-4aba-bbb6-424c085a001c">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<field name="caseseq" class="java.lang.String"/>
+	<field name="doctorname" class="java.lang.String"/>
+	<field name="drivername" class="java.lang.String"/>
+	<field name="address" class="java.lang.String"/>
+	<field name="cometime" class="java.lang.String"/>
+	<field name="begintime" class="java.lang.String"/>
+	<field name="endtime" class="java.lang.String"/>
+	<field name="totalkm" class="java.lang.Double"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="20" splitType="Stretch">
+			<staticText>
+				<reportElement x="618" y="0" width="291" height="20" uuid="88d51599-8041-46a3-9236-1a11a84a8fa6"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Явсан замын дэлгэрэнгүй тайлан]]></text>
+			</staticText>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="35" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="15" width="145" height="20" uuid="8227943e-8988-4788-a491-6f8b9c410621"/>
+				<text><![CDATA[Мэд/дугаар]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="145" y="15" width="149" height="20" uuid="f98443f2-52b2-40fa-823e-055c441fc015"/>
+				<text><![CDATA[Эмч]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="294" y="15" width="164" height="20" uuid="cf5407fc-c96e-4a22-9f16-3f9edadc91ca"/>
+				<text><![CDATA[drivername]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="458" y="15" width="160" height="20" uuid="92f6a677-b7ac-4f98-adaa-a1d43c93c2fe"/>
+				<text><![CDATA[Хаяг]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="621" y="15" width="144" height="20" uuid="693d19d1-dc19-428a-b0fe-ebe6549430d6"/>
+				<text><![CDATA[Эхэлсэн]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="765" y="15" width="144" height="20" uuid="65690120-3a7f-4a91-975a-eebc0670c855"/>
+				<text><![CDATA[Айлд очсон]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="910" y="15" width="150" height="20" uuid="cb884d79-2bdd-4a08-84c2-ce7d0a6c041a"/>
+				<text><![CDATA[Дуссан]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1060" y="15" width="125" height="20" uuid="b1966c77-15c3-47ea-bc83-3fc029a3955c"/>
+				<text><![CDATA[Нийт км]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="39" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="145" height="20" uuid="88098100-c17a-4763-85ed-64377eb0324d"/>
+				<textFieldExpression><![CDATA[$F{caseseq}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="145" y="0" width="149" height="20" uuid="63335b81-c50f-4da1-a5cb-2430f375b04b"/>
+				<textFieldExpression><![CDATA[$F{doctorname}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="294" y="0" width="164" height="20" uuid="c7b69fad-a33d-40c4-98ac-0b8e368db193"/>
+				<textFieldExpression><![CDATA[$F{drivername}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="458" y="0" width="160" height="20" uuid="2ffbb6ef-81d7-4649-8a62-94099d7cec9c"/>
+				<textFieldExpression><![CDATA[$F{address}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="621" y="0" width="144" height="20" uuid="57d0dfa1-687d-4388-8885-65c142fba3e2"/>
+				<textFieldExpression><![CDATA[$F{begintime}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="765" y="0" width="144" height="20" uuid="cd446823-bfae-494c-a068-68fb811d7a9b"/>
+				<textFieldExpression><![CDATA[$F{cometime}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="909" y="0" width="151" height="20" uuid="7b439ed2-3af3-490e-95c9-63e0fcc010b6"/>
+				<textFieldExpression><![CDATA[$F{endtime}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1060" y="0" width="125" height="20" uuid="7c780a49-5bac-4f38-a161-7201097a891c"/>
+				<textFieldExpression><![CDATA[$F{totalkm}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="54" splitType="Stretch"/>
+	</pageFooter>
+</jasperReport>

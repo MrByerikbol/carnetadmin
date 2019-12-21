@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="fleet_people_count_detail" language="groovy" pageWidth="1600" pageHeight="6000" columnWidth="1560" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="3b1ee201-c037-4e4b-acf9-2881436b309f">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="723"/>
+	<property name="ireport.y" value="0"/>
+	<field name="govcode" class="java.lang.String"/>
+	<field name="caseseq" class="java.lang.String"/>
+	<field name="date" class="java.lang.String"/>
+	<field name="doctorname" class="java.lang.String"/>
+	<field name="drivername" class="java.lang.String"/>
+	<field name="patientname" class="java.lang.String"/>
+	<field name="khrcd" class="java.lang.String"/>
+	<field name="etcaddr" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="20" splitType="Stretch">
+			<staticText>
+				<reportElement x="636" y="0" width="291" height="20" uuid="88d51599-8041-46a3-9236-1a11a84a8fa6"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Иргэнд үйлчилсэн хураангуй тайлан]]></text>
+			</staticText>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="35" splitType="Stretch">
+			<staticText>
+				<reportElement x="0" y="15" width="169" height="20" uuid="107c8ef1-0437-4c4b-881f-ad95d0d4cff4"/>
+				<text><![CDATA[Улсын дугаар]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="169" y="15" width="194" height="20" uuid="c14fda91-16d7-44ad-aede-5ff462113fd3"/>
+				<text><![CDATA[Мэдээлэлийн дугаар]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="363" y="15" width="202" height="20" uuid="6fc6af61-882b-431c-8d6d-95fc3c697ec0"/>
+				<text><![CDATA[Огноо]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="565" y="15" width="196" height="20" uuid="16194842-0c7b-44a7-87c0-93620ce3512c"/>
+				<text><![CDATA[Эмч]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="761" y="15" width="196" height="20" uuid="d773b3ef-2314-4c51-a60b-b103d17ca85e"/>
+				<text><![CDATA[Жолооч]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="957" y="15" width="217" height="20" uuid="654ad105-b224-4c8b-911a-dec9e2b8742d"/>
+				<text><![CDATA[Өвчтөн]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1174" y="15" width="102" height="20" uuid="90345292-b9ad-4bb3-988b-ea5b407cc8d4"/>
+				<text><![CDATA[Хороо]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="1276" y="15" width="284" height="20" uuid="af2b72aa-f1d9-4cfb-85e6-0b278f45b343"/>
+				<text><![CDATA[Хаяг]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="32" splitType="Stretch">
+			<textField>
+				<reportElement x="0" y="0" width="169" height="20" uuid="8f41f0fd-283a-4821-b4a0-20888aeb4dc1"/>
+				<textFieldExpression><![CDATA[$F{govcode}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="169" y="0" width="194" height="20" uuid="20fcaf50-e671-4498-8bbf-c992bba73e8c"/>
+				<textFieldExpression><![CDATA[$F{caseseq}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="363" y="0" width="202" height="20" uuid="975ba2e0-9874-41d1-9a1c-55451af0dd07"/>
+				<textFieldExpression><![CDATA[$F{date}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="565" y="0" width="196" height="20" uuid="44641d8b-e9ec-42e7-91d7-2dce1a940b00"/>
+				<textFieldExpression><![CDATA[$F{doctorname}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="761" y="0" width="196" height="20" uuid="d68da4b3-4eb9-4364-8d4c-d7f5469d8035"/>
+				<textFieldExpression><![CDATA[$F{drivername}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="957" y="0" width="217" height="20" uuid="ddf14324-6110-48c1-993b-b0a137403259"/>
+				<textFieldExpression><![CDATA[$F{patientname}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1174" y="0" width="102" height="20" uuid="901f2264-e7da-4bc8-9e73-907422edf339"/>
+				<textFieldExpression><![CDATA[$F{khrcd}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="1276" y="0" width="284" height="20" uuid="cc19c824-76fc-427f-9fae-55801f0a8013"/>
+				<textFieldExpression><![CDATA[$F{etcaddr}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="48" splitType="Stretch"/>
+	</pageFooter>
+</jasperReport>
