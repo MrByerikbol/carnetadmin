@@ -9,7 +9,12 @@ public class UserDTO implements Serializable{
 	String userPhone;
 	String userEmail;
 	long userRoleId ;
-	public UserDTO(long userId, String firstName, String lastName, String userPhone, String userEmail,long roleId) {
+	int userType;
+	double loanLimit;
+	
+	public UserDTO(long userId, String firstName, 
+			String lastName, String userPhone, 
+			String userEmail,long roleId,int userType,double loanLimit) {
 		super();
 		this.userId = userId;
 		this.firstName = firstName;
@@ -17,5 +22,8 @@ public class UserDTO implements Serializable{
 		this.userPhone = userPhone;
 		this.userEmail = userEmail;
 		this.userRoleId=roleId;
+		this.userType=userType;
+		this.loanLimit=loanLimit;
+		
 	}
 }

@@ -1,17 +1,19 @@
 package com.banqtech.core.dao;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
-import com.banqtech.core.model.Menu;
-import com.banqtech.core.model.Role;
-import com.banqtech.core.model.RoleMenuRel;
+import java.util.ArrayList;
+import java.util.List;
+
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
-import java.util.ArrayList;
-import java.util.List;
+import javax.transaction.Transactional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import com.banqtech.core.model.Menu;
+import com.banqtech.core.model.Role;
+import com.banqtech.core.model.RoleMenuRel;
 @Transactional
 @Repository("banqtechcoredao")
 public class BantechCoreDAOImpl implements BanqtechCoreDAO {
@@ -70,6 +72,7 @@ public class BantechCoreDAOImpl implements BanqtechCoreDAO {
             return true;
         }catch(Exception e){
             System.out.println("dao object insert error "+e.getMessage());
+            e.printStackTrace();
             return false;
         }
     }

@@ -23,8 +23,6 @@ import org.springframework.util.LinkedCaseInsensitiveMap;
 
 import com.banqtech.core.config.BanqtechClassLoader;
 import com.banqtech.core.model.DataSourceResult;
-import com.google.gson.Gson;
-
 @Repository("banqtechcorenativedao")
 @SuppressWarnings("rawtypes")
 @Transactional
@@ -80,7 +78,6 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
 	public boolean deleteRecordByMultiParam(String query , Object[] params , int[] types) {
 		try {
 			int rows = jdbctemplate.update(query,params,types);
-			
 			System.out.println(rows + "ROWS REMOVED FROM DATABASE BY MULTI PARAM");
 			return true;
 		}
@@ -431,7 +428,8 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
     }
     public Collection findAll(String query , Object[] params , String rowMapperClassPath) {
     	Class mapperClass = classLoader.getClassByName(rowMapperClassPath); 
-        List resultList = jdbctemplate.query(query, params , new BeanPropertyRowMapper(mapperClass));
+        List resultList = jdbctemplate.query(query, params , 
+        		new BeanPropertyRowMapper(mapperClass));
         return resultList;
     }
     
@@ -462,11 +460,5 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
     		return false;
     	}
     }
-    
-   
-    
-    
-	
-	
 	
 }

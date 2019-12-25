@@ -180,9 +180,12 @@ public class BanqtechCoreSystemController {
     		
     		
     		System.out.println("the new user request is came "+jsonString);
+    		
     		JSONObject obj = new JSONObject(jsonString);
         	if(!obj.isNull("userPhone") && !obj.isNull("userEmail") &&
-        			!obj.isNull("userPassword") && !obj.isNull("userRoleId") && !obj.isNull("userId")) {
+        			!obj.isNull("userPassword") && 
+        			!obj.isNull("userRoleId") && !obj.isNull("userId")) {
+        		
         		
         		long userId = obj.getLong("userId");
         		String usernameAndmail = obj.getString("userEmail");
@@ -210,10 +213,12 @@ public class BanqtechCoreSystemController {
         		String phonenumber = obj.getString("userPhone");
         		long userRoleId = obj.getLong("userRoleId");
         		int userType = obj.getInt("userType");
-        		
+        		double loanLimit = obj.getDouble("loanLimit");
         		User new_user=null;
+        		
         		if(userId==0) {
         			new_user = new User();
+        			//new_user.setId(Long.valueOf(0));
         		}
         		else {
         			String hql="from User where id=?0";
@@ -222,6 +227,8 @@ public class BanqtechCoreSystemController {
         		new_user.setFirstName(firstName);
         		new_user.setLastName(lastName);
         		new_user.setUserType(userType);
+        		new_user.setLoanLimit(loanLimit);
+        		
         		new_user.setPhonenumber(phonenumber);
         		if(password!=null)
         			new_user.setPassword(password);
@@ -229,8 +236,8 @@ public class BanqtechCoreSystemController {
 
     			new_user.setUsername(usernameAndmail);
     			new_user.setEmail(usernameAndmail);
-        		System.out.println("before new user");
-        		if(new_user.getId()==0) {
+        		if(new_user.getId()==null
+        				|| new_user.getId()==0) {
         			banqtechCoreService.saveObject(new_user);
         		}
         		else {
@@ -252,7 +259,8 @@ public class BanqtechCoreSystemController {
             return "error";
     	}
         catch(Exception e) {
-        	e.printStackTrace();
+        	//e.printStackTrace();
+        	System.err.println("iishee irsen "+e.getMessage());
         	return e.getMessage();
         }
     }
@@ -274,11 +282,14 @@ public class BanqtechCoreSystemController {
 					String lastName = currentUser.getLastName();
 					String userPhone = currentUser.getPhonenumber();
 					String userEmail = currentUser.getEmail();
+					int userType= currentUser.getUserType();
+					double loanLimit = currentUser.getLoanLimit();
 					String singleFieldQuery = "select role_id from banqtechcore_userrolerel where user_id=? ";
 					long userRoleId 
 						= Integer.parseInt(banqtechCoreService.getCurrentFieldQuery(singleFieldQuery, new Object[] {sUserId}));
 					
-					return new Gson().toJson(new UserDTO(sUserId,firstName,lastName,userPhone,userEmail,userRoleId));
+					return new Gson().toJson(new UserDTO(sUserId,firstName,
+							lastName,userPhone,userEmail,userRoleId,userType,loanLimit));
 					
 					
 				}
@@ -289,7 +300,7 @@ public class BanqtechCoreSystemController {
 			}
 			
     	}
-    	return new Gson().toJson(new UserDTO(0,"","","","",0));
+    	return new Gson().toJson(new UserDTO(0,"","","","",0,0,0));
     }
     @RequestMapping(value="/deleterecord",method=RequestMethod.POST)
     public void deleteRecods(@RequestBody String jsonStr) throws Exception {

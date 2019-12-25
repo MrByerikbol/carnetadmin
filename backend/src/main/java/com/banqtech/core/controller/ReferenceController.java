@@ -44,22 +44,33 @@ public class ReferenceController {
 		 }
 		 if(type==2) {
 			 query = " select \r\n" + 
-			 		"	u.id as value , \r\n" + 
+			 		"	u.id as value , \r\n" +
+			 		"	u.phonenumber as phoneNumber , \r\n" +
+			 		"	u.lastname as lastName , \r\n" +
+			 		"	u.loan_limit as loanLimit , \r\n" +
+			 		"	u.email as eMail , \r\n" +
 			 		"	u.firstname as text \r\n" + 
 			 		"		from banqtechcore_user u \r\n" + 
 			 		"		left join banqtechcore_userrolerel rel on u.id = rel.user_id\r\n" + 
 			 		"		left join banqtechcore_role r on rel.role_id = r.id \r\n" + 
 			 		"		\r\n" + 
-			 		"		where r.name = 'DELIVERY'\r\n" + 
+			 		"		where r.name = 'CLIENT' and u.user_type=1\r\n" +
+			 		
 			 		"			group by u.id order by u.firstname ";
 		 }
 		 if(type==3) {
 			 query = " select id as value , defination as text from banqtechcore_role order by id ";
 		 }
 		 if(type==4) {
-			 query = " select id as value , product_name as text , product_price as productPrice"
-			 		+ " from del_delivery_product group by id order by product_name  ";
+			 query = "  select \n" + 
+			 		" p.id as value , \n" + 
+			 		" p.product_name as text , \n" + 
+			 		" p.product_out_price as productPrice\n" + 
+			 		"	from del_delivery_product p\n" + 
+			 		"	left join bay_product_category c on c.id = p.cat_id\n" + 
+			 		"		where upper(c.cat_name)!=upper('PVH') group by p.id order by p.product_name  ";
 		 }
+		 
 		 //hurgegchiin jagsaalt
 		 if(type==5) {
 			 query = " select\r\n" + 
@@ -87,6 +98,32 @@ public class ReferenceController {
 			 		+ " cat_name as catName"
 			 		+ " from bay_product_category order by cat_name  ";
 		 }
+		 if(type==8) {
+			 query = "  select \n" + 
+			 		" p.id as value , \n" + 
+			 		" p.product_name as text , \n" + 
+			 		" p.product_out_price as productPrice\n" + 
+			 		"	from del_delivery_product p\n" + 
+			 		"	left join bay_product_category c on c.id = p.cat_id\n" + 
+			 		"		where upper(c.cat_name)=upper('PVH') group by p.id order by p.product_name  ";
+		 }
+		 if(type==9) {
+			// System.out.println("the wareHouses got from db ");
+			 query = " select \n" + 
+			 		" id as wareHouseId , \n" + 
+			 		" warehouse_name as wareHouseName \n" + 
+			 		" from del_warehouse group by id  order by warehouse_name  ";
+		 }
+		 if(type==10) {//aguulahuudiin etsesiin uldegdel ybuulj bui reference api
+			 			//tiimch zuv shiidel bish zaaval ergej harah heregtei
+			// System.out.println("the wareHouses got from db ");
+			 query = " select \n" + 
+			 		"	warehouse_id as wareHouseId ,\n" + 
+			 		"	product_id as productId , \n" + 
+			 		"	product_count as productCount \n" + 
+			 		"from bay_warehouse_product_static_rel group by id  ";
+		 }
+		 
 		 result = banqtechCoreService.getNativeList(query, null);
 		 return new Gson().toJson(result);
 	 }
@@ -150,6 +187,61 @@ public class ReferenceController {
 		 }	 
 		 return "success";
 	 } 
+	 
+	//hereglegchiin jagsaalt avah api
+	 @RequestMapping(value="/userlist",method=RequestMethod.POST)
+	 public Object getUserslist(@RequestBody String ctx) {
+		 try {
+			 //System.out.println("ctx "+ctx);
+			 JSONObject ctxObj = new JSONObject(ctx);
+			 int perPage = ctxObj.getInt("perPage");
+			 int currentPage = ctxObj.getInt("currentPage");
+			 int beginPage = (currentPage-1)*perPage;
+			 
+			 String filter=ctxObj.getString("filter");
+			 String filterQuery = null;
+			 
+			 if(!filter.trim().isEmpty()) {
+				 filterQuery = " where UPPER(u.firstname) like UPPER('"+filter+"%') or "
+				 		+ " UPPER(u.username) like UPPER('"+filter+"%') or "
+				 		+ " UPPER(u.phonenumber) like UPPER('"+filter+"%') ";
+				 
+			 }
+			 
+			 //System.out.println(beginPage + " " +perPage);
+			 String query = " select \r\n" + 
+					"	u.id as userId , \r\n" +
+			 		"	u.firstname as firstName , \r\n" + 
+			 		"	u.lastName as lastName , \r\n" + 
+			 		"	u.username as userName , \r\n" + 
+			 		"	u.phonenumber as phoneNumber,\r\n" + 
+			 		"	u.email as userEmail ,\r\n" + 
+			 		"	r.defination as roleName \r\n" + 
+			 		"	from banqtechcore_user u \r\n" + 
+			 		"	left join banqtechcore_userrolerel rel on u.id = rel.user_id\r\n" + 
+			 		"	left join banqtechcore_role r on rel.role_id=r.id\r\n";
+			 
+			if(filterQuery!=null) {
+				query=query+filterQuery;
+			}
+			 
+			 
+			 String recordQuery = query+"	GROUP BY u.id order by u.id desc limit ? , ?"; 		
+			 
+			 List resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
+			 String countQuery = "select count(*) from ("+query+") t";
+			 
+			 long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);
+			 
+			 return new GridDataDTO(resultList,recordCount);
+			 
+		 }
+		 catch(Exception e) {
+			 System.err.println(e.getMessage());
+			 return null;
+		 }
+	 }
+	 
 	 @RequestMapping(value="/recordcount",method=RequestMethod.POST)
 	 public long getRecordCount(@RequestBody String ctx) {
 		 try {

@@ -10,7 +10,8 @@ public class SpringBootVuejsApplication extends SpringBootServletInitializer{
 	private static Logger logger = LogManager.getLogger(SpringBootVuejsApplication.class);
 	
 	public static void main(String[] args) {	
-		logger.info("hey joloochoo ");
+		logger.info("la illah ila Allah Muhammad rasul allah . "
+				+ " Osi kunge jetkizgen Allah tagala sheksiz rizamin . ");
 		SpringApplication.run(SpringBootVuejsApplication.class, args);
 	}
 }

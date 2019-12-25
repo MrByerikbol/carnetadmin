@@ -1,14 +1,13 @@
 
 package com.banqtech.core.service;
-import com.banqtech.core.dao.BanqtechCoreDAO;
-import com.banqtech.core.dao.BanqtechCoreNativeDAO;
-import com.banqtech.core.dto.LoginedUserDTO;
-import com.banqtech.core.dto.LoginedUserRoleDTO;
-import com.banqtech.core.model.ClientMenu;
-import com.banqtech.core.model.DataSourceResult;
-import com.banqtech.core.model.Menu;
-import com.banqtech.core.model.User;
-import com.banqtech.core.model.UserRoleRel;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+
+import javax.transaction.Transactional;
+
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -18,12 +17,16 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+
+import com.banqtech.core.dao.BanqtechCoreDAO;
+import com.banqtech.core.dao.BanqtechCoreNativeDAO;
+import com.banqtech.core.dto.LoginedUserDTO;
+import com.banqtech.core.dto.LoginedUserRoleDTO;
+import com.banqtech.core.model.ClientMenu;
+import com.banqtech.core.model.DataSourceResult;
+import com.banqtech.core.model.Menu;
+import com.banqtech.core.model.User;
+import com.banqtech.core.model.UserRoleRel;
 @Service
 @Transactional
 public class BanqtechCoreService {

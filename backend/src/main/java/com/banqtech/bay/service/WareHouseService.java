@@ -177,7 +177,13 @@ public class WareHouseService {
 			
 		}
 	}
-	
+	/**
+	 * aguulahiin etsessin uldegdeliig avah api
+	 * @author Byerikbol Timur 
+	 * date  :  2019-12-24 Baybesik
+	 * @param ctx bootstrap vue tableiin undsen argumentuud json bdlaar irne 
+	 * @return aguulahiin etsesiin uldegdeliig baraa baraagaar n ybuulna
+	 */
 	@Transactional
 	public GridDataDTO getWareHouseProductStaticList(String ctx) {
 		try {
@@ -235,6 +241,53 @@ public class WareHouseService {
 			 return null;
 		 }
 	}
+	
+	
+	/**
+	 * tuhain baraanii aguulahiin uldegdel avah api
+	 * @author Byerikbol Timur 
+	 * date  :  2019-12-24 Baybesik
+	 * @param wareHouseId aguulahiin id 
+	 * @param productId baraanii id 
+	
+	 * @return herev aldaa uusvel 0 ugui bol baraanii uldegdeliig butsaana 
+	 */
+	@Transactional
+	public long getParticularWarehouseParticularProduct(long wareHouseId ,
+			long productId) {
+		try {
+			 if(wareHouseId > 0 && productId>0) {
+				 logger.info("aguulahiin etsesiin uldegdel avah api "+wareHouseId + " productId : " +productId);
+				 String productLasBalanceQuery = "select product_count"
+				 		+ " from bay_warehouse_product_static_rel where warehouse_id=? and product_id=?";
+				 
+				 String lastBalanceOfProduct = coreService.getCurrentFieldQuery(productLasBalanceQuery,
+						 new Object[] {wareHouseId,productId});
+				 if(lastBalanceOfProduct==null || lastBalanceOfProduct.trim().isEmpty()) {
+					 return 0;
+				 }
+				 return Long.valueOf(lastBalanceOfProduct);
+				 
+			 }
+			 else {
+				 logger.error("baraa esvel aguulah baihgui bna");
+				 return 0;
+			 }
+		}
+		 catch(Exception e) {
+			 logger.error("tuhain baraanii etseiin uldegdiig avah uyed alaa garlaa "+e.getMessage());
+			 return 0;
+		 }
+	}
+	
+	
+	
+	
+	
+	
+	
+	
+	
 	
 	
 }
