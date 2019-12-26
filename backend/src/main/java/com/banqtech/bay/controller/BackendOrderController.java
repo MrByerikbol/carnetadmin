@@ -1,8 +1,9 @@
 package com.banqtech.bay.controller;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -31,12 +32,14 @@ public class BackendOrderController {
 	 BackendOrderService orderService;
 	 @Autowired 
 	 WareHouseService wareHouseService;
+	 private static Logger logger = LogManager.getLogger(BackendOrderController.class);
+	 
 	 @RequestMapping(value="/neworder",method=RequestMethod.POST)
 	 public @ResponseBody DeliveryDTO getDeliveryForm(@RequestBody String reqJSON) {
 		 DeliveryDTO delivery=null;
 		 try {
 			 long id = new JSONObject(reqJSON).getLong("deliveryId");
-			 System.out.println("this is super "+id);	
+			 //System.out.println("this is super "+id);	
 			 if(id==0) {
 				 delivery = new DeliveryDTO();
 				 //sDelivery.setDeliveryShopId(String.valueOf(1));
@@ -92,7 +95,7 @@ public class BackendOrderController {
 	  * */
 	 @RequestMapping(value="/getbalance",method=RequestMethod.POST)
 	 public String getLastBalanceOfProduct(@RequestBody String jsonStr) throws Exception{
-		 System.out.println("the request came from client");
+		 //System.out.println("the request came from client");
 		 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
 			 //zuvun admin,manager,operator ene uildelgiig hiih bolomjtoi
 			 //System.out.println("iishee shaagaad irvelch");
@@ -102,5 +105,56 @@ public class BackendOrderController {
 		 long wareHouseId=obj.getLong("wareHouseId");
 		 long productId = obj.getLong("productId");
 		 return String.valueOf(wareHouseService.getParticularWarehouseParticularProduct(wareHouseId,productId));
-	 } 
+	 }
+	 
+	 
+	 /**
+	  * tuhain clientiin zeel avch boloh esehiig shalgah 
+	  * @param userId zeel husch bui clientiin id
+	  * @param userLoan husch bui zeeliin hemjee
+	  * @return UserLoanDTO g json bolgoj ybuulna
+	  * */
+	 @RequestMapping(value="/checkloan",method=RequestMethod.POST)
+	 public String checkLoan(@RequestBody String checkLoanJSON ) throws Exception{
+		 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
+			 //zuvun admin,manager,operator ene uildelgiig hiih bolomjtoi
+			 //System.out.println("iishee shaagaad irvelch");
+			 return "norole";
+	 	 }
+		 JSONObject obj = new JSONObject(checkLoanJSON);
+		 long userId = obj.getLong("userId");
+		 double loan = obj.getDouble("userLoan");
+		 
+		 //herev zeeltei bol zeel avch boloh esehiin shalgaj bna 
+		 UserLoanDTO result=loanService.isUserPossibleToBorrow(userId, loan);
+		 return new Gson().toJson(result);
+	 }
+	 
+	 /**
+	  * hereglegch zeel tuluh 
+	  * @param userId zeel husch bui clientiin id
+	  * @param userLoan tulj bui zeeliin hemjee
+	  * @return herev aldaa uusehgui bol 'success' aldaa uusvel 'error' butsaana
+	  * */
+	 @RequestMapping(value="/payloan",method=RequestMethod.POST)
+	 public String payLoanDuringTheOrdering(@RequestBody String checkLoanJSON ) {
+		 try {
+			 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
+				 //zuvun admin,manager,operator ene uildelgiig hiih bolomjtoi
+				 return "norole";
+		 	 }
+			 JSONObject obj = new JSONObject(checkLoanJSON);
+			 long userId = obj.getLong("userId");
+			 double loan = obj.getDouble("userLoan");
+			 boolean payLoanResult=loanService.payLoan(String.valueOf(userId), loan, null, "orderProgress");
+			 logger.info("payLoan result "+payLoanResult);
+			 
+			 return "succcess";
+		 }
+		 catch(Exception e) {
+			 logger.error("zeel tuluh uyed aldaa garlaa "+ e.getMessage());
+			 return "error";
+		 }		 
+	 }
+	 
 }
