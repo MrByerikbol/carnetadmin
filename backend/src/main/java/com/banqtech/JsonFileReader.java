@@ -12,7 +12,7 @@ import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 
-import com.banqtech.core.config.CommonsDbcp;
+import com.banqtech.config.core.CommonsDbcp;
 import com.google.gson.Gson;
 
 public class JsonFileReader {
