@@ -9,7 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.banqtech.SpringBootVuejsApplication;
+import com.banqtech.dto.bay.FoundProductDTO;
+import com.banqtech.dto.bay.WareHouseTransactionDTO;
 import com.banqtech.dto.core.GridDataDTO;
 import com.banqtech.model.core.User;
 import com.banqtech.model.core.WareHouseProductOutRel;
@@ -58,7 +59,7 @@ public class WareHouseService {
 						"	product_count as productCount from bay_warehouse_product_static_rel where "
 						+ " warehouse_id = ? and product_id = ?"; 
 				staticRel = (WareHouseProductStaticRel)coreService.getSingleObjetByMultiField(updateQuery, new Object[] {wareHouseId,productId},
-						"com.banqtech.core.model.WareHouseProductStaticRel");
+						"com.banqtech.model.core.WareHouseProductStaticRel");
 				
 				if(staticRel!=null) {
 					String dbUpdateQuery = " update  bay_warehouse_product_static_rel set "
@@ -132,9 +133,10 @@ public class WareHouseService {
 						"	sum_of_price as sumOfPrice,\r\n" + 
 						"	product_count as productCount from bay_warehouse_product_static_rel where "
 						+ " warehouse_id = ? and product_id = ?"; 
+				//System.out.println("ene bol main case "+wareHouseId + "  productId "+productId );
 				staticRel = (WareHouseProductStaticRel)coreService.getSingleObjetByMultiField(updateQuery, new Object[] 
 						{wareHouseId,productId},
-						"com.banqtech.core.model.WareHouseProductStaticRel");
+						"com.banqtech.model.core.WareHouseProductStaticRel");
 				
 				if(staticRel!=null) {
 					String dbUpdateQuery = " update  bay_warehouse_product_static_rel set "
@@ -185,7 +187,7 @@ public class WareHouseService {
 	 * @return aguulahiin etsesiin uldegdeliig baraa baraagaar n ybuulna
 	 */
 	@Transactional
-	public GridDataDTO getWareHouseProductStaticList(String ctx) {
+	public WareHouseTransactionDTO getWareHouseProductStaticList(String ctx) {
 		try {
 			 //System.out.println("ctx "+ctx);
 			 JSONObject ctxObj = new JSONObject(ctx);
@@ -201,25 +203,34 @@ public class WareHouseService {
 				 return null;
 			 }
 			 //System.out.println(beginPage + " " +perPage);
-			 String query = " select \r\n" + 
+			 String selectQuery = " select \r\n" + 
 					"	rel.id as id , \r\n" + 
 			 		"	p.product_name as productName , \r\n" + 
 			 		"	rel.product_count as productCount , \r\n" + 
 			 		
-			 		"	date(rel.last_charge_date) as lastChargeDate\r\n" + 
-			 		"	from bay_warehouse_product_static_rel rel \r\n" + 
-			 		"		left join del_delivery_product p on rel.product_id = p.id where warehouse_id="+wareHouseId+"\r\n" + 
-			 		"			" ; 
+			 		"	date(rel.last_charge_date) as lastChargeDate\r\n ";
+			 
+			 String query = "from bay_warehouse_product_static_rel rel \r\n" + 
+				 			"	left join del_delivery_product p on rel.product_id = p.id where warehouse_id="+wareHouseId+"\r\n";
+			 
 			 String filterQuery = null;
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " and "
-				 		+ " UPPER(p.product_name) like UPPER('"+filter+"%') ";
+				 		+ " UPPER(p.product_name) like UPPER('%"+filter+"%') ";
 			 }
 			 
 			
 			if(filterQuery!=null) {
 				query=query+filterQuery;
 			}
+			
+			// ene hesegt sum bodogdoh heregtei
+			String sumQuery  = "select sum(rel.product_count) "+query; 
+			double sumOfProductCount = coreService.queryForSum(sumQuery, null);
+			String sumOfPriceQuery = "select sum(sum_of_price) "+query;
+			double sumOfPrice = coreService.queryForSum(sumOfPriceQuery, null);
+			//end of sum
+			
 			String groupQuery = null;
 			String orderQuery = null;
 			groupQuery = " group by rel.id  ";
@@ -230,14 +241,21 @@ public class WareHouseService {
 			if(orderQuery!=null) {
 				query +=orderQuery;
 			}
-			String recordQuery = query+"  limit ? , ?"; 		
+			
+			String recordQuery =selectQuery+ query+"  limit ? , ?"; 		
 			List resultList= coreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
-			String countQuery = "select count(*) from ("+query+") t";
+			String countQuery = "select count(*) from ("+selectQuery+query+") t";
 			long recordCount = coreService.getCountingQueryResult(countQuery, null);
-			return new GridDataDTO(resultList,recordCount);
+			WareHouseTransactionDTO rDto = new WareHouseTransactionDTO(null, sumOfPrice, 0, (long)sumOfProductCount);
+			rDto.setDataList(new GridDataDTO(resultList,recordCount));
+			
+			
+			
+			return rDto;
 		 }
 		 catch(Exception e) {
-			 System.err.println(e.getMessage());
+			 //e.printStackTrace();
+			 System.err.println("aguulahiin etsesiin uldegdeliig butsaah uyed aldaa garaa "+ e.getMessage());
 			 return null;
 		 }
 	}
@@ -281,6 +299,52 @@ public class WareHouseService {
 	}
 	
 	
+	/**
+	 * uguduliin sangaas baraag baraag doorhi parameteruudeer oloh
+	 * @author Byerikbol Timur 
+	 * date  :  2019-01-27 Baybesik
+	 * @param catId baraanii turuliin id 
+	 * @param colorId baraanii ungunii id 
+	 * @param measureId baraanii hemjeenii id 
+	 * @param isDirect naaltiin turul herev 0 bol shuud bus , 1 bol shuud PVH dr hereglegdene
+	 * @return herev baraa oldvol tuhain baraanii DTO ybuulna ugui bol null butsaana  
+	 */
+	@Transactional
+	public FoundProductDTO findProduct(long catId ,
+			long colorId , long measureId , int isDirect) {
+		try {
+			FoundProductDTO foundProduct= null;
+			String mappedClass = "com.banqtech.dto.bay.FoundProductDTO";
+			String findQuery = null;
+			String catNameQuery = "select cat_name from bay_product_category where id = ?";
+			String catName =  coreService.getCurrentFieldQuery(catNameQuery, new Object[] {catId});
+			if(catName.trim().toUpperCase().equals("PVH")) {
+				findQuery = "select id as id , product_price as productPrice , "
+						+ " product_out_price as productOutPrice from del_delivery_product where "
+						+ " cat_id=? and color_id = ? and measure_id = ? and is_direct = ? ";
+				foundProduct= (FoundProductDTO)coreService.getSingleObjectById(findQuery, new Object[] {
+						catId,colorId,measureId,isDirect
+				},mappedClass);
+				
+				return foundProduct;
+			}
+			if(findQuery == null) {
+				findQuery = "select id as id , product_price as productPrice , "
+						+ " product_out_price as productOutPrice from del_delivery_product where "
+						+ " cat_id=? and color_id = ? and measure_id = ?";
+				foundProduct= (FoundProductDTO)coreService.getSingleObjectById(findQuery, new Object[] {
+						catId,colorId,measureId
+				},mappedClass);
+			}
+			
+			
+			return foundProduct;
+		}
+		 catch(Exception e) {
+			 logger.error("baraag uguduliin sangaas nuhtsultuiguur oloh uyed aldaa garlaa "+e.getMessage());
+			 return null;
+		 }
+	}
 	
 	
 	

@@ -31,6 +31,9 @@ public class DeliveryProduct {
 	private List<DelProductDetail> vDelProductRels ;
 	private ProductCategory category;
 	private String catId ;
+	private String measureId ;
+	private String colorId ;
+	private int isDirect ;
 	private double productOutPrice;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -117,6 +120,30 @@ public class DeliveryProduct {
 	}
 	public void setvDelProductRels(List<DelProductDetail> vDelProductRels) {
 		this.vDelProductRels = vDelProductRels;
+	}
+	
+	
+	
+	@Column(name = "measure_id")
+	public String getMeasureId() {
+		return measureId;
+	}
+	public void setMeasureId(String measureId) {
+		this.measureId = measureId;
+	}
+	@Column(name = "color_id")
+	public String getColorId() {
+		return colorId;
+	}
+	public void setColorId(String colorId) {
+		this.colorId = colorId;
+	}
+	@Column(name="is_direct")
+	public int getIsDirect() {
+		return isDirect;
+	}
+	public void setIsDirect(int isDirect) {
+		this.isDirect = isDirect;
 	}
 	
 	

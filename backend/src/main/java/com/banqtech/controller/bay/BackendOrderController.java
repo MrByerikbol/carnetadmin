@@ -1,5 +1,8 @@
 package com.banqtech.controller.bay;
 
+import java.util.Arrays;
+import java.util.List;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
@@ -13,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.banqtech.dto.bay.UserLoanDTO;
 import com.banqtech.dto.core.DeliveryDTO;
 import com.banqtech.model.core.SDelivery;
+import com.banqtech.model.core.User2;
 import com.banqtech.service.bay.BackendOrderService;
 import com.banqtech.service.bay.ClientUserService;
 import com.banqtech.service.bay.LoanService;
@@ -23,15 +27,18 @@ import com.google.gson.Gson;
 @RequestMapping("/admin/order")
 public class BackendOrderController {
 	 @Autowired
-	 BanqtechCoreService banqtechCoreService;
+	 public BanqtechCoreService banqtechCoreService;
 	 @Autowired
-	 ClientUserService clientUserService;
+	 public ClientUserService clientUserService;
 	 @Autowired 
-	 LoanService loanService;
+	 public LoanService loanService;
 	 @Autowired
-	 BackendOrderService orderService;
+	 public BackendOrderService orderService;
+	 
+	
+	 
 	 @Autowired 
-	 WareHouseService wareHouseService;
+	 public WareHouseService wareHouseService;
 	 private static Logger logger = LogManager.getLogger(BackendOrderController.class);
 	 
 	 @RequestMapping(value="/neworder",method=RequestMethod.POST)
@@ -64,8 +71,9 @@ public class BackendOrderController {
 	  * zeeleer esehiin shalgaad zeel avch boloh esehiin shalgaad ugui bol butsaana tiim bol zahialga burtgegdene 
 	  * 
 	  * */
-	 @RequestMapping(value="/adddelivery",method=RequestMethod.POST)
+	 @RequestMapping(value="/postorder",method=RequestMethod.POST)
 	 public String addNewDelivery(@RequestBody DeliveryDTO newDelivery ) throws Exception{
+		 System.out.println("iisheech shaagaad orood irlee dee "+newDelivery.getTotalCash());
 		 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
 			 //zuvun admin,manager,operator ene uildelgiig hiih bolomjtoi
 			 //System.out.println("iishee shaagaad irvelch");
@@ -137,27 +145,29 @@ public class BackendOrderController {
 	  * @param userDescription tulj bui zeeliin tailbar
 	  * @return herev aldaa uusehgui bol 'success' aldaa uusvel 'error' butsaana
 	  * */
+	
 	 @RequestMapping(value="/payloan",method=RequestMethod.POST)
-	 public String payLoanDuringTheOrdering(@RequestBody String checkLoanJSON ) {
-		 try {
-			 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
-				 //zuvun admin,manager,operator ene uildelgiig hiih bolomjtoi
-				 return "norole";
-		 	 }
-			 JSONObject obj = new JSONObject(checkLoanJSON);
-			 long userId = obj.getLong("userId");
-			 double loan = obj.getDouble("userLoan");
-			 String loanDescription = obj.getString("loanDescription");
-			 boolean payLoanResult=loanService.payLoan(String.valueOf(userId), 
-					 loan, null,loanDescription);
-			 logger.info("payLoan result "+payLoanResult);
-			 
-			 return "succcess";
-		 }
-		 catch(Exception e) {
-			 logger.error("zeel tuluh uyed aldaa garlaa "+ e.getMessage());
-			 return "error";
-		 }		 
+	 public String payLoanDuringTheOrdering(@RequestBody String checkLoanJSON ) throws Exception{
+		  try {
+			  String controllerResult = "success";
+			  if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) { //zuvun admin,manager,operator ene
+				   
+				  return "norole";
+			  } 
+			  JSONObject obj = new JSONObject(checkLoanJSON);
+			  long userId = obj.getLong("userId");
+			  double loan =obj.getDouble("userLoan");
+			  String loanDescription =obj.getString("loanDescription");
+			  
+			  boolean payLoanResult=loanService.payLoan(String.valueOf(userId),loan, null,loanDescription);
+			  controllerResult=payLoanResult ? "success" : "error";
+			  
+			  return controllerResult;
+		  } 
+		  catch(Exception e) {
+			  logger.error("zeel tuluh uyed aldaa garlaa "+ e.getMessage()); 
+					  return "error";	
+		  }
 	 }
 	 
 }

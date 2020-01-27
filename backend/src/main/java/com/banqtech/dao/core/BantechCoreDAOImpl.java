@@ -18,7 +18,7 @@ import com.banqtech.model.core.RoleMenuRel;
 @Repository("banqtechcoredao")
 public class BantechCoreDAOImpl implements BanqtechCoreDAO {
 	@Autowired
-	JdbcTemplate jdbctemplate;
+	public JdbcTemplate jdbctemplate;
     @PersistenceContext
     EntityManager em ;
     
@@ -131,24 +131,5 @@ public class BantechCoreDAOImpl implements BanqtechCoreDAO {
     	
     	return query.getSingleResult();
     }
-    
-   
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     
 }

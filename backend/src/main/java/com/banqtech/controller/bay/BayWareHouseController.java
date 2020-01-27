@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.banqtech.SpringBootVuejsApplication;
+import com.banqtech.dto.bay.FoundProductDTO;
 import com.banqtech.dto.bay.WareHouseTransactionDTO;
 import com.banqtech.dto.core.GridDataDTO;
 import com.banqtech.service.bay.WareHouseService;
@@ -44,9 +45,9 @@ public class BayWareHouseController {
 	}
 	@RequestMapping(value="/getwarehouseproducts",method=RequestMethod.POST)
 	public Object getWareHouseProducts(@RequestBody String jsonStr) throws Exception {
-		logger.info("aguulahiin baraanii jagsaalt avah huselt ");
+		//logger.info("aguulahiin baraanii jagsaalt avah huselt ");
 		if(!banqtechCoreService.hasRole(new String[] {"ADMIN"})) {logger.error("erhiin tuvshin hureltsehgui bna"); return "no_role";}
-		return wareHouseService.getWareHouseProductStaticList(jsonStr);
+		return new Gson().toJson(wareHouseService.getWareHouseProductStaticList(jsonStr));
 	}
 	//aguulahiin tsenegleltiin tuuh avah api
 	@RequestMapping(value="/chargelist",method=RequestMethod.POST)
@@ -72,15 +73,15 @@ public class BayWareHouseController {
 				 return "no_date_choosen";
 			 }
 			 
-			 String query = " select \r\n" + 
+			 String selectQuery = " select \r\n" + 
 				 		"p.product_name as productName , \r\n" + 
 				 		"rel.product_count as productCount , \r\n" + 
 				 		"rel.product_price as productPrice ,\r\n" + 
 				 		"(rel.product_price * rel.product_count) as totalPrice ,\r\n" + 
 				 		"date_format(rel.charge_date,'%Y-%m-%d') as chargeDate , \r\n" + 
-				 		"date_format(rel.created_date,'%Y-%m-%d %H:%i:%s') as createdDate\r\n" + 
-				 		"from del_warehouse_product_rel rel \r\n" + 
-				 		"	left join del_delivery_product p on p.id = rel.product_id\r\n" ;
+				 		"date_format(rel.created_date,'%Y-%m-%d %H:%i:%s') as createdDate\r\n"; 
+			 String query="from del_warehouse_product_rel rel \r\n" + 
+				 		    " left join del_delivery_product p on p.id = rel.product_id\r\n" ;
 			 
 			 if(wareHouseId>0) {
 				 initFilter = " where  rel.warehouse_id = "+wareHouseId+" ";
@@ -106,32 +107,36 @@ public class BayWareHouseController {
 			
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " and "
-				 		+ " UPPER(p.product_name) like UPPER('"+filter+"%') ";
+				 		+ " UPPER(p.product_name) like UPPER('%"+filter+"%') ";
 			 }
 			 if(filterQuery!=null) {
 				query=query+filterQuery;
 			 }
-			
+			 
+			 String sumOfProductPriceQuery = "select sum(rel.product_price * rel.product_count) "+query;
+			 //System.out.println(sumOfProductPriceQuery);
+			 double sumOfProductPrice = banqtechCoreService.queryForSum(sumOfProductPriceQuery, null);
+			 String sumOfProductCountQuery = "select sum(rel.product_count) "+query;
+			 long sumOfProductCount= (long)banqtechCoreService.queryForSum(sumOfProductCountQuery, null);
 			 
 			 String groupQuery = " group by rel.id ";
 			 String orderQuery = "  order by p.product_name ";
 			 
-			 query = query+ groupQuery + orderQuery;
+			 query = selectQuery+query+ groupQuery + orderQuery;
 			 String recordQuery = query+" limit ? , ?"; 
 			 //System.out.println(recordQuery);
 			 List<Map<String,Object>> resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
 			 String countQuery = "select count(*) from ("+query+") t";
 			 long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);
-			 double sumOfPrice = 0;
-			 long sumOfProductCount=0;
-			 for(Map row:resultList) {
-				 sumOfPrice+=Double.parseDouble(row.get("totalPrice").toString());
-				 sumOfProductCount+=Double.parseDouble(row.get("productCount").toString());
-			 }
-			 return new Gson().toJson(new WareHouseTransactionDTO(resultList,sumOfPrice,recordCount,sumOfProductCount));
+			 GridDataDTO gridDataDTO = new GridDataDTO(resultList, recordCount);
+			 WareHouseTransactionDTO resultDTO = new WareHouseTransactionDTO(null,sumOfProductPrice,0,sumOfProductCount);
+			 resultDTO.setDataList(gridDataDTO);
+			 return new Gson().toJson(resultDTO);
+			 
 			 
 		 }
 		 catch(Exception e) {
+			 e.printStackTrace();
 			 System.err.println(e.getMessage());
 			 return null;
 		 }
@@ -152,49 +157,57 @@ public class BayWareHouseController {
 			 int beginPage = (currentPage-1)*perPage;
 			 long wareHouseId = ctxObj.getLong("wareHouseId");
 			 
-			 String query = " select \r\n" + 
+			 String selectQuery = " select \r\n" + 
 				 		"p.product_name as productName , \r\n" + 
 				 		"rel.product_count as productCount , \r\n" + 
 				 		"rel.product_price as productPrice ,\r\n" + 
 				 		"(rel.product_price * rel.product_count) as totalPrice ,\r\n" + 
 				 		" DATE_FORMAT(rel.charge_date,'%Y-%m-%d') as chargeDate , \r\n" + 
-				 		" date_format(rel.created_date,'%Y-%m-%d %H:%i:%s') as createdDate\r\n" + 
-				 		"from del_warehouse_product_rel rel \r\n" + 
+				 		" date_format(rel.created_date,'%Y-%m-%d %H:%i:%s') as createdDate\r\n";
+			 
+			String query="from del_warehouse_product_rel rel \r\n" + 
 				 		"	left join del_delivery_product p on p.id = rel.product_id"
 				 		+ " where is_new = 1 and rel.warehouse_id="+wareHouseId+" \r\n" ;
-			 
+			
+			 String sumOfProductPriceQuery = "select sum(rel.product_price * rel.product_count) "+query;
+			 //System.out.println(sumOfProductPriceQuery);
+			 double sumOfProductPrice = banqtechCoreService.queryForSum(sumOfProductPriceQuery, null);
+			 String sumOfProductCountQuery = "select sum(rel.product_count) "+query;
+			 long sumOfProductCount= (long)banqtechCoreService.queryForSum(sumOfProductCountQuery, null);
 			 String filter=ctxObj.getString("filter");
 			 String filterQuery = null;
 			
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " and  "
-				 		+ " UPPER(p.product_name) like UPPER('"+filter+"%') ";
+				 		+ " UPPER(p.product_name) like UPPER('%"+filter+"%') ";
 			 }
 			 if(filterQuery!=null) {
 				query=query+filterQuery;
 			 }
 			
 			 
+			 
 			 String groupQuery = " group by rel.id ";
 			 String orderQuery = "  order by p.product_name ";
 			 
 			 query = query+ groupQuery + orderQuery;
-			 String recordQuery = query+" limit ? , ?"; 		
+			 String recordQuery = selectQuery+query+" limit ? , ?"; 		
 			 List<Map<String,Object>> resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
-			 String countQuery = "select count(*) from ("+query+") t";
+			 String countQuery = "select count(*) from ("+selectQuery+query+") t";
 			 long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);
-			 double sumOfPrice = 0;
-			 long sumOfProductCount=0;
-			 for(Map row:resultList) {
-				 sumOfPrice+=Double.parseDouble(row.get("totalPrice").toString());
-				 sumOfProductCount+=Double.parseDouble(row.get("productCount").toString());
-			 }
-			 //System.out.println("this is very important "+new Gson().toJson(new WareHouseTransactionDTO(resultList,sumOfPrice,recordCount)));
-			 return new Gson().toJson(new WareHouseTransactionDTO(resultList,sumOfPrice,recordCount,sumOfProductCount));
+			 
+			 GridDataDTO gridDataDTO = new GridDataDTO(resultList, recordCount);
+			 WareHouseTransactionDTO resultDTO = new WareHouseTransactionDTO(null,sumOfProductPrice,0,sumOfProductCount);
+			 resultDTO.setDataList(gridDataDTO);
+			 
+			 return new Gson().toJson(resultDTO);
+			 
+			 
 			 
 		 }
 		 catch(Exception e) {
-			 System.err.println(e.getMessage());
+			 e.printStackTrace();
+			 System.err.println(" aguulah tsenegleh uyed uussen aldaa " + e.getMessage());
 			 return null;
 		 }
 	}
@@ -223,14 +236,14 @@ public class BayWareHouseController {
 				 return "no_date_choosen";
 			 }
 			 
-			 String query = " select \r\n" + 
+			 String selectQuery = " select \r\n" + 
 				 		"p.product_name as productName , \r\n" + 
 				 		"rel.product_count as productCount , \r\n" + 
 				 		"rel.product_price as productPrice ,\r\n" + 
 				 		"(rel.product_price * rel.product_count) as totalPrice ,\r\n" + 
 				 		"date_format(rel.charge_off_date,'%Y-%m-%d') as chargeOffDate , \r\n" + 
-				 		"date_format(rel.created_date,'%Y-%m-%d %H:%i:%s') as createdDate\r\n" + 
-				 		"from bay_warehouse_product_out_rel rel \r\n" + 
+				 		"date_format(rel.created_date,'%Y-%m-%d %H:%i:%s') as createdDate\r\n";
+			 String query="from bay_warehouse_product_out_rel rel \r\n" + 
 				 		"	left join del_delivery_product p on p.id = rel.product_id\r\n" ;
 			 
 			 if(wareHouseId>0) {
@@ -257,29 +270,32 @@ public class BayWareHouseController {
 			
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " and "
-				 		+ " UPPER(p.product_name) like UPPER('"+filter+"%') ";
+				 		+ " UPPER(p.product_name) like UPPER('%"+filter+"%') ";
 			 }
 			 if(filterQuery!=null) {
 				query=query+filterQuery;
 			 }
-			
+			 
+			 String sumOfProductPriceQuery = "select sum(rel.product_price * rel.product_count) "+query;
+			 //System.out.println(sumOfProductPriceQuery);
+			 double sumOfProductPrice = banqtechCoreService.queryForSum(sumOfProductPriceQuery, null);
+			 String sumOfProductCountQuery = "select sum(rel.product_count) "+query;
+			 long sumOfProductCount= (long)banqtechCoreService.queryForSum(sumOfProductCountQuery, null);
 			 
 			 String groupQuery = " group by rel.id ";
 			 String orderQuery = "  order by p.product_name ";
 			 
-			 query = query+ groupQuery + orderQuery;
+			 query =selectQuery+query+ groupQuery + orderQuery;
 			 String recordQuery = query+" limit ? , ?"; 
 			 //System.out.println(recordQuery);
 			 List<Map<String,Object>> resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
 			 String countQuery = "select count(*) from ("+query+") t";
 			 long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);
-			 double sumOfPrice = 0;
-			 long sumOfProductCount=0;
-			 for(Map row:resultList) {
-				 sumOfPrice+=Double.parseDouble(row.get("totalPrice").toString());
-				 sumOfProductCount+=Double.parseDouble(row.get("productCount").toString());
-			 }
-			 return new Gson().toJson(new WareHouseTransactionDTO(resultList,sumOfPrice,recordCount,sumOfProductCount));
+			 GridDataDTO gridDataDTO = new GridDataDTO(resultList, recordCount);
+			 WareHouseTransactionDTO resultDTO = new WareHouseTransactionDTO(null,sumOfProductPrice,0,sumOfProductCount);
+			 resultDTO.setDataList(gridDataDTO);
+			 
+			 return new Gson().toJson(resultDTO);
 			 
 		 }
 		 catch(Exception e) {
@@ -302,15 +318,16 @@ public class BayWareHouseController {
 			 int beginPage = (currentPage-1)*perPage;
 			 long wareHouseId = ctxObj.getLong("wareHouseId");
 			 
-			 String query = " select \r\n" + 
+			 String selectQuery = " select \r\n" + 
 				 		"p.product_name as productName , \r\n" + 
 				 		"rel.product_count as productCount , \r\n" + 
 				 		"rel.product_price as productPrice ,\r\n" + 
 				 		"(rel.product_price * rel.product_count) as totalPrice ,\r\n" + 
 				 		" rel.defination as defination ,\r\n" + 
 				 		" DATE_FORMAT(rel.charge_off_date,'%Y-%m-%d') as chargeOffDate , \r\n" + 
-				 		" date_format(rel.created_date,'%Y-%m-%d %H:%i:%s') as createdDate\r\n" + 
-				 		"from bay_warehouse_product_out_rel rel \r\n" + 
+				 		" date_format(rel.created_date,'%Y-%m-%d %H:%i:%s') as createdDate\r\n" ; 
+			 
+			String query="from bay_warehouse_product_out_rel rel \r\n" + 
 				 		"	left join del_delivery_product p on p.id = rel.product_id"
 				 		+ " where is_new = 1 and rel.warehouse_id="+wareHouseId+" \r\n" ;
 			 
@@ -319,37 +336,50 @@ public class BayWareHouseController {
 			
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " and  "
-				 		+ " UPPER(p.product_name) like UPPER('"+filter+"%') ";
+				 		+ " UPPER(p.product_name) like UPPER('%"+filter+"%') ";
 			 }
 			 if(filterQuery!=null) {
 				query=query+filterQuery;
 			 }
 			
+			 String sumOfProductPriceQuery = "select sum(rel.product_price * rel.product_count) "+query;
+			 //System.out.println(sumOfProductPriceQuery);
+			 double sumOfProductPrice = banqtechCoreService.queryForSum(sumOfProductPriceQuery, null);
+			 String sumOfProductCountQuery = "select sum(rel.product_count) "+query;
+			 long sumOfProductCount= (long)banqtechCoreService.queryForSum(sumOfProductCountQuery, null);
+			 
 			 
 			 String groupQuery = " group by rel.id ";
 			 String orderQuery = "  order by p.product_name ";
 			 
-			 query = query+ groupQuery + orderQuery;
+			 query = selectQuery+query+ groupQuery + orderQuery;
+			 
 			 String recordQuery = query+" limit ? , ?"; 		
 			 List<Map<String,Object>> resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
 			 String countQuery = "select count(*) from ("+query+") t";
 			 long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);
-			 double sumOfPrice = 0;
-			 long sumOfProductCount=0;
-			 for(Map row:resultList) {
-				 sumOfPrice+=Double.parseDouble(row.get("totalPrice").toString());
-				 sumOfProductCount+=Double.parseDouble(row.get("productCount").toString());
-			 }
-			 //System.out.println("this is very important "+new Gson().toJson(new WareHouseTransactionDTO(resultList,sumOfPrice,recordCount)));
-			 return new Gson().toJson(new WareHouseTransactionDTO(resultList,sumOfPrice,recordCount,sumOfProductCount));
+			 GridDataDTO gridDataDTO = new GridDataDTO(resultList, recordCount);
+			 WareHouseTransactionDTO resultDTO = new WareHouseTransactionDTO(null,sumOfProductPrice,0,sumOfProductCount);
+			 resultDTO.setDataList(gridDataDTO);
+			 
+			 return new Gson().toJson(resultDTO);
 			 
 		 }
 		 catch(Exception e) {
-			 System.err.println(e.getMessage());
+			 System.err.println("aguualahiin tsenegleh uyed aladaa garlaa "+ e.getMessage());
 			 return null;
 		 }
 	}
-
+	@RequestMapping(value="/findproduct",method = RequestMethod.POST)
+	public FoundProductDTO findProduct(@RequestBody String searchJSON) throws Exception{
+		System.out.println("request JSON "+searchJSON);
+		JSONObject obj = new JSONObject(searchJSON);
+		long catId = obj.getLong("catId");
+		long colorId = obj.getLong("colorId");
+		long measureId = obj.getLong("measureId");
+		int isDirect = obj.getInt("isDirect");
+		return wareHouseService.findProduct(catId, colorId, measureId, isDirect);
+	}
 
 	
 }

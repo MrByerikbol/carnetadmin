@@ -18,17 +18,18 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.simple.SimpleJdbcCall;
 import org.springframework.stereotype.Repository;
-
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedCaseInsensitiveMap;
 
 import com.banqtech.config.core.BanqtechClassLoader;
 import com.banqtech.model.core.DataSourceResult;
+import com.banqtech.model.core.User2;
 @Repository("banqtechcorenativedao")
 @SuppressWarnings("rawtypes")
-
+@Transactional
 public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
 	@Autowired
-	JdbcTemplate jdbctemplate;
+	public JdbcTemplate jdbctemplate;
 	private static BanqtechClassLoader classLoader = new BanqtechClassLoader();
 	
 	@SuppressWarnings("unused")
@@ -64,17 +65,21 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
 			return false;
 		}
 	}
-	public boolean updateRecord(String updateQuery , Object[] params) {
+	
+	
+	public void updateRecord(String updateQuery , Object[] params ){
 		try {
 			int rows = jdbctemplate.update(updateQuery,params);
+			//System.out.println("ene bol mash chuhal shvv "+ jdbctemplate.getDataSource().getConnection().getAutoCommit());
 			System.out.println(rows + "ROWS UPDATED FROM DATABASE");
-			return true;
 		}
 		catch(Exception e) {
-			e.printStackTrace();
-			return false;
+			System.out.println(e.getMessage());
 		}
 	}
+		
+		
+	
 	public boolean deleteRecordByMultiParam(String query , Object[] params , int[] types) {
 		try {
 			int rows = jdbctemplate.update(query,params,types);

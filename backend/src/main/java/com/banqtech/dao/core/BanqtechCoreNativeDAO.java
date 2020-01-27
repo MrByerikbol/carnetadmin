@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.banqtech.model.core.DataSourceResult;
+import com.banqtech.model.core.User2;
 
 
 public interface BanqtechCoreNativeDAO {
@@ -20,7 +21,8 @@ public interface BanqtechCoreNativeDAO {
 	public double getTotalKm(String d,String v,String f);
 	public boolean deleteRecordByMultiParam(String query , Object[] params , int[] types);
 	public List getListByNamedParam(String query , Map<String, List> param);
-	public boolean updateRecord(String deleteQuery , Object[] params);
+
+	public void updateRecord(String deleteQuery , Object[] params );
 	public String getCurrentField(String query , Object[] params);
 	   
     public Object getSingleObjectById(String query ,Object[] params , String rowMapperClassPath);

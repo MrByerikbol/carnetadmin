@@ -27,16 +27,15 @@ public class WareHouseController {
 	WareHouseService wareHouseService;
 	
 	//aguulahad nemeh gj baigaa baraag haij oloh
-	@RequestMapping(value="/searchproduct/{wareHouseId}/{searchText}",method=RequestMethod.GET)
+	@RequestMapping(value="/searchcolor/{wareHouseId}/{searchText}",method=RequestMethod.GET)
 	public List searchProduct(@PathVariable long wareHouseId, @PathVariable String searchText) throws Exception{
 		
 		 //System.out.println("the search engine will start "+searchText);
-		 String searchQuery = " select \r\n" + 
-		 		"	id as id ,\r\n" + 
-		 		"	product_name as name , \r\n" +
-		 		"	product_price as productPrice , \r\n" +
-		 		"	product_out_price as productOutPrice \r\n" +
-		 		" from del_delivery_product where upper(product_name) like upper('"+searchText+"%') \r\n";
+		 String searchQuery = " select \n" + 
+		 		"	id as id,\n" + 
+		 		"	color_name as name \n" + 
+		 		"	from bay_product_color where upper(color_name) like '%"+searchText+"%'  ";
+		 
 		 
 		 List searchResult = banqtechCoreService.getNativeList(searchQuery, null);
 		 
@@ -76,7 +75,7 @@ public class WareHouseController {
 			 String filterQuery = null;
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " where "
-				 		+ " UPPER(warehouse_name) like UPPER('"+filter+"%') ";
+				 		+ " UPPER(warehouse_name) like UPPER('%"+filter+"%') ";
 			 }
 			 
 			 //System.out.println(beginPage + " " +perPage);

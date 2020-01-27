@@ -71,6 +71,7 @@ public class BanqtechClassLoader extends ClassLoader{
 			return loadedClass;
 		}
 		catch(Exception e) {
+			e.printStackTrace();
 			System.err.println("an error occured when getting class by name "+e.getMessage());
 			return null;
 			

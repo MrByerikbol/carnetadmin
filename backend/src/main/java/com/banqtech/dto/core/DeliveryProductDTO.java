@@ -16,6 +16,7 @@ public class DeliveryProductDTO implements Serializable {
 	long relId;
 	String productName;
 	List<DelProductRelDetailDTO> relDetails;
+	long wareHouseId ;
 	public DeliveryProductDTO() {
 		
 	}
@@ -108,4 +109,11 @@ public class DeliveryProductDTO implements Serializable {
 			e.printStackTrace();
 		}
 	}
+	public long getWareHouseId() {
+		return wareHouseId;
+	}
+	public void setWareHouseId(long wareHouseId) {
+		this.wareHouseId = wareHouseId;
+	}
+	
 }

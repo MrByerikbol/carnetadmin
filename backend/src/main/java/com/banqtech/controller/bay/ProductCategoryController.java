@@ -51,7 +51,7 @@ public class ProductCategoryController {
 			 
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " where "
-				 		+ " UPPER(cat_name) like UPPER('"+filter+"%') ";
+				 		+ " UPPER(cat_name) like UPPER('%"+filter+"%') ";
 				 
 			 }
 			 
@@ -68,6 +68,95 @@ public class ProductCategoryController {
 			}
 			String groupQuery = " group by c.id ";
 			String orderQuery = "  order by c.cat_name ";
+			query = query+ groupQuery + orderQuery;
+			String recordQuery = query+" limit ? , ?"; 		
+			List resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
+			String countQuery = "select count(*) from ("+query+") t";
+			long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);
+			return new GridDataDTO(resultList,recordCount);
+			 
+		 }
+		 catch(Exception e) {
+			 System.err.println(e.getMessage());
+			 return null;
+		 }
+	}
+	
+	//baraanii ungu avah api
+	@RequestMapping(value="/colorlist",method=RequestMethod.POST)
+	public Object getColorList(@RequestBody String ctx) {
+		 try {
+			 //System.out.println("ctx "+ctx);
+			 JSONObject ctxObj = new JSONObject(ctx);
+			 int perPage = ctxObj.getInt("perPage");
+			 int currentPage = ctxObj.getInt("currentPage");
+			 int beginPage = (currentPage-1)*perPage;
+			 
+			 String filter=ctxObj.getString("filter");
+			 String filterQuery = null;
+			 
+			 if(!filter.trim().isEmpty()) {
+				 filterQuery = " where "
+				 		+ " UPPER(c.color_name) like UPPER('%"+filter+"%') ";
+				 
+			 }
+			 
+			 //System.out.println(beginPage + " " +perPage);
+			 String query = " select "
+			 				
+			 				+ " id as id , "
+			 				+ "	color_name as colorName from bay_product_color c  ";
+			 
+			if(filterQuery!=null) {
+				query=query+filterQuery;
+			}
+			String groupQuery = " group by c.id ";
+			String orderQuery = "  order by c.color_name ";
+			query = query+ groupQuery + orderQuery;
+			String recordQuery = query+" limit ? , ?"; 		
+			List resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
+			String countQuery = "select count(*) from ("+query+") t";
+			long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);
+			return new GridDataDTO(resultList,recordCount);
+			 
+		 }
+		 catch(Exception e) {
+			 System.err.println(e.getMessage());
+			 return null;
+		 }
+	}
+	
+	
+	//baraanii hemjee avah api
+	@RequestMapping(value="/measurelist",method=RequestMethod.POST)
+	public Object getMeasureList(@RequestBody String ctx) {
+		 try {
+			 //System.out.println("ctx "+ctx);
+			 JSONObject ctxObj = new JSONObject(ctx);
+			 int perPage = ctxObj.getInt("perPage");
+			 int currentPage = ctxObj.getInt("currentPage");
+			 int beginPage = (currentPage-1)*perPage;
+			 
+			 String filter=ctxObj.getString("filter");
+			 String filterQuery = null;
+			 
+			 if(!filter.trim().isEmpty()) {
+				 filterQuery = " where "
+				 		+ " UPPER(m.measure_name) like UPPER('%"+filter+"%') ";
+				 
+			 }
+			 
+			 //System.out.println(beginPage + " " +perPage);
+			 String query = " select "
+			 				
+			 				+ " m.id as id , "
+			 				+ "	m.measure_name as measureName from bay_product_measure m  ";
+			 
+			if(filterQuery!=null) {
+				query=query+filterQuery;
+			}
+			String groupQuery = " group by m.id ";
+			String orderQuery = "  order by m.measure_name ";
 			query = query+ groupQuery + orderQuery;
 			String recordQuery = query+" limit ? , ?"; 		
 			List resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});

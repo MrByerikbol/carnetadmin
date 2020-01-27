@@ -9,6 +9,8 @@ import java.util.Map;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -21,6 +23,7 @@ import com.banqtech.dao.core.BanqtechCoreDAO;
 import com.banqtech.dao.core.BanqtechCoreNativeDAO;
 import com.banqtech.dto.core.LoginedUserDTO;
 import com.banqtech.dto.core.LoginedUserRoleDTO;
+import com.banqtech.function.bay.ExtraImpl;
 import com.banqtech.model.core.ClientMenu;
 import com.banqtech.model.core.DataSourceResult;
 import com.banqtech.model.core.Menu;
@@ -31,11 +34,13 @@ import com.banqtech.model.core.UserRoleRel;
 public class BanqtechCoreService {
     @Autowired
     @Qualifier("banqtechcoredao")
-    BanqtechCoreDAO banqtechcoredao;
+    public BanqtechCoreDAO banqtechcoredao;
     @Autowired 
     @Qualifier("banqtechcorenativedao")
-    BanqtechCoreNativeDAO banqtechcorenativedao;
-
+    private  BanqtechCoreNativeDAO banqtechcorenativedao;
+   
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
     public long getCountingQueryResult(String countQuery,Object[] params) {
     	return Long.parseLong(banqtechcorenativedao.queryForLong(countQuery, params).toString());
     }
@@ -172,9 +177,19 @@ public class BanqtechCoreService {
 	public List getListByNamedParam(String query , Map<String, List> param) {
 		return banqtechcorenativedao.getListByNamedParam(query, param);
 	}
-	public boolean updateRecord(String query , Object[] params) {
-		return banqtechcorenativedao.updateRecord(query, params);
+	
+	
+	
+
+	public void updateRecord(String updateQuery , Object[] params ){
+		try {
+			banqtechcorenativedao.updateRecord(updateQuery,params);
+		}
 		
+		catch(RuntimeException e) {
+			//e.printStackTrace();
+			System.out.println(e.getMessage());
+		}
 	}
 	public Object getCurrentByAnyField(String hql , String fieldValue) {
 		return banqtechcoredao.getObjectByAnyField(hql, fieldValue);
@@ -312,5 +327,21 @@ public class BanqtechCoreService {
 		String loginedUserName = getLoginedUserName();
 		return getLoginedUserDTO(loginedUserName);
 	}
+
+	public double queryForSum(String sumQuery,Object[] params) {
+		
+		try {
+			double result =  jdbcTemplate.queryForObject(sumQuery,params,Double.class);
+			return result;
+		} catch (Exception e) {
+			
+			//e.printStackTrace();
+			System.err.println("niilber oloh uyed aldaa garlaa "+e.getMessage());
+			return 0;
+		}
+		
+		
+	}
+	
 	
 }

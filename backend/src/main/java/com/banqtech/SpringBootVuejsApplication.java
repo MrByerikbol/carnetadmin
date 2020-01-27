@@ -4,12 +4,19 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
 @SpringBootApplication
-
+//@EnableTransactionManagement
 public class SpringBootVuejsApplication extends SpringBootServletInitializer /* implements CommandLineRunner */{
 	private static Logger logger = LogManager.getLogger(SpringBootVuejsApplication.class);
 
+	/*
+	 * @Override protected SpringApplicationBuilder
+	 * configure(SpringApplicationBuilder application) { return
+	 * application.sources(SpringBootVuejsApplication.class); }
+	 */
 	/*
 	 * @Autowired DataSource dataSource;
 	 */

@@ -16,6 +16,7 @@ public class DelProductRelDetailDTO implements Serializable{
 	long relId;
 	long productId;
 	String productName;
+	long wareHouseId;
 	private static Logger logger = LogManager.getLogger(DelProductRelDetailDTO.class);
 	//listiin naaltiin undsen baiguulagch
 	public DelProductRelDetailDTO() {}
@@ -89,6 +90,14 @@ public class DelProductRelDetailDTO implements Serializable{
 
 	public void setProductId(long productId) {
 		this.productId = productId;
+	}
+
+	public long getWareHouseId() {
+		return wareHouseId;
+	}
+
+	public void setWareHouseId(long wareHouseId) {
+		this.wareHouseId = wareHouseId;
 	}
 	
 	

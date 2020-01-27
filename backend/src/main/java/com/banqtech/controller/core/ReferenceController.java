@@ -1,31 +1,19 @@
 package com.banqtech.controller.core;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.banqtech.dto.core.DeliveryDTO;
-import com.banqtech.dto.core.DeliveryListDTO;
-import com.banqtech.dto.core.DeliveryProductDTO;
 import com.banqtech.dto.core.GridDataDTO;
-import com.banqtech.dto.core.LoginedUserDTO;
-import com.banqtech.model.core.DeliveryCalculation;
 import com.banqtech.model.core.DeliveryProduct;
-import com.banqtech.model.core.DeliveryProductRel;
-import com.banqtech.model.core.DeliveryShop;
-import com.banqtech.model.core.SDelivery;
-import com.banqtech.model.core.User;
-import com.banqtech.model.core.UserProductRel;
 import com.banqtech.service.core.BanqtechCoreService;
 import com.google.gson.Gson;
 
@@ -123,6 +111,18 @@ public class ReferenceController {
 			 		"	product_count as productCount \n" + 
 			 		"from bay_warehouse_product_static_rel group by id  ";
 		 }
+		 if(type==11) {//baraanii ungu
+			 query = " select \n" + 
+			 		" id as id , \n" + 
+			 		" color_name as colorName \n" + 
+			 		" from bay_product_color group by id  order by color_name  ";
+		 }
+		 if(type==12) {//baraanii hemjee
+			 query = " select \n" + 
+			 		" id as id , \n" + 
+			 		" measure_name as measureName \n" + 
+			 		" from bay_product_measure group by id  order by measure_name  ";
+		 }
 		 
 		 result = banqtechCoreService.getNativeList(query, null);
 		 return new Gson().toJson(result);
@@ -141,25 +141,44 @@ public class ReferenceController {
 		 
 		 if(!type.trim().isEmpty() && id>0) {
 			 if("shop".equals(type)) {
-				 mappedClass="com.banqtech.core.model.DeliveryShop";
+				 mappedClass="com.banqtech.model.core.DeliveryShop";
 				 query ="select id as id , name as name ,phone as phone , address as address from"
 				 		+ " del_delivery_shop where id = ? ";
 			 }
 			 if("product".equals(type)) {
-				 query ="select id as id , product_name as productName ,product_out_price as productOutPrice, product_price as productPrice,cat_id as catId from"
+				 query =" select id as id , "
+				 		+"product_name as productName ,"
+				 		+ " product_out_price as productOutPrice, "
+				 		+ " product_price as productPrice,"
+				 		+ " color_id as colorId,"
+				 		+ " measure_id as measureId,"
+				 		+ " is_direct as isDirect,"
+				 		+ " cat_id as catId from "
 					 		+ " del_delivery_product where id = ? ";
-				 mappedClass="com.banqtech.core.model.DeliveryProduct";
+				 mappedClass="com.banqtech.model.core.DeliveryProduct";
 			 }
 			 if("warehouse".equals(type)) {
 				 query ="select id as id , warehouse_name as wareHouseName  from"
 					 		+ " del_warehouse where id = ? ";
-				 mappedClass="com.banqtech.core.model.WareHouse";
+				 mappedClass="com.banqtech.model.core.WareHouse";
 			 }
 			 if("productCategory".equals(type)) {
 				 query ="select id as id , cat_name as catName  from"
 					 		+ " bay_product_category where id = ? ";
 				 
-				 mappedClass="com.banqtech.core.model.ProductCategory";
+				 mappedClass="com.banqtech.model.core.ProductCategory";
+			 }
+			 if("productColor".equals(type)) {
+				 query ="select id as refId, color_name as refName  from"
+					 		+ " bay_product_color where id = ? ";
+				 
+				 mappedClass="com.banqtech.model.bay.ProductRef";
+			 }
+			 if("productMeasure".equals(type)) {
+				 query ="select id as refId, measure_name as refName  from"
+					 		+ " bay_product_measure where id = ? ";
+				 
+				 mappedClass="com.banqtech.model.bay.ProductRef";
 			 }
 			 
 			 object=banqtechCoreService.getSingleObjectById(query, new Object[] {id},mappedClass);
@@ -170,7 +189,47 @@ public class ReferenceController {
 	
 	 @RequestMapping(value="/addproduct",method=RequestMethod.POST)
 	 public String addProduct(@RequestBody DeliveryProduct newProduct ) {
-		 System.out.println(new Gson().toJson(newProduct));
+		
+		 String catName = banqtechCoreService.getCurrentFieldQuery("select cat_name from bay_product_category where "
+		 		+ " id = ? ", new Object[] {newProduct.getCatId()});
+		 String countingQuery = null;
+		 long resultCount = -1;
+		 if(catName.trim().toUpperCase().equals("PVH")) {
+			 countingQuery= "select count(*) from del_delivery_product where color_id = ? and measure_id = ? and is_direct = ? ";
+			 resultCount = banqtechCoreService.getCountingQueryResult(countingQuery, new Object[] {
+					 newProduct.getColorId(),newProduct.getMeasureId(),newProduct.getIsDirect()
+			 });
+			 if(resultCount == 1) {
+				 long dbProductId = Long.valueOf(banqtechCoreService.getCurrentFieldQuery("select id from del_delivery_product  "
+					 		+ " where color_id = ? and measure_id = ? and is_direct = ?  ", new Object[] {
+					 				newProduct.getColorId(),newProduct.getMeasureId(),newProduct.getIsDirect()
+					 		}));
+				 if(dbProductId!=newProduct.getId()) {
+					 return "dublicated";
+				 }
+			 }
+			 if(resultCount>1) {
+				 return "dublicated";
+			 }
+		 }
+		 else {
+			 countingQuery= "select count(*) from del_delivery_product where color_id = ? and measure_id = ? and cat_id = ? ";
+			 resultCount = banqtechCoreService.getCountingQueryResult(countingQuery, new Object[] {
+					 newProduct.getColorId(),newProduct.getMeasureId(),newProduct.getCatId()
+			 });
+			 if(resultCount == 1) {
+				 long dbProductId = Long.valueOf(banqtechCoreService.getCurrentFieldQuery("select id from del_delivery_product  "
+					 		+ " where color_id = ? and measure_id = ? and cat_id = ?", new Object[] {
+					 				newProduct.getColorId(),newProduct.getMeasureId(),newProduct.getCatId()
+					 		}));
+				 if(dbProductId!=newProduct.getId()) {
+					 return "dublicated";
+				 }
+			 }
+			 if(resultCount>1) {
+				 return "dublicated";
+			 }
+		 }
 		 if(newProduct.getId()==0) {
 			 banqtechCoreService.saveObject(newProduct);
 		 }
@@ -181,7 +240,9 @@ public class ReferenceController {
 			 uProduct.setProductName(newProduct.getProductName());
 			 uProduct.setProductOutPrice(newProduct.getProductOutPrice());
 			 uProduct.setCatId(newProduct.getCatId());
-			 
+			 uProduct.setIsDirect(newProduct.getIsDirect());
+			 uProduct.setMeasureId(newProduct.getMeasureId());
+			 uProduct.setColorId(newProduct.getColorId());
 			 banqtechCoreService.updateObject(uProduct);
 			 
 		 }	 
@@ -202,9 +263,9 @@ public class ReferenceController {
 			 String filterQuery = null;
 			 
 			 if(!filter.trim().isEmpty()) {
-				 filterQuery = " where UPPER(u.firstname) like UPPER('"+filter+"%') or "
-				 		+ " UPPER(u.username) like UPPER('"+filter+"%') or "
-				 		+ " UPPER(u.phonenumber) like UPPER('"+filter+"%') ";
+				 filterQuery = " where UPPER(u.firstname) like UPPER('%"+filter+"%') or "
+				 		+ " UPPER(u.username) like UPPER('%"+filter+"%') or "
+				 		+ " UPPER(u.phonenumber) like UPPER('%"+filter+"%') ";
 				 
 			 }
 			 
@@ -275,19 +336,27 @@ public class ReferenceController {
 			 
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " where "
-				 		+ " UPPER(product_name) like UPPER('"+filter+"%') ";
+				 		+ " UPPER(col.color_name) like UPPER('%"+filter+"%') ";
 			 }
 			 
 			 //System.out.println(beginPage + " " +perPage);
-			 String query = " select\r\n" + 
-			 		"	p.id as id , \r\n" + 
-			 		"	p.product_name as productName , \r\n" + 
-			 		"	p.product_price as productPrice , \r\n" + 
-			 		"	p.product_out_price as productOutPrice ,\r\n" + 
-			 		"	c.cat_name as catName \r\n" + 
-			 		"	\r\n" + 
-			 		"	from del_delivery_product p \r\n" + 
-			 		"		left join bay_product_category c on c.id = p.cat_id ";
+			 String query = "  select\n" + 
+			 		"		p.id as id ,\n" + 
+			 		"		col.color_name as productName , \n" + 
+			 		"		p.product_price as productPrice ,\n" + 
+			 		"		p.product_out_price as productOutPrice ,\n" + 
+			 		"		c.cat_name as catName ,\n" + 
+			 		"		m.measure_name as measureName,\n" + 
+			 		"		(case \n" + 
+			 		"			when \n" + 
+			 		"				p.is_direct = 0\n" + 
+			 		"				then 'Шууд бус'\n" + 
+			 		"				else 'Шууд'\n" + 
+			 		"		end ) as isDirect\n" + 
+			 		"		from del_delivery_product p \n" + 
+			 		"			left join bay_product_category c on c.id = p.cat_id\n" + 
+			 		"			left join bay_product_color col on col.id = p.color_id\n" + 
+			 		"			left join bay_product_measure m on m.id = p.measure_id ";
 			 
 		    String catQuery = catId>0 ?  "cat_id="+catId+"" : null; 
 			if(filterQuery!=null) {
@@ -299,7 +368,7 @@ public class ReferenceController {
 			}
 			 
 			 
-			 String recordQuery = query+"	group by id order by product_name  desc limit ? , ?"; 		
+			 String recordQuery = query+"	group by p.id order by col.color_name  desc limit ? , ?"; 		
 			 
 			 List resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
 			 String countQuery = "select count(*) from ("+query+") t";
@@ -377,5 +446,88 @@ public class ReferenceController {
 		}
 		
 		return result;
-	}  
+	}
+	/**
+	 * baraanii hemjee , ungiig nemeh esvel zasah post controller
+	 * @author Byerikbol Timur 
+	 * @param refName hemjee bolon ungiin ner 
+	 * @param refId uguduliin id 
+	 * @param refType lavlah sangiin turul  - - - > ungu , hemjee ....etc
+	 * @since 2020
+	 * @throws Exception 
+	 * @return herev aldaa garahgui bol success aldaa garval error butsaana
+	 * */
+	@RequestMapping(value="/addref",method=RequestMethod.POST)
+	public String postProductRefData(@RequestBody String refJSON){
+		try {
+			System.out.println("iishe huselt irlee mash "+refJSON);
+			JSONObject obj = new JSONObject(refJSON);
+			String refType = obj.getString("refType");
+			long refId = obj.getLong("refId");
+			String refName = obj.getString("refName");
+			
+			String insertQuery = null;
+			if("color".equals(refType)) {
+				if(refId==0) {
+					insertQuery = "insert into bay_product_color (color_name) values (?)";
+					System.out.println("inserted record "+banqtechCoreService.insertObjectAndGetId(insertQuery, new Object[] {refName}));
+				}
+				else {
+					insertQuery = "update bay_product_color set color_name= ? where id = ?";
+					banqtechCoreService.updateRecord(insertQuery, new Object[] {refName , refId});
+				}
+			}
+			if("measure".equals(refType)) {
+				if(refId==0) {
+					insertQuery = "insert into bay_product_measure (measure_name) values (?)";
+					System.out.println("inserted record "+banqtechCoreService.insertObjectAndGetId(insertQuery, new Object[] {refName}));
+				}
+				else {
+					insertQuery = "update bay_product_measure set measure_name= ? where id = ?";
+					banqtechCoreService.updateRecord(insertQuery, new Object[] {refName , refId});
+				}
+				
+				//setCat();
+			}
+			return "success";
+		}
+		catch(Exception e) {
+			
+			System.err.println("baraanii lavlah sang nemhed aldaa uuslee "+e.getMessage());
+			return "error";
+		}
+		
+	}
+	
+	//daraa n ashiglah function 
+//	@Autowired
+//	JdbcTemplate template;
+//	public void setCat () {
+//		 
+//		System.out.println("it will setting the product color_id ");
+//		List<Map<String,Object>> colors = template.queryForList("select id as colorId , color_name as colorName from "
+//				+ " bay_product_color order by color_name ");
+//		List<Map<String,Object>> products = template.queryForList("select id as productId , product_name as productName from "
+//				+ " del_delivery_product order by product_name ");
+//		for (Map<String,Object> c : colors) {
+//			for(Map<String,Object> p : products) {
+//				if(c.get("colorName").toString().toUpperCase().trim().equals(
+//						p.get("productName").toString().toUpperCase().trim())) {
+//					long colorId = Long.valueOf(c.get("colorId").toString());
+//					
+//					long productId = Long.valueOf(p.get("productId").toString());
+//					String updateQuery = "update del_delivery_product set color_id = ? where id = ?";
+//					banqtechCoreService.updateRecord(updateQuery, new Object[] {colorId,productId});
+//					
+//					
+//					break;
+//				}
+//			}
+//		}
+//	}
+	
+	
+	
+	
+	
 }
