@@ -1,8 +1,5 @@
 package com.banqtech.controller.bay;
 
-import java.util.Arrays;
-import java.util.List;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
@@ -16,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.banqtech.dto.bay.UserLoanDTO;
 import com.banqtech.dto.core.DeliveryDTO;
 import com.banqtech.model.core.SDelivery;
-import com.banqtech.model.core.User2;
 import com.banqtech.service.bay.BackendOrderService;
 import com.banqtech.service.bay.ClientUserService;
 import com.banqtech.service.bay.LoanService;
@@ -34,9 +30,6 @@ public class BackendOrderController {
 	 public LoanService loanService;
 	 @Autowired
 	 public BackendOrderService orderService;
-	 
-	
-	 
 	 @Autowired 
 	 public WareHouseService wareHouseService;
 	 private static Logger logger = LogManager.getLogger(BackendOrderController.class);
@@ -97,6 +90,54 @@ public class BackendOrderController {
 	 } 
 	 
 	 /**
+	  * baraag oloh api
+	  * @param catId baraanii turuliin id 
+	  * @param colorId baraanii ungiin id
+	  * @param measureId baraanii hemjeenii id
+	  * @Return FindProductDTO
+	  * 
+	  * */
+	 @RequestMapping(value="/findproduct",method=RequestMethod.POST)
+	 public String findProduct(@RequestBody String jsonStr) throws Exception{
+		 //System.out.println("the request came from client");
+		 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
+			 //zuvun admin,manager,operator ene uildelgiig hiih bolomjtoi
+			 //System.out.println("iishee shaagaad irvelch");
+			 return "norole";
+	 	 }
+		 JSONObject obj= new JSONObject(jsonStr);
+		 long catId=obj.getLong("catId");
+		 long colorId = obj.getLong("colorId");
+		 long measureId = obj.getLong("measureId");
+		 
+		 return new Gson().toJson((wareHouseService.findProduct(catId, colorId, measureId))); 
+	 }
+	 /**
+	  * pvh oloh api
+	  * @author Byerikbol Timur 
+	  * @param colorId pvh ungiin id
+	  * @param measureId pvh hemjeenii id
+	  * @Return FindProductDTO
+	  * 
+	  * */
+	 @RequestMapping(value="/findpvh",method=RequestMethod.POST)
+	 public String findPvh(@RequestBody String jsonStr) throws Exception{
+		 //System.out.println("the request came from client");
+		 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
+			 //zuvun admin,manager,operator ene uildelgiig hiih bolomjtoi
+			 //System.out.println("iishee shaagaad irvelch");
+			 return "norole";
+	 	 }
+		 JSONObject obj= new JSONObject(jsonStr);
+		 String catQuery = "select id from bay_product_category where cat_name = 'PVH'";
+		 long catId = Long.valueOf(banqtechCoreService.getCurrentFieldQuery(catQuery, null));
+		 long colorId = obj.getLong("colorId");
+		 long measureId = obj.getLong("measureId");
+		 
+		 return new Gson().toJson((wareHouseService.findProduct(catId, colorId, measureId))); 
+	 }
+	 
+	 /**
 	  * baraanii aguulahiin odoogiin uldegdeliig oloh api  
 	  * @param wareHouseId aguulahiin id 
 	  * @param productId baraanii id
@@ -114,6 +155,9 @@ public class BackendOrderController {
 		 long productId = obj.getLong("productId");
 		 return String.valueOf(wareHouseService.getParticularWarehouseParticularProduct(wareHouseId,productId));
 	 }
+	 
+	 
+	 
 	 
 	 
 	 /**

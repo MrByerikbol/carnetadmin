@@ -205,18 +205,24 @@ public class WareHouseService {
 			 //System.out.println(beginPage + " " +perPage);
 			 String selectQuery = " select \r\n" + 
 					"	rel.id as id , \r\n" + 
-			 		"	p.product_name as productName , \r\n" + 
+			 		"	cl.color_name as productName , \r\n" + 
 			 		"	rel.product_count as productCount , \r\n" + 
-			 		
+			 		"	c.cat_name as catName , \r\n" +
+			 		"	ms.measure_name as measureName , \r\n" +
 			 		"	date(rel.last_charge_date) as lastChargeDate\r\n ";
 			 
 			 String query = "from bay_warehouse_product_static_rel rel \r\n" + 
-				 			"	left join del_delivery_product p on rel.product_id = p.id where warehouse_id="+wareHouseId+"\r\n";
+				 			"	left join del_delivery_product p "
+				 			+ " on rel.product_id = p.id " 
+				 			+ " left join bay_product_category c on c.id = p.cat_id "
+				 			+ " left join bay_product_color cl on cl.id = p.color_id "
+				 			+ " left join bay_product_measure ms on ms.id = p.measure_id "
+				 			+ " where warehouse_id="+wareHouseId+"\r\n";
 			 
 			 String filterQuery = null;
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " and "
-				 		+ " UPPER(p.product_name) like UPPER('%"+filter+"%') ";
+				 		+ " UPPER(p.product_name) like UPPER('%"+filter+"%') or UPPER(c.cat_name) like UPPER('%"+filter+"%') ";
 			 }
 			 
 			
@@ -225,9 +231,9 @@ public class WareHouseService {
 			}
 			
 			// ene hesegt sum bodogdoh heregtei
-			String sumQuery  = "select sum(rel.product_count) "+query; 
+			String sumQuery  = "select sum(rel.product_count) "+query + " and rel.product_count > 0 "; 
 			double sumOfProductCount = coreService.queryForSum(sumQuery, null);
-			String sumOfPriceQuery = "select sum(sum_of_price) "+query;
+			String sumOfPriceQuery = "select sum(sum_of_price) "+query + " and rel.product_count > 0 ";
 			double sumOfPrice = coreService.queryForSum(sumOfPriceQuery, null);
 			//end of sum
 			
@@ -311,32 +317,17 @@ public class WareHouseService {
 	 */
 	@Transactional
 	public FoundProductDTO findProduct(long catId ,
-			long colorId , long measureId , int isDirect) {
+			long colorId , long measureId ) {
 		try {
 			FoundProductDTO foundProduct= null;
 			String mappedClass = "com.banqtech.dto.bay.FoundProductDTO";
-			String findQuery = null;
-			String catNameQuery = "select cat_name from bay_product_category where id = ?";
-			String catName =  coreService.getCurrentFieldQuery(catNameQuery, new Object[] {catId});
-			if(catName.trim().toUpperCase().equals("PVH")) {
-				findQuery = "select id as id , product_price as productPrice , "
-						+ " product_out_price as productOutPrice from del_delivery_product where "
-						+ " cat_id=? and color_id = ? and measure_id = ? and is_direct = ? ";
-				foundProduct= (FoundProductDTO)coreService.getSingleObjectById(findQuery, new Object[] {
-						catId,colorId,measureId,isDirect
-				},mappedClass);
-				
-				return foundProduct;
-			}
-			if(findQuery == null) {
-				findQuery = "select id as id , product_price as productPrice , "
+			String findQuery = "select id as id , product_price as productPrice , "
 						+ " product_out_price as productOutPrice from del_delivery_product where "
 						+ " cat_id=? and color_id = ? and measure_id = ?";
+				//System.out.println(findQuery);
 				foundProduct= (FoundProductDTO)coreService.getSingleObjectById(findQuery, new Object[] {
 						catId,colorId,measureId
 				},mappedClass);
-			}
-			
 			
 			return foundProduct;
 		}
@@ -344,14 +335,5 @@ public class WareHouseService {
 			 logger.error("baraag uguduliin sangaas nuhtsultuiguur oloh uyed aldaa garlaa "+e.getMessage());
 			 return null;
 		 }
-	}
-	
-	
-	
-	
-	
-	
-	
-	
-	
+	}	
 }

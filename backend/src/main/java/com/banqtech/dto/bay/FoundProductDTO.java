@@ -6,10 +6,6 @@ public class FoundProductDTO implements Serializable{
 	private long id ;
 	private double productPrice;
 	private double productOutPrice ;
-	
-	
-	
-	
 	public long getId() {
 		return id;
 	}

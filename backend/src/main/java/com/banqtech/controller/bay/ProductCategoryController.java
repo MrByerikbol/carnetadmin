@@ -150,13 +150,64 @@ public class ProductCategoryController {
 			 String query = " select "
 			 				
 			 				+ " m.id as id , "
-			 				+ "	m.measure_name as measureName from bay_product_measure m  ";
+			 				+ "	m.measure_name as measureName, "
+			 				+ "	c.cat_name as catName "
+			 				
+			 				+ " from bay_product_measure m left join bay_product_category c on c.id = m.cat_id  ";
 			 
 			if(filterQuery!=null) {
 				query=query+filterQuery;
 			}
 			String groupQuery = " group by m.id ";
 			String orderQuery = "  order by m.measure_name ";
+			query = query+ groupQuery + orderQuery;
+			String recordQuery = query+" limit ? , ?"; 		
+			List resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
+			String countQuery = "select count(*) from ("+query+") t";
+			long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);
+			return new GridDataDTO(resultList,recordCount);
+			 
+		 }
+		 catch(Exception e) {
+			 System.err.println(e.getMessage());
+			 return null;
+		 }
+	}
+	
+	//pvh naah ajliin huls avah api
+	@RequestMapping(value="/worpricelist",method=RequestMethod.POST)
+	public Object getWorkPriceList(@RequestBody String ctx) {
+		 try {
+			 //System.out.println("ctx "+ctx);
+			 JSONObject ctxObj = new JSONObject(ctx);
+			 int perPage = ctxObj.getInt("perPage");
+			 int currentPage = ctxObj.getInt("currentPage");
+			 int beginPage = (currentPage-1)*perPage;
+			 
+			 String filter=ctxObj.getString("filter");
+			 String filterQuery = null;
+			 
+			 if(!filter.trim().isEmpty()) {
+				 filterQuery = " where "
+				 		+ " UPPER(c.work_name) like UPPER('%"+filter+"%') ";
+				 
+			 }
+			 
+			 //System.out.println(beginPage + " " +perPage);
+			 String query = " select "
+			 				
+			 				+ " c.id as id , "
+			 				+ "	c.work_name as workName, "
+			 				+ "	c.work_price as workPrice , "
+			 				+ "	c.worker_price as workerPrice , "
+			 				+ "	c.work_type_id as workTypeId "
+			 				+ " from  bay_work_price c ";
+			 
+			if(filterQuery!=null) {
+				query=query+filterQuery;
+			}
+			String groupQuery = " group by c.id ";
+			String orderQuery = "  order by c.id desc ";
 			query = query+ groupQuery + orderQuery;
 			String recordQuery = query+" limit ? , ?"; 		
 			List resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});

@@ -36,7 +36,7 @@ public class BayWareHouseController {
 			 JSONObject obj = new JSONObject(jsonStr);
 			 long wareHouseId = obj.getLong("wareHouseId");
 			 String type = obj.getString("type").trim();
-			 String tableName = type.equals("in") ? "del_warehouse_product_rel" : "del_warehouse_product_out_rel";
+			 String tableName = type.equals("in") ? "del_warehouse_product_rel" : "bay_warehouse_product_out_rel";
 			 String updateQuery = "update "+tableName+" set is_new= ? where warehouse_id=?";
 			 banqtechCoreService.updateRecord(updateQuery, new Object[] {0,wareHouseId});
 	 	 }
@@ -49,7 +49,7 @@ public class BayWareHouseController {
 		if(!banqtechCoreService.hasRole(new String[] {"ADMIN"})) {logger.error("erhiin tuvshin hureltsehgui bna"); return "no_role";}
 		return new Gson().toJson(wareHouseService.getWareHouseProductStaticList(jsonStr));
 	}
-	//aguulahiin tsenegleltiin tuuh avah api
+	//aguulahiin tsenegleltiin tuuh avah api (OK)
 	@RequestMapping(value="/chargelist",method=RequestMethod.POST)
 	public Object getChargeList(@RequestBody String ctx) {
 		try {
@@ -74,14 +74,20 @@ public class BayWareHouseController {
 			 }
 			 
 			 String selectQuery = " select \r\n" + 
-				 		"p.product_name as productName , \r\n" + 
+				 		"cl.color_name as productName , \r\n" +
+				 		"c.cat_name as catName , \r\n" +
+				 		"ms.measure_name as measureName , \r\n" +
 				 		"rel.product_count as productCount , \r\n" + 
 				 		"rel.product_price as productPrice ,\r\n" + 
 				 		"(rel.product_price * rel.product_count) as totalPrice ,\r\n" + 
 				 		"date_format(rel.charge_date,'%Y-%m-%d') as chargeDate , \r\n" + 
 				 		"date_format(rel.created_date,'%Y-%m-%d %H:%i:%s') as createdDate\r\n"; 
+			 
 			 String query="from del_warehouse_product_rel rel \r\n" + 
-				 		    " left join del_delivery_product p on p.id = rel.product_id\r\n" ;
+				 		    "   left join del_delivery_product p on p.id = rel.product_id \r\n "
+				 		    + " left join bay_product_category c on c.id = p.cat_id  " 
+				 		    + " left join bay_product_color cl on cl.id = p.color_id  "
+				 		    + " left join bay_product_measure ms on ms.id = p.measure_id  ";
 			 
 			 if(wareHouseId>0) {
 				 initFilter = " where  rel.warehouse_id = "+wareHouseId+" ";
@@ -107,7 +113,7 @@ public class BayWareHouseController {
 			
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " and "
-				 		+ " UPPER(p.product_name) like UPPER('%"+filter+"%') ";
+				 		+ " UPPER(cl.color_name) like UPPER('%"+filter+"%') ";
 			 }
 			 if(filterQuery!=null) {
 				query=query+filterQuery;
@@ -120,11 +126,12 @@ public class BayWareHouseController {
 			 long sumOfProductCount= (long)banqtechCoreService.queryForSum(sumOfProductCountQuery, null);
 			 
 			 String groupQuery = " group by rel.id ";
-			 String orderQuery = "  order by p.product_name ";
+			 String orderQuery = "  order by cl.color_name ";
 			 
 			 query = selectQuery+query+ groupQuery + orderQuery;
 			 String recordQuery = query+" limit ? , ?"; 
-			 //System.out.println(recordQuery);
+			 
+			 System.out.println(recordQuery);
 			 List<Map<String,Object>> resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
 			 String countQuery = "select count(*) from ("+query+") t";
 			 long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);
@@ -142,7 +149,7 @@ public class BayWareHouseController {
 		 }
 	}
 	
-	//dunguj tsenegelsen baraanuudiin jagsaalt avah api
+	//dunguj tsenegelsen baraanuudiin jagsaalt avah api (OK)
 	@RequestMapping(value="/getrecentproducts",method=RequestMethod.POST)
 	public Object getRecentProducts(@RequestBody String ctx) {
 		try {
@@ -158,7 +165,9 @@ public class BayWareHouseController {
 			 long wareHouseId = ctxObj.getLong("wareHouseId");
 			 
 			 String selectQuery = " select \r\n" + 
-				 		"p.product_name as productName , \r\n" + 
+				 		"cl.color_name as productName , \r\n" +
+				 		"c.cat_name as catName , \r\n" +
+				 		"ms.measure_name as measureName , \r\n" +
 				 		"rel.product_count as productCount , \r\n" + 
 				 		"rel.product_price as productPrice ,\r\n" + 
 				 		"(rel.product_price * rel.product_count) as totalPrice ,\r\n" + 
@@ -166,20 +175,24 @@ public class BayWareHouseController {
 				 		" date_format(rel.created_date,'%Y-%m-%d %H:%i:%s') as createdDate\r\n";
 			 
 			String query="from del_warehouse_product_rel rel \r\n" + 
-				 		"	left join del_delivery_product p on p.id = rel.product_id"
+				 		" left join del_delivery_product p on p.id = rel.product_id "+
+				 		" left join bay_product_category c on c.id = p.cat_id " +
+				 		" left join bay_product_color cl on cl.id = p.color_id " +
+				 		" left join bay_product_measure ms on ms.id = p.measure_id "
+				 		
 				 		+ " where is_new = 1 and rel.warehouse_id="+wareHouseId+" \r\n" ;
 			
-			 String sumOfProductPriceQuery = "select sum(rel.product_price * rel.product_count) "+query;
-			 //System.out.println(sumOfProductPriceQuery);
+			
+			 String sumOfProductPriceQuery = "select sum(rel.product_price * rel.product_count) "+query + " and rel.product_count > 0 ";
 			 double sumOfProductPrice = banqtechCoreService.queryForSum(sumOfProductPriceQuery, null);
-			 String sumOfProductCountQuery = "select sum(rel.product_count) "+query;
+			 String sumOfProductCountQuery = "select sum(rel.product_count) "+query +  " and rel.product_count > 0 ";
 			 long sumOfProductCount= (long)banqtechCoreService.queryForSum(sumOfProductCountQuery, null);
 			 String filter=ctxObj.getString("filter");
 			 String filterQuery = null;
 			
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " and  "
-				 		+ " UPPER(p.product_name) like UPPER('%"+filter+"%') ";
+				 		+ " UPPER(cl.color_name) like UPPER('%"+filter+"%') ";
 			 }
 			 if(filterQuery!=null) {
 				query=query+filterQuery;
@@ -188,7 +201,7 @@ public class BayWareHouseController {
 			 
 			 
 			 String groupQuery = " group by rel.id ";
-			 String orderQuery = "  order by p.product_name ";
+			 String orderQuery = "  order by cl.color_name ";
 			 
 			 query = query+ groupQuery + orderQuery;
 			 String recordQuery = selectQuery+query+" limit ? , ?"; 		
@@ -212,7 +225,7 @@ public class BayWareHouseController {
 		 }
 	}
 	
-	//aguulahiin zarlagdaltiin tuuh avah api
+	//aguulahiin zarlagdaltiin tuuh avah api (OK)
 	@RequestMapping(value="/chargeoutlist",method=RequestMethod.POST)
 	public Object getChargeOffList(@RequestBody String ctx) {
 		try {
@@ -237,14 +250,20 @@ public class BayWareHouseController {
 			 }
 			 
 			 String selectQuery = " select \r\n" + 
-				 		"p.product_name as productName , \r\n" + 
+				 		"cl.color_name as productName , \r\n" +
+				 		"c.cat_name as catName , \r\n" +
+				 		"ms.measure_name as measureName , \r\n" +
 				 		"rel.product_count as productCount , \r\n" + 
 				 		"rel.product_price as productPrice ,\r\n" + 
 				 		"(rel.product_price * rel.product_count) as totalPrice ,\r\n" + 
 				 		"date_format(rel.charge_off_date,'%Y-%m-%d') as chargeOffDate , \r\n" + 
 				 		"date_format(rel.created_date,'%Y-%m-%d %H:%i:%s') as createdDate\r\n";
+			 
 			 String query="from bay_warehouse_product_out_rel rel \r\n" + 
-				 		"	left join del_delivery_product p on p.id = rel.product_id\r\n" ;
+				 		"	left join del_delivery_product p on p.id = rel.product_id \r\n "+
+				 		"	left join bay_product_category c on c.id = p.cat_id \r\n" +
+				 		"	left join bay_product_color cl on cl.id = p.color_id \r\n" +
+				 		"	left join bay_product_measure ms on ms.id = p.measure_id \r\n";
 			 
 			 if(wareHouseId>0) {
 				 initFilter = " where  rel.warehouse_id = "+wareHouseId+" ";
@@ -270,7 +289,7 @@ public class BayWareHouseController {
 			
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " and "
-				 		+ " UPPER(p.product_name) like UPPER('%"+filter+"%') ";
+				 		+ " UPPER(cl.color_name) like UPPER('%"+filter+"%') ";
 			 }
 			 if(filterQuery!=null) {
 				query=query+filterQuery;
@@ -283,7 +302,7 @@ public class BayWareHouseController {
 			 long sumOfProductCount= (long)banqtechCoreService.queryForSum(sumOfProductCountQuery, null);
 			 
 			 String groupQuery = " group by rel.id ";
-			 String orderQuery = "  order by p.product_name ";
+			 String orderQuery = "  order by cl.color_name ";
 			 
 			 query =selectQuery+query+ groupQuery + orderQuery;
 			 String recordQuery = query+" limit ? , ?"; 
@@ -319,7 +338,10 @@ public class BayWareHouseController {
 			 long wareHouseId = ctxObj.getLong("wareHouseId");
 			 
 			 String selectQuery = " select \r\n" + 
-				 		"p.product_name as productName , \r\n" + 
+				 		"cl.color_name as productName , \r\n" +
+				 		"c.cat_name as catName , \r\n" +
+				 		"ms.measure_name as measureName , \r\n" +
+				 		
 				 		"rel.product_count as productCount , \r\n" + 
 				 		"rel.product_price as productPrice ,\r\n" + 
 				 		"(rel.product_price * rel.product_count) as totalPrice ,\r\n" + 
@@ -328,7 +350,11 @@ public class BayWareHouseController {
 				 		" date_format(rel.created_date,'%Y-%m-%d %H:%i:%s') as createdDate\r\n" ; 
 			 
 			String query="from bay_warehouse_product_out_rel rel \r\n" + 
-				 		"	left join del_delivery_product p on p.id = rel.product_id"
+				 		"	left join del_delivery_product p on p.id = rel.product_id "+
+				 		"	left join bay_product_category c on c.id = p.cat_id "+
+				 		"	left join bay_product_color cl on cl.id = p.color_id " +
+				 		"	left join bay_product_measure ms on ms.id = p.measure_id "
+				 		
 				 		+ " where is_new = 1 and rel.warehouse_id="+wareHouseId+" \r\n" ;
 			 
 			 String filter=ctxObj.getString("filter");
@@ -336,7 +362,7 @@ public class BayWareHouseController {
 			
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " and  "
-				 		+ " UPPER(p.product_name) like UPPER('%"+filter+"%') ";
+				 		+ " UPPER(cl.color_name) like UPPER('%"+filter+"%') ";
 			 }
 			 if(filterQuery!=null) {
 				query=query+filterQuery;
@@ -350,7 +376,7 @@ public class BayWareHouseController {
 			 
 			 
 			 String groupQuery = " group by rel.id ";
-			 String orderQuery = "  order by p.product_name ";
+			 String orderQuery = "  order by cl.color_name ";
 			 
 			 query = selectQuery+query+ groupQuery + orderQuery;
 			 
@@ -372,13 +398,13 @@ public class BayWareHouseController {
 	}
 	@RequestMapping(value="/findproduct",method = RequestMethod.POST)
 	public FoundProductDTO findProduct(@RequestBody String searchJSON) throws Exception{
-		System.out.println("request JSON "+searchJSON);
+		//System.out.println("request JSON "+searchJSON);
 		JSONObject obj = new JSONObject(searchJSON);
 		long catId = obj.getLong("catId");
 		long colorId = obj.getLong("colorId");
 		long measureId = obj.getLong("measureId");
-		int isDirect = obj.getInt("isDirect");
-		return wareHouseService.findProduct(catId, colorId, measureId, isDirect);
+		
+		return wareHouseService.findProduct(catId, colorId, measureId);
 	}
 
 	

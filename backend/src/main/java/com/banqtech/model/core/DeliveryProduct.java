@@ -33,7 +33,7 @@ public class DeliveryProduct {
 	private String catId ;
 	private String measureId ;
 	private String colorId ;
-	private int isDirect ;
+	
 	private double productOutPrice;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -138,13 +138,5 @@ public class DeliveryProduct {
 	public void setColorId(String colorId) {
 		this.colorId = colorId;
 	}
-	@Column(name="is_direct")
-	public int getIsDirect() {
-		return isDirect;
-	}
-	public void setIsDirect(int isDirect) {
-		this.isDirect = isDirect;
-	}
-	
-	
+		
 }
