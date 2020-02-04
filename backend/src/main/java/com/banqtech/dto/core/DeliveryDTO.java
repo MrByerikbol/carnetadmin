@@ -13,7 +13,34 @@ public class DeliveryDTO implements Serializable{
 	List<DeliveryProductDTO> deliveryProducts;
 	double totalProductPrice;
 	double totalCash;
+	String orderNumber ;
+	String userInfo;
+	double listCount ;
+	double pvhCount ;
+	String orderDate ;
 	
+	
+	public void setUserInfo(String userInfo) {
+		this.userInfo = userInfo;
+	}
+	public String getOrderDate() {
+		return orderDate;
+	}
+	public void setOrderDate(String orderDate) {
+		this.orderDate = orderDate;
+	}
+	public double getListCount() {
+		return listCount;
+	}
+	public void setListCount(double listCount) {
+		this.listCount = listCount;
+	}
+	public double getPvhCount() {
+		return pvhCount;
+	}
+	public void setPvhCount(double pvhCount) {
+		this.pvhCount = pvhCount;
+	}
 	public DeliveryDTO() {
 		
 	}
@@ -26,6 +53,8 @@ public class DeliveryDTO implements Serializable{
 		this.loan=delivery.getLoan();
 		this.totalProductPrice=delivery.getTotalPrice();
 		this.totalCash=delivery.getTotalCash();
+		this.orderNumber=delivery.getOrderNumber();
+		
 		if(delivery.getvProducts().size()>0) {
 			deliveryProducts=new ArrayList();
 			for(DeliveryProductRel vproduct : delivery.getvProducts()) {
@@ -84,5 +113,15 @@ public class DeliveryDTO implements Serializable{
 	}
 	public void setTotalCash(double totalCash) {
 		this.totalCash = totalCash;
-	}	
+	}
+	public String getOrderNumber() {
+		return orderNumber;
+	}
+	public void setOrderNumber(String orderNumber) {
+		this.orderNumber = orderNumber;
+	}
+	public String getUserInfo() {
+		return userInfo;
+	}
+	
 }

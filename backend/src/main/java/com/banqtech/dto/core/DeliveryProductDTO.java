@@ -17,6 +17,23 @@ public class DeliveryProductDTO implements Serializable {
 	String productName;
 	List<DelProductRelDetailDTO> relDetails;
 	long wareHouseId ;
+	String measureName ;
+	String colorName ;
+	String catName ;
+	String wareHouseName ;
+	int isDone ;
+	public String getMeasureName() {
+		return measureName;
+	}
+	public void setMeasureName(String measureName) {
+		this.measureName = measureName;
+	}
+	public String getColorName() {
+		return colorName;
+	}
+	public void setColorName(String colorName) {
+		this.colorName = colorName;
+	}
 	public DeliveryProductDTO() {
 		
 	}
@@ -115,5 +132,25 @@ public class DeliveryProductDTO implements Serializable {
 	public void setWareHouseId(long wareHouseId) {
 		this.wareHouseId = wareHouseId;
 	}
+	public String getCatName() {
+		return catName;
+	}
+	public void setCatName(String catName) {
+		this.catName = catName;
+	}
+	public String getWareHouseName() {
+		return wareHouseName;
+	}
+	public void setWareHouseName(String wareHouseName) {
+		this.wareHouseName = wareHouseName;
+	}
+	public int getIsDone() {
+		return isDone;
+	}
+	public void setIsDone(int isDone) {
+		this.isDone = isDone;
+	}
+	
+	
 	
 }

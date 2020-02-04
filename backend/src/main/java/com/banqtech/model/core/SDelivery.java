@@ -38,7 +38,7 @@ public class SDelivery {
 	private int delStatus;
 	private List<DeliveryProductRel> vProducts;
 	private List<UserLoan> userLoans ;
-
+	private String orderNumber ;
 	
 	private String destinationOrg;
 	private String destinationOrgAddress;
@@ -247,6 +247,13 @@ public class SDelivery {
 	}
 	public void setTotalCash(double totalCash) {
 		this.totalCash = totalCash;
+	}
+	@Column(name="order_number")
+	public String getOrderNumber() {
+		return orderNumber;
+	}
+	public void setOrderNumber(String orderNumber) {
+		this.orderNumber = orderNumber;
 	}
 	
 	

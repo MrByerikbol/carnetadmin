@@ -1,5 +1,9 @@
 package com.banqtech.controller.bay;
 
+import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
@@ -10,8 +14,14 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.banqtech.dto.bay.OrderListDTO;
 import com.banqtech.dto.bay.UserLoanDTO;
+import com.banqtech.dto.core.DelProductRelDetailDTO;
 import com.banqtech.dto.core.DeliveryDTO;
+import com.banqtech.dto.core.DeliveryProductDTO;
+import com.banqtech.dto.core.GridDataDTO;
+import com.banqtech.model.bay.DelProductDetail;
+import com.banqtech.model.core.DeliveryProductRel;
 import com.banqtech.model.core.SDelivery;
 import com.banqtech.service.bay.BackendOrderService;
 import com.banqtech.service.bay.ClientUserService;
@@ -33,7 +43,55 @@ public class BackendOrderController {
 	 @Autowired 
 	 public WareHouseService wareHouseService;
 	 private static Logger logger = LogManager.getLogger(BackendOrderController.class);
-	 
+	 private static String orderListQuery = "  SELECT\r\n" + 
+				"		r.product_id as deliveryProductId , \r\n" + 
+				"		r.delivery_id as deliveryId , \r\n" + 
+				"		r.product_price as productPrice , \r\n" + 
+				"		r.product_count as productCount,\r\n" + 
+				"		r.total_price as totalPrice , \r\n" + 
+				"		r.id as relId ,\r\n" + 
+				"		r.is_done as isDone ,\r\n" + 
+				"		m.measure_name as measureName,\r\n" + 
+				"		cl.color_name as colorName,\r\n" + 
+				"		c.cat_name as catName ,\r\n" + 
+				"		w.warehouse_name as wareHouseName ,\r\n" +
+				"		r.warehouse_id as wareHouseId\r\n" +
+				
+				"		from del_deliveryproduct_rel r\r\n" + 
+				"		left join del_delivery_product p on p.id=r.product_id\r\n" + 
+				"		left join bay_product_color cl on p.color_id = cl.id\r\n" + 
+				"		left join bay_product_measure m on p.measure_id=m.id\r\n" + 
+				"		left join bay_product_category c on p.cat_id = c.id\r\n" + 
+				"		left join del_warehouse w on w.id = r.warehouse_id\r\n" + 
+				"			where r.delivery_id = ? group by r.id  ";
+	 private static String listPvhQuery = " select \r\n" + 
+				"\r\n" + 
+				"	d.id as detailId , \r\n" + 
+				"	d.rel_id as relId , \r\n" + 
+				"	d.product_id as productId,\r\n" + 
+				"	d.product_count as productCount,\r\n" + 
+				"	d.product_price as productPrice ,\r\n" + 
+				"	d.total_price as totalPrice ,\r\n" + 
+				"	d.is_direct as isDirect ,\r\n" + 
+				"	d.work_price_id as workPriceId,\r\n" + 
+				"	d.is_done as isDone ,\r\n" + 
+				"	cl.color_name as colorName ,\r\n" + 
+				"	m.measure_name as measureName , \r\n" + 
+				"	c.cat_name as catName,\r\n" + 
+				"	w.warehouse_name as wareHouseName, \r\n" + 
+				"	d.warehouse_id as wareHouseId \r\n" + 
+				"from \r\n" + 
+				"	bay_delproduct_rel_detail d \r\n" + 
+				"	\r\n" + 
+				"	left join del_delivery_product p on p.id=d.product_id\r\n" + 
+				"	left join bay_product_category c on c.id = p.cat_id\r\n" + 
+				"	left join bay_product_color   cl on cl.id = p.color_id\r\n" + 
+				"	left join bay_product_measure m on m.id = p.measure_id\r\n" + 
+				"	left join del_warehouse w on d.warehouse_id=w.id\r\n" + 
+				"	\r\n" + 
+				"	where d.rel_id = ? group by d.id  ";
+	 private static String deliveryProductClassPath = "com.banqtech.dto.core.DeliveryProductDTO";
+	 private static String relDetailClassPath = "com.banqtech.dto.core.DelProductRelDetailDTO";
 	 @RequestMapping(value="/neworder",method=RequestMethod.POST)
 	 public @ResponseBody DeliveryDTO getDeliveryForm(@RequestBody String reqJSON) {
 		 DeliveryDTO delivery=null;
@@ -66,28 +124,168 @@ public class BackendOrderController {
 	  * */
 	 @RequestMapping(value="/postorder",method=RequestMethod.POST)
 	 public String addNewDelivery(@RequestBody DeliveryDTO newDelivery ) throws Exception{
-		 System.out.println("iisheech shaagaad orood irlee dee "+newDelivery.getTotalCash());
 		 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
 			 //zuvun admin,manager,operator ene uildelgiig hiih bolomjtoi
 			 //System.out.println("iishee shaagaad irvelch");
 			 return "norole";
 	 	 }
-		 long userId =newDelivery.getUserId();
-		 if(!clientUserService.isUserPossible2Order(String.valueOf(userId))) {
+		 orderService.saveOrUpdateOrder(newDelivery);
+		 return "success";
+		 
+		 /*if(!clientUserService.isUserPossible2Order(String.valueOf(userId))) {
 			 // zahialga ugch baigaa client baazad baigaa esehiig shalgaj bna 
 			 return "noUser";
 		 }
-		 if(newDelivery.getIsLoan()==1) {
+		 if(newDelivery.getIsLoan()==1) {// zeeltei holbootoi heseg
 			 //herev zeeltei bol zeel avch boloh esehiin shalgaj bna 
 			 UserLoanDTO result=loanService.isUserPossibleToBorrow(userId, newDelivery.getLoan());
 			 if(!result.isPossible2TakeLoan()) {
 				 return new Gson().toJson(result);
 			 }
-		 }
-		 orderService.saveOrUpdateOrder(newDelivery);
-		 
-		 return "success";
+		 }*/
 	 } 
+	 
+	 /**
+	  * zahialgiin list
+	  * @param orderStatus 0 shine , 2 hiigdej baigaa , 3 duussan 
+	  * @param ctx
+	  * @version 1.0
+	  * @Return List<DeliveryDTO> g json string ruu hurvuulj ybuulna 
+	  * 
+	  * */
+	 @RequestMapping(value="/orderlist",method=RequestMethod.POST)
+	 public String getOrderList(@RequestBody String ctx) {
+		 try {
+			 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
+				 return "norole";
+		 	 }
+			 
+			 JSONObject ctxObj = new JSONObject(ctx);
+			 int perPage = ctxObj.getInt("perPage");
+			 int currentPage = ctxObj.getInt("currentPage");
+			 int beginPage = (currentPage-1)*perPage;
+			 int delStatus = 0;
+			 
+			 String orderType = ctxObj.getString("orderType");
+			 if(orderType.equals("progress")) {
+				 delStatus=1;
+			 }
+			 if(orderType.equals("done")) {
+				 delStatus=2;
+			 }
+			//System.out.println(beginPage + " " +perPage);
+			String selectQuery = 
+					"   select \r\n" + 
+					"	d.id as deliveryId , \r\n" + 
+					"	d.is_loan as isLoan ,\r\n" + 
+					"	d.user_id as userId ,\r\n" + 
+					"  d.total_cost as totalProductPrice , \r\n" + 
+					"  d.order_number as orderNumber , \r\n" + 
+					"  date_format(d.created_date,'%Y-%m-%d %H:%i') as orderDate , \r\n" + 
+					"	d.total_cash as totalCash ,\r\n" + 
+					"	(select count(*) from del_deliveryproduct_rel where delivery_id=d.id) as listCount,\r\n" + 
+					"	(select \r\n" + 
+					"		count(*) from bay_delproduct_rel_detail rd \r\n" + 
+					"			left join del_deliveryproduct_rel r on rd.rel_id=r.id   \r\n" + 
+					"			where r.delivery_id=d.id) as pvhCount,\r\n" + 
+					
+					"	CONCAT_WS('-',u.lastname,u.lastname,u.phonenumber) as userInfo  ";
+			 
+			String query = " from del_delivery d \r\n" + 
+								" left join banqtechcore_user u on d.user_id = u.id where del_status = "+delStatus+" ";
+			 
+			String filter=ctxObj.getString("filter");
+			String filterQuery = null;
+			if(!filter.trim().isEmpty()) {
+				 filterQuery = " and "
+					 				+ " ( UPPER(d.order_number) like UPPER('%"+filter+"%') or  "
+					 				+ " UPPER(u.firstname) like UPPER('%"+filter+"%') or "
+					 				+ " UPPER(u.phonenumber) like UPPER('%"+filter+"%') or "
+					 				
+					 				+ " UPPER(u.lastname) like UPPER('%"+filter+"%') ) ";
+				 
+			}
+			if(filterQuery!=null) {
+				query=query+filterQuery;
+			}
+			String dateQuery = null;
+			String beginDate = ctxObj.getString("beginDate");
+			String endDate = ctxObj.getString("endDate");
+			if(!beginDate.trim().isEmpty()) {
+				String dateRange = null;
+				if(filterQuery!=null) {
+					dateRange = endDate.isEmpty() ?
+								"and date(d.created_date) ='"+beginDate+"'" :
+								"and date(d.created_date) >='"+beginDate+"' and  date(d.created_date) <= '"+endDate+"'";
+				}
+				else {
+					dateRange = endDate.isEmpty() ?
+							" where date(d.created_date) ='"+beginDate+"'" :
+							" where date(d.created_date) >='"+beginDate+"' and  date(d.created_date) <= '"+endDate+"'";
+				}
+				dateQuery = dateRange;
+			}
+			if(dateQuery!=null) {
+				query = query + dateQuery;
+			}
+			String groupQuery = " group by d.id ";
+			String orderQuery = "  order by d.id ";
+			
+			query =selectQuery+ query+ groupQuery + orderQuery;
+			String countQuery = "select count(*) from ("+query+") t";
+			long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);
+			
+			String recordQuery = query+" limit ? , ?"; 	
+			//System.out.println(recordQuery);
+			String rowMapperClassPath = "com.banqtech.dto.core.DeliveryDTO";
+			Object [] params = {beginPage,perPage};
+			
+			List<DeliveryDTO> orderList =
+					(List<DeliveryDTO>)banqtechCoreService.findAll(recordQuery, params, rowMapperClassPath);
+			
+			
+			String deliveryProductClassPath = "com.banqtech.dto.core.DeliveryProductDTO";
+			//System.out.println("orderListQuery "+orderListQuery);
+			String relDetailClassPath = "com.banqtech.dto.core.DelProductRelDetailDTO";
+			//System.out.println("listPvhQuery "+listPvhQuery);
+			
+			Consumer<DeliveryProductDTO> pvhConsumer= deliveryProduct -> {
+				List<DelProductRelDetailDTO> relDetails =
+						(List<DelProductRelDetailDTO>)banqtechCoreService.findAll(listPvhQuery,new Object[] {
+							deliveryProduct.getRelId()
+						}, relDetailClassPath);
+				deliveryProduct.setRelDetails(relDetails);
+			};  
+			
+			Consumer<DeliveryDTO> consumer = deliveryDTO -> {
+				List<DeliveryProductDTO> deliveryProducts
+					=(List<DeliveryProductDTO>)banqtechCoreService.findAll(orderListQuery,new Object[] {
+								deliveryDTO.getDeliveryId()
+					}, deliveryProductClassPath);
+				
+				//listiin pvh g setelj baigaa heseg
+				deliveryProducts.parallelStream().forEach(pvhConsumer);
+				//zahialgiin list g setelj baigaa heseg
+				deliveryDTO.setDeliveryProducts(deliveryProducts);
+			};
+			// ene heseg dr paraalllel stream ashiglah heregtei
+			orderList.parallelStream().forEach(consumer);
+			
+			GridDataDTO gridData = new GridDataDTO(orderList, recordCount);
+			OrderListDTO orderListDTO = new OrderListDTO(0, 0, 0, gridData);
+
+			//System.out.println(new Gson().toJson(orderListDTO));
+			
+			return new Gson().toJson(orderListDTO);
+		 }
+		 catch(Exception e) {
+			 System.err.println(e.getMessage());
+			 return null;
+		 }
+	 }
+	 
+	
+	 
 	 
 	 /**
 	  * baraag oloh api
@@ -136,6 +334,109 @@ public class BackendOrderController {
 		 
 		 return new Gson().toJson((wareHouseService.findProduct(catId, colorId, measureId))); 
 	 }
+	 
+	 /**
+	  * zahialgiig duusgah ba baraanuudiin aguulahaas zarlagdah controller 
+	  * */
+	 @RequestMapping(value="/charge_off_order_products",method=RequestMethod.POST)
+	 public String chargeOfOrderProductsFromWareHouse(@RequestBody String chargeOffJSON ) throws Exception{
+		 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
+			 //zuvun admin,manager,operator ene uildelgiig hiih bolomjtoi
+			 //System.out.println("iishee shaagaad irvelch");
+			 return "norole";
+	 	 }
+		 System.out.println("the complete requers came "+chargeOffJSON);
+		 JSONObject obj = new JSONObject(chargeOffJSON);
+		 String operationType = obj.getString("operationType");
+		 long objectId = obj.getLong("objectId");
+		 
+		 Consumer<DelProductRelDetailDTO> pvhConsumer= currentPvh ->{
+			 if(currentPvh.getIsDone()==0) {
+				 //(String wareHouseId,String productId,int productCount,double productPrice) {
+				 wareHouseService.chargeOffWareHouse(wareHouseService.saveAndGetWareHouseOutHistory(String.valueOf(currentPvh.getWareHouseId()),
+						 										String.valueOf(currentPvh.getProductId()), 
+						 										currentPvh.getProductCount(), 
+						 										currentPvh.getProductPrice()));
+				 String setPvhDoneQuery = "update bay_delproduct_rel_detail set is_done = 1 where id=?";
+				 banqtechCoreService.updateRecord(setPvhDoneQuery, new Object[] {currentPvh.getDetailId()});
+			 }
+			 
+		 };
+		 Consumer<DeliveryProductDTO> listConsumer= currentList ->{
+			 
+			 wareHouseService.chargeOffWareHouse(wareHouseService.saveAndGetWareHouseOutHistory(String.valueOf(currentList.getWareHouseId()),
+					 										String.valueOf(currentList.getDeliveryProductId()), 
+					 										currentList.getProductCount(), 
+					 										currentList.getProductPrice()));
+			 
+			 
+			 List<DelProductRelDetailDTO> listPvhs =(List<DelProductRelDetailDTO>)
+					 banqtechCoreService.findAll(listPvhQuery,new Object[] {
+						currentList.getRelId()
+			 }, relDetailClassPath);
+			 
+			 //tuhain listiin pvh - zarlagdah
+			 
+			 listPvhs.parallelStream().forEach(pvhConsumer);
+			 if(currentList.getIsDone()==0) {
+			 String setListDoneQuery = "update del_deliveryproduct_rel set is_done = 1 where id=?";
+			 	banqtechCoreService.updateRecord(setListDoneQuery, new Object[] {currentList.getRelId()});
+			 }
+			 
+		 };
+		 
+		 
+		 
+		 
+		 if(operationType.equals("completeOrder")) {//ter chigt n zahialgiig duusgaj baraanuudiin zarlagdah
+			 List<DeliveryProductDTO> orderLists =(List<DeliveryProductDTO>)banqtechCoreService.findAll(orderListQuery,new Object[] {
+						objectId
+			}, deliveryProductClassPath); 
+			
+			//zahialgiin listuudiig zarlagdah
+			orderLists.parallelStream().forEach(listConsumer);
+			//completes order itself
+			String completeOrderQuery =  " update del_delivery set del_status = 2 where id = ? ";
+			banqtechCoreService.updateRecord(completeOrderQuery, new Object[] {objectId});
+		 }
+		 if(operationType.equals("completeList")) {//zahialgiin tuhain neg listiig zarlagdah
+			String hql = "from DeliveryProductRel where id=?0";
+			DeliveryProductRel currentList = (DeliveryProductRel)banqtechCoreService.getCurrentById(hql, objectId);
+			if(currentList!=null) {
+				 wareHouseService.chargeOffWareHouse(wareHouseService.saveAndGetWareHouseOutHistory(String.valueOf(currentList.getWareHouseId()),
+							String.valueOf(currentList.getDeliveryProductId()), 
+							currentList.getProductCount(), 
+							currentList.getProductPrice()));
+				 
+				 if(currentList.getIsDone()==0) {
+						String setListDoneQuery = "update del_deliveryproduct_rel set is_done = 1 where id=?";
+						banqtechCoreService.updateRecord(setListDoneQuery, new Object[] {currentList.getId()});
+				 }
+			}
+			
+			String completeOrderQuery =  " update del_delivery set del_status = 1 where id = ? ";
+			String deliveryIdQuery = " select delivery_id from del_deliveryproduct_rel where id=?";
+			String deliveryId = banqtechCoreService.getCurrentFieldQuery(deliveryIdQuery, new Object[] {objectId});
+			banqtechCoreService.updateRecord(completeOrderQuery, new Object[] {deliveryId});
+			
+			
+		 }
+		 if(operationType.equals("completePvh")) {//zahialgiin tuhain neg pvh zarlagdah
+			String hql = "from DelProductDetail where id=?0";
+			DelProductDetail currentPvh = (DelProductDetail)banqtechCoreService.getCurrentById(hql, objectId);
+			if(currentPvh!=null) {
+				 wareHouseService.chargeOffWareHouse(wareHouseService.saveAndGetWareHouseOutHistory(String.valueOf(currentPvh.getWareHouseId()),
+							String.valueOf(currentPvh.getProductId()), 
+							currentPvh.getProductCount(), 
+							currentPvh.getProductPrice()));
+				 if(currentPvh.getIsDone()==0) {
+					 String setListDoneQuery = "update bay_delproduct_rel_detail set is_done = 1 where id=?";
+					 banqtechCoreService.updateRecord(setListDoneQuery, new Object[] {currentPvh.getId()});
+				 }	 
+			}
+		 }
+		 return "success";
+	 } 
 	 
 	 /**
 	  * baraanii aguulahiin odoogiin uldegdeliig oloh api  

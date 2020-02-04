@@ -336,4 +336,27 @@ public class WareHouseService {
 			 return null;
 		 }
 	}	
+	
+	/**
+	 * aguulahiin baraaanii zarlagiin tuuh burtgeh
+	 * @author Byerikbol Timur 
+	 * date  :  2019-01-27 Baybesik
+	 * @param wareHouseId aguulahiin id 
+	 * @param productId baraanii id 
+	 * @param productCount zarlagdah baraanii hemjee 
+	 * @param zarlagdah baraanii dun
+	 * @return WareHouseProductOutRel  
+	 */
+	public WareHouseProductOutRel saveAndGetWareHouseOutHistory(String wareHouseId,String productId,int productCount,double productPrice) {
+		WareHouseProductOutRel wareHouseOutRel = new WareHouseProductOutRel();
+		wareHouseOutRel.setWareHouseId(wareHouseId);
+		wareHouseOutRel.setProductId(productId);
+		wareHouseOutRel.setProductCount(productCount);
+		wareHouseOutRel.setChargeOffDate(new Date());
+		wareHouseOutRel.setDefination("ordering");
+		wareHouseOutRel.setProductPrice(productPrice);
+		
+		coreService.saveObject(wareHouseOutRel);
+		return wareHouseOutRel;
+	}
 }

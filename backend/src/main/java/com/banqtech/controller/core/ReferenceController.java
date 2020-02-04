@@ -164,7 +164,7 @@ public class ReferenceController {
 				 		+ " product_out_price as productOutPrice, "
 				 		+ " product_price as productPrice,"
 				 		+ " color_id as colorId,"
-				 		+ " measure_id as measureId"
+				 		+ " measure_id as measureId,"
 				 	
 				 		+ " cat_id as catId from "
 					 		+ " del_delivery_product where id = ? ";

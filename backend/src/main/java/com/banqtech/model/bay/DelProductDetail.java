@@ -34,7 +34,10 @@ public class DelProductDetail implements Serializable{
 	private double totalPrice ;
 	private DeliveryProductRel delProductRel;
 	private DeliveryProduct product;
-	
+	private int isDirect ;
+	private String workPriceId ;
+	private String wareHouseId ;
+	private int isDone;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	public long getId() {
@@ -119,8 +122,33 @@ public class DelProductDetail implements Serializable{
 	public void setProduct(DeliveryProduct product) {
 		this.product = product;
 	}
+	@Column(name = "is_direct")
+	public int getIsDirect() {
+		return isDirect;
+	}
+	public void setIsDirect(int isDirect) {
+		this.isDirect = isDirect;
+	}
+	@Column(name="work_price_id")
+	public String getWorkPriceId() {
+		return workPriceId;
+	}
+	public void setWorkPriceId(String workPriceId) {
+		this.workPriceId = workPriceId;
+	}
+	@Column(name="warehouse_id")
+	public String getWareHouseId() {
+		return wareHouseId;
+	}
+	public void setWareHouseId(String wareHouseId) {
+		this.wareHouseId = wareHouseId;
+	}
+	@Column(name="is_done")
+	public int getIsDone() {
+		return isDone;
+	}
+	public void setIsDone(int isDone) {
+		this.isDone = isDone;
+	}
 	
-	
-	
-
 }

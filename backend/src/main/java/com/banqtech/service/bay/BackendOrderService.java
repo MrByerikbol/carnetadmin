@@ -1,7 +1,10 @@
 package com.banqtech.service.bay;
 
+import java.text.DecimalFormat;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,8 +39,14 @@ public class BackendOrderService {
 				if(dbDelivery!=null) {
 					if(dbDelivery.getId()==0) {
 						coreService.saveObject(dbDelivery);
+						LocalDate localDate = LocalDate.now();
+						long deliveryId = dbDelivery.getId();
+						String orderNumber = String.valueOf(localDate.getYear()).concat(new DecimalFormat("000000").format(deliveryId));
+						String setOrderNumberQuery = " update del_delivery set order_number = ? where id = ? ";
+						coreService.updateRecord(setOrderNumberQuery, new Object[] {orderNumber,deliveryId});
+						
 					}
-					else {
+					else {// ene heseg dr araaail uur hereglegddeg shvv 
 						coreService.updateObject(dbDelivery);
 					}
 					
@@ -46,11 +55,6 @@ public class BackendOrderService {
 						
 						DeliveryProductRel dbCurrentRel = getRel(currentList);
 						if(dbCurrentRel!=null) {
-							String wareHouseId = String.valueOf(currentList.getWareHouseId()); 
-							String productId = String.valueOf(currentList.getDeliveryProductId());
-							int productCount = currentList.getProductCount();
-							double productPrice = currentList.getProductPrice();
-							
 							if(dbCurrentRel.getId()==0) {
 								dbCurrentRel.setDeliveryId(String.valueOf(deliveryId));
 								coreService.saveObject(dbCurrentRel);
@@ -58,9 +62,8 @@ public class BackendOrderService {
 							else {
 								coreService.updateObject(dbCurrentRel);
 							}
-							
 							//endees tuhain baraaag ahuulahaas hasalt hiine 
-							wareHouseService.chargeOffWareHouse(chargeOffProductFromWareHouseWhenOrder(wareHouseId,productId,productCount,productPrice));
+							//wareHouseService.chargeOffWareHouse(chargeOffProductFromWareHouseWhenOrder(wareHouseId,productId,productCount,productPrice));
 							
 						}
 						
@@ -70,10 +73,6 @@ public class BackendOrderService {
 							
 							DelProductDetail dbRelDetail = getRelDetail(currentRel);
 							if(dbRelDetail!=null) {
-								String wareHouseId = String.valueOf(currentRel.getWareHouseId()); 
-								String productId = String.valueOf(currentRel.getProductId());
-								int productCount = currentRel.getProductCount();
-								double productPrice = currentRel.getProductPrice();
 								if(dbRelDetail.getId()==0) {
 									dbRelDetail.setRelId(String.valueOf(dbCurrentRel.getId()));
 									coreService.saveObject(dbRelDetail);
@@ -82,16 +81,12 @@ public class BackendOrderService {
 									coreService.updateObject(dbRelDetail);
 								}
 								//endees tuhain pvh ahuulahaas hasalt hiine 
-								wareHouseService.chargeOffWareHouse(chargeOffProductFromWareHouseWhenOrder(wareHouseId,productId,productCount,productPrice));
+								//wareHouseService.chargeOffWareHouse(chargeOffProductFromWareHouseWhenOrder(wareHouseId,productId,productCount,productPrice));
 							}
 						}
 					}
+					return true;
 				}
-				
-				//zeeliin burtgel hiigdeh yostoi
-				loanService.payLoan(String.valueOf(deliveryDTO.getUserId()),
-						deliveryDTO.getLoan(),
-						String.valueOf(deliveryDTO.getDeliveryId()), "system");
 			}
 			return false;
 		}
@@ -134,6 +129,7 @@ public class BackendOrderService {
 		double productPrice = currentList.getProductPrice();
 		int productCount = currentList.getProductCount();
 		double totalPrice =productPrice*productCount;
+		String wareHouseId = String.valueOf(currentList.getWareHouseId());
 		if(totalPrice==0) {
 			return null;
 		}
@@ -152,6 +148,7 @@ public class BackendOrderService {
 			rel.setDeliveryId(String.valueOf(deliveryId));
 			int hasDetail = currentList.getRelDetails().size()>0 ? 1 : 0;
 			rel.setHasDetail(hasDetail);
+			rel.setWareHouseId(wareHouseId);
 			return rel;
 		}
 		
@@ -162,10 +159,15 @@ public class BackendOrderService {
 		DelProductDetail relDetail=null;
 		long relDetailId = relDetailDTO.getDetailId();
 		long productId = relDetailDTO.getProductId();
+		
 		double productPrice = relDetailDTO.getProductPrice();
 		int productCount = relDetailDTO.getProductCount();
 		long relId = relDetailDTO.getRelId();
 		double totalPrice =productPrice*productCount;
+		int isDirect = relDetailDTO.getIsDirect();
+		String workPriceId = relDetailDTO.getWorkPriceId();
+		
+		String wareHouseId = String.valueOf(relDetailDTO.getWareHouseId());
 		if(totalPrice==0) {
 			return null;
 		}
@@ -183,6 +185,10 @@ public class BackendOrderService {
 			relDetail.setProductCount(productCount);
 			relDetail.setTotalPrice(totalPrice);
 			relDetail.setRelId(String.valueOf(relId));
+			relDetail.setIsDirect(isDirect);
+			if(workPriceId!=null && Long.parseLong(workPriceId)>0)
+				relDetail.setWorkPriceId(workPriceId);
+			relDetail.setWareHouseId(wareHouseId);
 			return relDetail;
 		}
 		return null;
@@ -202,17 +208,6 @@ public class BackendOrderService {
 		deliveryDTO.setTotalCash(totalCash);
 		return deliveryDTO;
 	}
-	public WareHouseProductOutRel chargeOffProductFromWareHouseWhenOrder(String wareHouseId,String productId,int productCount,double productPrice) {
-		WareHouseProductOutRel wareHouseOutRel = new WareHouseProductOutRel();
-		wareHouseOutRel.setWareHouseId(wareHouseId);
-		wareHouseOutRel.setProductId(productId);
-		wareHouseOutRel.setProductCount(productCount);
-		wareHouseOutRel.setChargeOffDate(new Date());
-		wareHouseOutRel.setDefination("ordering");
-		wareHouseOutRel.setProductPrice(productPrice);
-		
-		coreService.saveObject(wareHouseOutRel);
-		return wareHouseOutRel;
-	}
+	
 	
 }

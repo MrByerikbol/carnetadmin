@@ -29,6 +29,8 @@ public class DeliveryProductRel implements Serializable{
 	private int productCount;
 	private double totalPrice;
 	private int hasDetail ;
+	private String wareHouseId ;
+	private int isDone ;
 	private List<DelProductDetail> details;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -103,6 +105,20 @@ public class DeliveryProductRel implements Serializable{
 	}
 	public void setHasDetail(int hasDetail) {
 		this.hasDetail = hasDetail;
+	}
+	@Column(name="warehouse_id")
+	public String getWareHouseId() {
+		return wareHouseId;
+	}
+	public void setWareHouseId(String wareHouseId) {
+		this.wareHouseId = wareHouseId;
+	}
+	@Column(name="is_done")
+	public int getIsDone() {
+		return isDone;
+	}
+	public void setIsDone(int isDone) {
+		this.isDone = isDone;
 	}
 	
 	

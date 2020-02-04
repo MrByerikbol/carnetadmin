@@ -9,7 +9,6 @@ import com.banqtech.model.bay.DelProductDetail;
 
 public class DelProductRelDetailDTO implements Serializable{
 	long detailId ;
-	
 	double productPrice;
 	int productCount;
 	double totalPrice;
@@ -17,6 +16,13 @@ public class DelProductRelDetailDTO implements Serializable{
 	long productId;
 	String productName;
 	long wareHouseId;
+	int isDirect ;
+	String workPriceId ;
+	String colorName ;
+	String measureName ;
+	String catName ;
+	String wareHouseName ;
+	int isDone ;
 	private static Logger logger = LogManager.getLogger(DelProductRelDetailDTO.class);
 	//listiin naaltiin undsen baiguulagch
 	public DelProductRelDetailDTO() {}
@@ -30,6 +36,8 @@ public class DelProductRelDetailDTO implements Serializable{
 			this.relId = Long.parseLong(detail.getRelId());
 			this.productName=detail.getProduct().getProductName();
 			this.productId=detail.getProduct().getId();
+			this.workPriceId=detail.getWorkPriceId();
+			this.isDirect=detail.getIsDirect();
 		} catch (NumberFormatException e) {
 			// TODO Auto-generated catch block
 			logger.error("tuhain listiin baazad bui naaltaar naaltiin dto uusgeh hesegt aldaa garlaa "+e.getMessage());
@@ -98,6 +106,70 @@ public class DelProductRelDetailDTO implements Serializable{
 
 	public void setWareHouseId(long wareHouseId) {
 		this.wareHouseId = wareHouseId;
+	}
+
+	public int getIsDirect() {
+		return isDirect;
+	}
+
+	public void setIsDirect(int isDirect) {
+		this.isDirect = isDirect;
+	}
+
+	public String getWorkPriceId() {
+		return workPriceId;
+	}
+
+	public void setWorkPriceId(String workPriceId) {
+		this.workPriceId = workPriceId;
+	}
+
+	public String getColorName() {
+		return colorName;
+	}
+
+	public void setColorName(String colorName) {
+		this.colorName = colorName;
+	}
+
+	public String getMeasureName() {
+		return measureName;
+	}
+
+	public void setMeasureName(String measureName) {
+		this.measureName = measureName;
+	}
+
+	public String getCatName() {
+		return catName;
+	}
+
+	public void setCatName(String catName) {
+		this.catName = catName;
+	}
+
+	public static Logger getLogger() {
+		return logger;
+	}
+
+	public static void setLogger(Logger logger) {
+		DelProductRelDetailDTO.logger = logger;
+	}
+
+	public String getWareHouseName() {
+		return wareHouseName;
+	}
+
+	public void setWareHouseName(String wareHouseName) {
+		this.wareHouseName = wareHouseName;
+	}
+
+	public int getIsDone() {
+		return isDone;
+	}
+
+	public void setIsDone(int isDone) {
+		this.isDone = isDone;
 	}
 	
 	
