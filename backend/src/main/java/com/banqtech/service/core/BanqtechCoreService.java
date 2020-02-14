@@ -9,7 +9,6 @@ import java.util.Map;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -23,7 +22,6 @@ import com.banqtech.dao.core.BanqtechCoreDAO;
 import com.banqtech.dao.core.BanqtechCoreNativeDAO;
 import com.banqtech.dto.core.LoginedUserDTO;
 import com.banqtech.dto.core.LoginedUserRoleDTO;
-import com.banqtech.function.bay.ExtraImpl;
 import com.banqtech.model.core.ClientMenu;
 import com.banqtech.model.core.DataSourceResult;
 import com.banqtech.model.core.Menu;
@@ -38,7 +36,7 @@ public class BanqtechCoreService {
     @Autowired 
     @Qualifier("banqtechcorenativedao")
     private  BanqtechCoreNativeDAO banqtechcorenativedao;
-   
+  
     @Autowired
     private JdbcTemplate jdbcTemplate;
     public long getCountingQueryResult(String countQuery,Object[] params) {
@@ -212,6 +210,7 @@ public class BanqtechCoreService {
 			return null;
 		}
 		catch(Exception e) {
+			e.printStackTrace();
 			System.err.println("error occured when getting logined user : "+e.getMessage());
 			return null;
 		}
@@ -331,17 +330,16 @@ public class BanqtechCoreService {
 	public double queryForSum(String sumQuery,Object[] params) {
 		
 		try {
+			//System.out.println(sumQuery);
 			double result =  jdbcTemplate.queryForObject(sumQuery,params,Double.class);
+			
 			return result;
 		} catch (Exception e) {
-			
 			//e.printStackTrace();
 			System.err.println("niilber oloh uyed aldaa garlaa "+e.getMessage());
 			return 0;
 		}
-		
-		
 	}
-	
+
 	
 }

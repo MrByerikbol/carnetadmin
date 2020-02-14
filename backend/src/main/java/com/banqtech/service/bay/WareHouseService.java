@@ -1,6 +1,7 @@
 package com.banqtech.service.bay;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -17,6 +18,7 @@ import com.banqtech.model.core.WareHouseProductOutRel;
 import com.banqtech.model.core.WareHouseProductRel;
 import com.banqtech.model.core.WareHouseProductStaticRel;
 import com.banqtech.service.core.BanqtechCoreService;
+import com.google.gson.Gson;
 
 @Service
 @Transactional
@@ -207,8 +209,10 @@ public class WareHouseService {
 					"	rel.id as id , \r\n" + 
 			 		"	cl.color_name as productName , \r\n" + 
 			 		"	rel.product_count as productCount , \r\n" + 
+			 		"	rel.product_id as productId , \r\n" + 
 			 		"	c.cat_name as catName , \r\n" +
 			 		"	ms.measure_name as measureName , \r\n" +
+			 		"   'future' , \r\n" +
 			 		"	date(rel.last_charge_date) as lastChargeDate\r\n ";
 			 
 			 String query = "from bay_warehouse_product_static_rel rel \r\n" + 
@@ -218,6 +222,8 @@ public class WareHouseService {
 				 			+ " left join bay_product_color cl on cl.id = p.color_id "
 				 			+ " left join bay_product_measure ms on ms.id = p.measure_id "
 				 			+ " where warehouse_id="+wareHouseId+"\r\n";
+			 
+			 
 			 
 			 String filterQuery = null;
 			 if(!filter.trim().isEmpty()) {
@@ -248,8 +254,15 @@ public class WareHouseService {
 				query +=orderQuery;
 			}
 			
-			String recordQuery =selectQuery+ query+"  limit ? , ?"; 		
+			String recordQuery =selectQuery+ query+"  limit ? , ?";
+			//System.out.println("main warehouse query  = = = > "+recordQuery);
 			List resultList= coreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
+			
+			resultList = this.calculateProductFutureCount(resultList,wareHouseId ,"list");
+			resultList = this.calculateProductFutureCount(resultList,wareHouseId ,"pvh");
+			
+			
+			
 			String countQuery = "select count(*) from ("+selectQuery+query+") t";
 			long recordCount = coreService.getCountingQueryResult(countQuery, null);
 			WareHouseTransactionDTO rDto = new WareHouseTransactionDTO(null, sumOfPrice, 0, (long)sumOfProductCount);
@@ -359,4 +372,67 @@ public class WareHouseService {
 		coreService.saveObject(wareHouseOutRel);
 		return wareHouseOutRel;
 	}
+	/**
+	 * aguulahiin baraanuud zahialaga hiigdej duussanii daraah uldegdeliig bodoh function
+	 * @author Byerikbol Timur 
+	 * date  :  2019-02-15 Baybesik
+	 * @param wareHouseProducts tuhain aguulahiin baraanuud 
+	 * @param wareHouseId aguulahiin id tuhain zahialgiig ali aguulahaas hasalt hiih yostoig tootsoolono 
+	 * @param futureType esvel list gdegiig yalgah plug  
+	 * 
+	 * @return aguulahiin baraanuudad ireeduid uldeh bagana nemeed butsaana   
+	 */
+	public List calculateProductFutureCount(List<Map<String,Object>> wareHouseProducts,long wareHouseId,String futureType) {
+		try {
+			String orderProductQuery = null;
+			if("list".equals(futureType)) {
+				orderProductQuery=" select\n" + 
+						"	r.product_id as productId ,\n" + 
+						"	r.product_count as productCount \n" + 
+						"from del_deliveryproduct_rel r \n" + 
+						"	left join del_delivery d on r.delivery_id=d.id	\n" + 
+						"	where d.del_status in (0,1)  and r.is_done=0 and r.warehouse_id = ?" + 
+						"		group by r.id " ;
+			}
+			if("pvh".equals(futureType)) {
+				orderProductQuery=" select\n" + 
+						"	dt.product_id as productId ,\n" + 
+						"	dt.product_count as productCount \n" + 
+						"from del_deliveryproduct_rel r \n" + 
+						"	left join bay_delproduct_rel_detail dt on r.id =dt.rel_id\n" + 
+						"	left join del_delivery d on r.delivery_id=d.id\n" + 
+						"	where d.del_status in (0,1)  and dt.is_done=0 and dt.warehouse_id = ?\n" + 
+						"		group by dt.id" ;
+			}
+			
+			List<Map<String,Object>> orderProducts = coreService.getNativeList(orderProductQuery, 
+					new Object[] {wareHouseId});
+			if(orderProducts.size()>0) {
+				wareHouseProducts.parallelStream().forEach(wProduct->{
+					long wProductCount = Long.valueOf(wProduct.get("productCount").toString());
+					long wProductId = Long.valueOf(wProduct.get("productId").toString());
+					
+					orderProducts.parallelStream().forEach(orderList->{
+						long oProductCount = Long.valueOf(orderList.get("productCount").toString());
+						long oProductId = Long.valueOf(orderList.get("productId").toString());
+						System.out.println("iishee hangalttai orson");
+						if(oProductId==wProductId) {
+							//System.out.println("set Umnu tentsev " + new Gson().toJson(wProduct));
+							wProduct.put("future",wProductCount-oProductCount);
+							//System.out.println("set hiisenii daraa " + new Gson().toJson(wProduct));
+						}
+					});
+				});
+			}
+			return wareHouseProducts;
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			logger.error("aguulahiin baraanii zahialgiin daraa (ireeduid uldeh) hesegiig bodohod aldaa uuslee "+e.getMessage());
+			return null;
+		}
+	}
+	
+	
+	
 }

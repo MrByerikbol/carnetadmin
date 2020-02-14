@@ -17,12 +17,17 @@ public class DelProductRelDetailDTO implements Serializable{
 	String productName;
 	long wareHouseId;
 	int isDirect ;
-	String workPriceId ;
+	long workPriceId ;
 	String colorName ;
 	String measureName ;
 	String catName ;
 	String wareHouseName ;
 	int isDone ;
+	double workPrice ;
+	long catId ;
+	long colorId ;
+	long measureId ;
+	
 	private static Logger logger = LogManager.getLogger(DelProductRelDetailDTO.class);
 	//listiin naaltiin undsen baiguulagch
 	public DelProductRelDetailDTO() {}
@@ -32,12 +37,22 @@ public class DelProductRelDetailDTO implements Serializable{
 			this.detailId=detail.getId();
 			this.productPrice=detail.getProductPrice();
 			this.productCount=detail.getProductCount();
-			this.totalPrice=detail.getTotalPrice();
+			this.totalPrice=detail.getTotalPrice()+detail.getWorkPrice();
+			this.isDone=detail.getIsDone();
 			this.relId = Long.parseLong(detail.getRelId());
 			this.productName=detail.getProduct().getProductName();
 			this.productId=detail.getProduct().getId();
-			this.workPriceId=detail.getWorkPriceId();
+			if(detail.getWareHouseId()!=null)
+				this.wareHouseId=Long.valueOf(detail.getWareHouseId());
+			this.catId=Long.valueOf(detail.getProduct().getCatId());
+			this.colorId=Long.valueOf(detail.getProduct().getColorId());
+			this.measureId = Long.valueOf(detail.getProduct().getMeasureId());
+			
+			if(detail.getWorkPriceId()!=null)
+				this.workPriceId=Long.valueOf(detail.getWorkPriceId());
 			this.isDirect=detail.getIsDirect();
+			//negjiin ajil heregtei ene uyed DTO butsaah uyed shde 
+			this.workPrice=detail.getWorkPrice() / detail.getProductCount();
 		} catch (NumberFormatException e) {
 			// TODO Auto-generated catch block
 			logger.error("tuhain listiin baazad bui naaltaar naaltiin dto uusgeh hesegt aldaa garlaa "+e.getMessage());
@@ -116,11 +131,11 @@ public class DelProductRelDetailDTO implements Serializable{
 		this.isDirect = isDirect;
 	}
 
-	public String getWorkPriceId() {
+	public long getWorkPriceId() {
 		return workPriceId;
 	}
 
-	public void setWorkPriceId(String workPriceId) {
+	public void setWorkPriceId(long workPriceId) {
 		this.workPriceId = workPriceId;
 	}
 
@@ -170,6 +185,38 @@ public class DelProductRelDetailDTO implements Serializable{
 
 	public void setIsDone(int isDone) {
 		this.isDone = isDone;
+	}
+
+	public double getWorkPrice() {
+		return workPrice;
+	}
+
+	public void setWorkPrice(double workPrice) {
+		this.workPrice = workPrice;
+	}
+
+	public long getCatId() {
+		return catId;
+	}
+
+	public void setCatId(long catId) {
+		this.catId = catId;
+	}
+
+	public long getColorId() {
+		return colorId;
+	}
+
+	public void setColorId(long colorId) {
+		this.colorId = colorId;
+	}
+
+	public long getMeasureId() {
+		return measureId;
+	}
+
+	public void setMeasureId(long measureId) {
+		this.measureId = measureId;
 	}
 	
 	

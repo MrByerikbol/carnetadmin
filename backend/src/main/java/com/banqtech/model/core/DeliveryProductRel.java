@@ -16,6 +16,7 @@ import javax.persistence.OrderBy;
 import javax.persistence.Table;
 
 import com.banqtech.model.bay.DelProductDetail;
+import com.banqtech.model.bay.DelProductWork;
 @Entity
 @Table(name = "del_deliveryproduct_rel")
 public class DeliveryProductRel implements Serializable{
@@ -32,6 +33,8 @@ public class DeliveryProductRel implements Serializable{
 	private String wareHouseId ;
 	private int isDone ;
 	private List<DelProductDetail> details;
+	private List<DelProductWork> listWorks;
+	
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	public long getId() {
@@ -99,6 +102,15 @@ public class DeliveryProductRel implements Serializable{
 	public void setDetails(List<DelProductDetail> details) {
 		this.details = details;
 	}
+	
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="delProduct", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("id asc")
+	public List<DelProductWork> getListWorks() {
+		return listWorks;
+	}
+	public void setListWorks(List<DelProductWork> listWorks) {
+		this.listWorks = listWorks;
+	}
 	@Column(name="has_detail")
 	public int getHasDetail() {
 		return hasDetail;
@@ -120,9 +132,6 @@ public class DeliveryProductRel implements Serializable{
 	public void setIsDone(int isDone) {
 		this.isDone = isDone;
 	}
-	
-	
-	
 	
 	
 	

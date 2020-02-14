@@ -56,14 +56,17 @@ public class DeliveryDTO implements Serializable{
 		this.orderNumber=delivery.getOrderNumber();
 		
 		if(delivery.getvProducts().size()>0) {
-			deliveryProducts=new ArrayList();
+			this.deliveryProducts=new ArrayList();
 			for(DeliveryProductRel vproduct : delivery.getvProducts()) {
 				if(vproduct.getDeliveryProduct()!=null) {
 					DeliveryProductDTO product =  new DeliveryProductDTO(vproduct);
-					deliveryProducts.add(product);
+					this.deliveryProducts.add(product);
 				}
 				
 			}
+		}
+		else {
+			this.deliveryProducts=new ArrayList();
 		}
 	}
 	

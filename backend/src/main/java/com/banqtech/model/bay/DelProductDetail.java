@@ -38,6 +38,7 @@ public class DelProductDetail implements Serializable{
 	private String workPriceId ;
 	private String wareHouseId ;
 	private int isDone;
+	private double workPrice;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	public long getId() {
@@ -150,5 +151,11 @@ public class DelProductDetail implements Serializable{
 	public void setIsDone(int isDone) {
 		this.isDone = isDone;
 	}
-	
+	@Column(name="work_price")
+	public double getWorkPrice() {
+		return workPrice;
+	}
+	public void setWorkPrice(double workPrice) {
+		this.workPrice = workPrice;
+	}
 }

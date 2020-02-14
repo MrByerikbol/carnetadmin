@@ -1,7 +1,6 @@
 package com.banqtech.controller.bay;
 
 import java.util.List;
-import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import org.apache.logging.log4j.LogManager;
@@ -103,7 +102,7 @@ public class BackendOrderController {
 				 //sDelivery.setDeliveryShopId(String.valueOf(1));
 			 }
 			 else {
-			 String hql = " from SDelivery where id=?0 ";
+				 String hql = " from SDelivery where id=?0 ";
 				 SDelivery uDelivery = (SDelivery)banqtechCoreService.getCurrentById(hql,id);
 				 delivery = new DeliveryDTO(uDelivery);
 			 }
@@ -111,8 +110,8 @@ public class BackendOrderController {
 			 return delivery;
 		 }
 		 catch(Exception e) {
-		 
-		 System.err.println("the delivery form problem  "+ e.getMessage());
+			 //e.printStackTrace();
+			 logger.error("the delivery form problem  "+ e.getMessage());
 			 return delivery;
 		 }
 		 
@@ -124,6 +123,8 @@ public class BackendOrderController {
 	  * */
 	 @RequestMapping(value="/postorder",method=RequestMethod.POST)
 	 public String addNewDelivery(@RequestBody DeliveryDTO newDelivery ) throws Exception{
+		 //System.out.println(new Gson().toJson(newDelivery));
+		 
 		 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
 			 //zuvun admin,manager,operator ene uildelgiig hiih bolomjtoi
 			 //System.out.println("iishee shaagaad irvelch");
@@ -131,18 +132,6 @@ public class BackendOrderController {
 	 	 }
 		 orderService.saveOrUpdateOrder(newDelivery);
 		 return "success";
-		 
-		 /*if(!clientUserService.isUserPossible2Order(String.valueOf(userId))) {
-			 // zahialga ugch baigaa client baazad baigaa esehiig shalgaj bna 
-			 return "noUser";
-		 }
-		 if(newDelivery.getIsLoan()==1) {// zeeltei holbootoi heseg
-			 //herev zeeltei bol zeel avch boloh esehiin shalgaj bna 
-			 UserLoanDTO result=loanService.isUserPossibleToBorrow(userId, newDelivery.getLoan());
-			 if(!result.isPossible2TakeLoan()) {
-				 return new Gson().toJson(result);
-			 }
-		 }*/
 	 } 
 	 
 	 /**
@@ -515,4 +504,61 @@ public class BackendOrderController {
 		  }
 	 }
 	 
+	 /**
+	  * zahialgiin pvh ustgah
+	  *  
+	  * @param delIndexes ustgah pvh giin id nuudiig aguulsan json array
+	  *
+	  * @return herev aldaa uusehgui bol 'success' aldaa uusvel 'error' butsaana
+	  * */
+	
+	 @RequestMapping(value="/deletepvh",method=RequestMethod.POST)
+	 public String deleteOrderPvh(@RequestBody String delJSON ) throws Exception{
+		  try {
+			  orderService.deletePvh(new JSONObject(delJSON).getJSONArray("delIndexes"));
+			  return "success";
+		  } 
+		  catch(Exception e) {
+			  logger.error("pvh ustgah uyed aldaa "+ e.getMessage()); 
+					  return "error";	
+		  }
+	 }
+	 /**
+	  * zahialgiin pvh ustgah
+	  *  
+	  * @param delIndexes ustgah pvh giin id nuudiig aguulsan json array
+	  *
+	  * @return herev aldaa uusehgui bol 'success' aldaa uusvel 'error' butsaana
+	  * */
+	
+	 @RequestMapping(value="/deletelistwork",method=RequestMethod.POST)
+	 public String deleteListWork(@RequestBody String delJSON ) throws Exception{
+		  try {
+			  orderService.deleteListWork(new JSONObject(delJSON).getJSONArray("delIndexes"));
+			  return "success";
+		  } 
+		  catch(Exception e) {
+			  logger.error("zuseltiin ajil ustgah uyed aldaa : "+ e.getMessage()); 
+					  return "error";	
+		  }
+	 }
+	 /**
+	  * zahialgiin list ustgah
+	  *  
+	  * @param delIndexes ustgah pvh giin id nuudiig aguulsan json array
+	  *
+	  * @return herev aldaa uusehgui bol 'success' aldaa uusvel 'error' butsaana
+	  * */
+	
+	 @RequestMapping(value="/deletelist",method=RequestMethod.POST)
+	 public String deleteList(@RequestBody String delJSON ) throws Exception{
+		  try {
+			  orderService.deleteList(new JSONObject(delJSON).getJSONArray("delIndexes"));
+			  return "success";
+		  } 
+		  catch(Exception e) {
+			  logger.error("list ustgah uyed aldaa : "+ e.getMessage()); 
+					  return "error";	
+		  }
+	 }
 }

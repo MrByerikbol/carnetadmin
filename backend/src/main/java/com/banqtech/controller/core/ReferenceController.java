@@ -136,7 +136,15 @@ public class ReferenceController {
 			 		
 			 		" from bay_work_price group by id  order by work_name  ";
 		 }
-		 
+		 if(type==14) {//zuseltiin ajliin hulsuud
+			 query = " select \n" + 
+			 		" id as id , \n" + 
+			 		" work_name as workName, \n" +
+			 		" cat_id as catId ,\n" +
+			 		" work_price as workPrice \n" +
+			 		
+			 		" from bay_list_work_price group by id  order by work_name  ";
+		 }
 		 result = banqtechCoreService.getNativeList(query, null);
 		 return new Gson().toJson(result);
 	 }
@@ -200,7 +208,22 @@ public class ReferenceController {
 				 mappedClass="com.banqtech.dto.bay.WorkPriceRef";
 			 }
 			 
-			 object=banqtechCoreService.getSingleObjectById(query, new Object[] {id},mappedClass);
+			 if("listWorkPrice".equals(type)) {
+				 query =" select \n" + 
+				 		"p.id as id , \n" + 
+				 		"p.work_name as workName , \n" + 
+				 		"p.work_price as workPrice , \n" + 
+				 		"p.worker_price as workerPrice,  \n" + 
+				 		"c.id as catId \n" + 
+				 		"from \n" + 
+				 		"	bay_list_work_price p \n" + 
+				 		"	left join bay_product_category c on c.id=p.cat_id\n" + 
+				 		"	where p.id = ? ";
+				 
+				 mappedClass="com.banqtech.dto.bay.ListWorkPriceRef";
+			 }
+			 object=banqtechCoreService.getSingleObjectById(query, 
+					 new Object[] {id},mappedClass);
 		 }
 		 
 		 return object;
@@ -535,7 +558,7 @@ public class ReferenceController {
 				return "success";
 			}
 			insertQuery = " insert into bay_work_price (work_type_id,work_name,work_price,worker_price ) values ( "
-					+ "  ? , ? , ? )";
+					+ " ?, ? , ? , ? )";
 			banqtechCoreService.updateRecord(insertQuery, new Object[] {
 					workTypeId,workName,workPrice,workerPrice
 			});
@@ -549,6 +572,63 @@ public class ReferenceController {
 		}
 		
 	}
+	
+	/**
+	 * list zuseltiin ajliin huls burtgeh
+	 * ajliin hulsn tustai bdag jisheen shuud , shuud bus . . . .
+	 * @author Byerikbol Timur 
+	 * @param id ajliin hulsnii id 
+	 * @param catId baraanii turuliin id baraanii turul bur dr yalgaatai ajluud hiigdej bolno  
+	 * @param workName tuhain ajliin ner
+	 * @param workPrice tuhain ajliih hiih huls
+	 * @since 2020
+	 * @throws Exception 
+	 * @return herev aldaa garahgui bol success aldaa garval error butsaana
+	 * */
+	@RequestMapping(value="/addlistworkprice",method=RequestMethod.POST)
+	public String postListWorkPrice(@RequestBody String refJSON){
+		try {
+			System.out.println("iishe huselt irlee mash "+refJSON);
+			JSONObject obj = new JSONObject(refJSON);
+			long id = obj.getLong("id");
+			int catId = obj.getInt("catId");
+			if(catId==-1) {
+				return "error";
+			}
+			String workName = obj.getString("workName");
+			double workPrice = obj.getDouble("workPrice");
+			double workerPrice=obj.getDouble("workerPrice");
+			
+			String insertQuery = null;
+			if(id>0) {
+				insertQuery ="update bay_list_work_price SET"
+						+ " cat_id=? ,"
+						+ " work_name = ? ,"
+						+ " work_price=? ,"
+						+ " worker_price=? "
+						+ " where id = ? ";
+				banqtechCoreService.updateRecord(insertQuery, new Object[] {
+						catId,workName,workPrice, workerPrice,id
+				});
+				
+				return "success";
+			}
+			insertQuery = " insert into bay_list_work_price (cat_id,work_name,work_price,worker_price ) values ( "
+					+ "?, ? , ? , ? )";
+			banqtechCoreService.updateRecord(insertQuery, new Object[] {
+					catId,workName,workPrice,workerPrice
+			});
+			
+			return "success";
+		}
+		catch(Exception e) {
+			
+			System.err.println("baraanii lavlah sang nemhed aldaa uuslee "+e.getMessage());
+			return "error";
+		}
+		
+	}
+	
 	
 	//daraa n ashiglah function 
 //	@Autowired

@@ -222,4 +222,55 @@ public class ProductCategoryController {
 		 }
 	}
 	
+	//list zuseltiin ajliin huls avah api
+	@RequestMapping(value="/listworpricelist",method=RequestMethod.POST)
+	public Object getListWorkPriceList(@RequestBody String ctx) {
+		 try {
+			 //System.out.println("ctx "+ctx);
+			 JSONObject ctxObj = new JSONObject(ctx);
+			 int perPage = ctxObj.getInt("perPage");
+			 int currentPage = ctxObj.getInt("currentPage");
+			 int beginPage = (currentPage-1)*perPage;
+			 
+			 String filter=ctxObj.getString("filter");
+			 String filterQuery = null;
+			 
+			 if(!filter.trim().isEmpty()) {
+				 filterQuery = " where "
+				 		+ " UPPER(p.work_name) like UPPER('%"+filter+"%') "
+				 				+ " or UPPER(p.worker_price) like UPPER('%"+filter+"%') "
+				 				+ " or UPPER(p.work_price) like UPPER('%"+filter+"%') ";
+				 
+			 }
+			 
+			 //System.out.println(beginPage + " " +perPage);
+			 String query = " select \n" + 
+			 		"p.id as id , \n" + 
+			 		"p.work_name as workName , \n" + 
+			 		"c.cat_name as catName , \n" + 
+			 		"p.work_price as workPrice , \n" + 
+			 		"p.worker_price as workerPrice  \n" + 
+			 		"from \n" + 
+			 		"	bay_list_work_price p \n" + 
+			 		"	left join bay_product_category c on c.id=p.cat_id ";
+			 
+			if(filterQuery!=null) {
+				query=query+filterQuery;
+			}
+			String groupQuery = " group by p.id ";
+			String orderQuery = "  order by p.work_name ";
+			query = query+ groupQuery + orderQuery;
+			String recordQuery = query+" limit ? , ?"; 		
+			List resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
+			String countQuery = "select count(*) from ("+query+") t";
+			long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);
+			return new GridDataDTO(resultList,recordCount);
+			 
+		 }
+		 catch(Exception e) {
+			 System.err.println(e.getMessage());
+			 return null;
+		 }
+	}
+	
 }

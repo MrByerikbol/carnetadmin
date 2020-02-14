@@ -1,0 +1,75 @@
+package com.banqtech.dto.bay;
+
+import java.io.Serializable;
+
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+import com.banqtech.model.bay.DelProductWork;
+/**
+ * @Author Byerikbol Timur 
+ * list zushed hiih ajiliin object ene object n zuseltiin huls avah esehees hamaaraad baij bolno esvel baihgui
+ * baij bolno
+ * @since 2020 02 06 Baybesik
+ */
+public class ListWorkDTO implements Serializable{
+	private long workId ;
+	private long relId ;
+	private long listWorkPriceId;
+	private int workCount;
+	private double totalWorkPrice;
+	private static Logger logger = LogManager.getLogger(ListWorkDTO.class);
+	
+	public ListWorkDTO(long workId, long relId, long listWorkPriceId, int workCount, double totalWorkPrice) {
+		super();
+		this.workId = workId;
+		this.relId = relId;
+		this.listWorkPriceId = listWorkPriceId;
+		this.workCount = workCount;
+		this.totalWorkPrice = totalWorkPrice;
+	}
+	public ListWorkDTO(DelProductWork delProductWork) {
+		logger.info("list zuseltiin hulsnii dto objectiin baiguulagch duudagdaj bna ");
+		this.workId=delProductWork.getWorkId();
+		if(delProductWork.getRelId()!=null)
+			this.relId=Long.valueOf(delProductWork.getRelId());
+		if(delProductWork.getListWorkPriceId()!=null)
+			this.listWorkPriceId=Long.valueOf(delProductWork.getListWorkPriceId());
+		this.workCount=delProductWork.getWorkCount();
+		this.totalWorkPrice=delProductWork.getTotalWorkPrice();
+		
+	}
+	
+	public long getWorkId() {
+		return workId;
+	}
+	public void setWorkId(long workId) {
+		this.workId = workId;
+	}
+	public long getRelId() {
+		return relId;
+	}
+	public void setRelId(long relId) {
+		this.relId = relId;
+	}
+	public long getListWorkPriceId() {
+		return listWorkPriceId;
+	}
+	public void setListWorkPriceId(long listWorkPriceId) {
+		this.listWorkPriceId = listWorkPriceId;
+	}
+	public int getWorkCount() {
+		return workCount;
+	}
+	public void setWorkCount(int workCount) {
+		this.workCount = workCount;
+	}
+	public double getTotalWorkPrice() {
+		return totalWorkPrice;
+	}
+	public void setTotalWorkPrice(double totalWorkPrice) {
+		this.totalWorkPrice = totalWorkPrice;
+	}
+	
+	
+}

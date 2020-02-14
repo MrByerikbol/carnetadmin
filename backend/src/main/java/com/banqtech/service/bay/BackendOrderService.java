@@ -2,23 +2,26 @@ package com.banqtech.service.bay;
 
 import java.text.DecimalFormat;
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.banqtech.dto.bay.ListWorkDTO;
 import com.banqtech.dto.core.DelProductRelDetailDTO;
 import com.banqtech.dto.core.DeliveryDTO;
 import com.banqtech.dto.core.DeliveryProductDTO;
 import com.banqtech.model.bay.DelProductDetail;
+import com.banqtech.model.bay.DelProductWork;
 import com.banqtech.model.core.DeliveryProductRel;
 import com.banqtech.model.core.SDelivery;
-import com.banqtech.model.core.WareHouseProductOutRel;
 import com.banqtech.service.core.BanqtechCoreService;
+import com.google.gson.Gson;
 
 @Service 
 @Transactional
@@ -67,6 +70,27 @@ public class BackendOrderService {
 							
 						}
 						
+						//begining of the saving list works
+						List<ListWorkDTO> relWorks = currentList.getListWorks();
+						relWorks.parallelStream().forEach(listWorkDTO->{
+							try {
+								DelProductWork listWork = this.getRelWork(listWorkDTO);
+								if(listWork.getWorkId()==0) {
+									listWork.setRelId(String.valueOf(dbCurrentRel.getId()));
+									coreService.saveObject(listWork);
+								}
+								else {
+									listWork.setRelId(String.valueOf(dbCurrentRel.getId()));
+									coreService.updateObject(listWork);
+								}
+							}
+							catch(Exception e) {
+								e.printStackTrace();
+								logger.error("list zuseltiin zuseltiin ajliin dto g db model d hurvuuleh uyed aldaa garlaa "+e.getMessage());
+							}
+						});
+						//end of the saving list works
+						
 						List<DelProductRelDetailDTO> relDetails = currentList.getRelDetails();
 						//herev naalt hiih bol gsen ug
 						for(DelProductRelDetailDTO currentRel :relDetails ) {
@@ -104,7 +128,7 @@ public class BackendOrderService {
 		double loan = deliveryDTO.getLoan();
 		int isLoan = deliveryDTO.getIsLoan();
 		double totalPrice = totalCashAndPriceCalculated(deliveryDTO).getTotalProductPrice();
-		double totalCash = totalCashAndPriceCalculated(deliveryDTO).getTotalCash();
+		double totalCash =0;// totalCashAndPriceCalculated(deliveryDTO).getTotalCash();
 		
 		if(deliveryId==0) {
 			delivery = new SDelivery();			
@@ -151,63 +175,165 @@ public class BackendOrderService {
 			rel.setWareHouseId(wareHouseId);
 			return rel;
 		}
-		
 		return null;
 	}
-	
-	private DelProductDetail getRelDetail (DelProductRelDetailDTO relDetailDTO) throws Exception{
-		DelProductDetail relDetail=null;
-		long relDetailId = relDetailDTO.getDetailId();
-		long productId = relDetailDTO.getProductId();
-		
-		double productPrice = relDetailDTO.getProductPrice();
-		int productCount = relDetailDTO.getProductCount();
-		long relId = relDetailDTO.getRelId();
-		double totalPrice =productPrice*productCount;
-		int isDirect = relDetailDTO.getIsDirect();
-		String workPriceId = relDetailDTO.getWorkPriceId();
-		
-		String wareHouseId = String.valueOf(relDetailDTO.getWareHouseId());
-		if(totalPrice==0) {
+	private DelProductWork getRelWork(ListWorkDTO listWorkDTO){
+		try {
+			DelProductWork delProductWork=null;
+			
+			long workId = listWorkDTO.getWorkId();
+			String listWorkPriceId = listWorkDTO.getListWorkPriceId()==0 ? null : String.valueOf(listWorkDTO.getListWorkPriceId());
+			String relId = listWorkDTO.getRelId()==0 ? null : String.valueOf(listWorkDTO.getRelId());
+			int workCount = listWorkDTO.getWorkCount();
+			double totalWorkPrice = listWorkDTO.getTotalWorkPrice();
+			double workPrice = totalWorkPrice==0 ? 0 : totalWorkPrice / workCount;
+			
+			if(workId==0) {
+				delProductWork=new DelProductWork();
+			}
+			else {
+				String hql="from DelProductWork where workId = ?0";
+				delProductWork = (DelProductWork)coreService.getCurrentById(hql,workId);
+			}
+			delProductWork.setWorkId(workId);
+			delProductWork.setListWorkPriceId(listWorkPriceId);
+			delProductWork.setRelId(relId);
+			delProductWork.setWorkCount(workCount);
+			delProductWork.setWorkPrice(workPrice);
+			delProductWork.setTotalWorkPrice(workCount*workPrice);
+			//System.out.println(new Gson().toJson(delProductWork));
+			return delProductWork;
+		}
+		catch(Exception e) {
+			logger.error("zuseltiin ajliig uusgeh uyed aldaa garlaa "+e.getMessage());
 			return null;
 		}
-		if(relDetailId==0) {
-			relDetail=new DelProductDetail();
+		
+	}
+	private DelProductDetail getRelDetail (DelProductRelDetailDTO relDetailDTO){
+		try {
+			DelProductDetail relDetail=null;
+			long relDetailId = relDetailDTO.getDetailId();
+			long productId = relDetailDTO.getProductId();
+			
+			double productPrice = relDetailDTO.getProductPrice();
+			int productCount = relDetailDTO.getProductCount();
+			long relId = relDetailDTO.getRelId();
+			double totalPrice =productPrice*productCount;
+			int isDirect = relDetailDTO.getIsDirect();
+			long workPriceId = relDetailDTO.getWorkPriceId();
+			
+			String wareHouseId = String.valueOf(relDetailDTO.getWareHouseId());
+			double workPrice = 0;
+			
+			String workPriceQuery = " select work_price from bay_work_price where id = ? ";
+			String dbWorkPrice = coreService.getCurrentFieldQuery(workPriceQuery, new Object[] {workPriceId});
+			if(dbWorkPrice!=null)
+				workPrice=Double.valueOf(dbWorkPrice) * productCount;
+			if(totalPrice==0) {
+				return null;
+			}
+			if(relDetailId==0) {
+				relDetail=new DelProductDetail();
+			}
+			else {
+				String hql="from DelProductDetail where id = ?0";
+				relDetail = (DelProductDetail)coreService.getCurrentById(hql,relDetailId);
+			}
+			if(productId>0) {
+				relDetail.setProductId(String.valueOf(productId));
+				relDetail.setProductId(String.valueOf(productId));
+				relDetail.setProductPrice(productPrice);
+				relDetail.setProductCount(productCount);
+				
+				relDetail.setRelId(String.valueOf(relId));
+				relDetail.setIsDirect(isDirect);
+				relDetail.setWareHouseId(wareHouseId);
+				if(workPriceId>0)
+					relDetail.setWorkPriceId(String.valueOf(workPriceId));
+				relDetail.setWorkPrice(workPrice);
+				relDetail.setTotalPrice(totalPrice);
+				
+				return relDetail;
+			}
 		}
-		else {
-			String hql="from DelProductRelDetail where id = ?0";
-			relDetail = (DelProductDetail)coreService.getCurrentById(hql,relDetailId);
+		catch(Exception e) {
+			e.printStackTrace();
+			logger.error("listtiin pvh uusgeh uyed aldaa garlaa "+e.getMessage());
+			return null;
 		}
-		if(productId>0) {
-			relDetail.setProductId(String.valueOf(productId));
-			relDetail.setProductId(String.valueOf(productId));
-			relDetail.setProductPrice(productPrice);
-			relDetail.setProductCount(productCount);
-			relDetail.setTotalPrice(totalPrice);
-			relDetail.setRelId(String.valueOf(relId));
-			relDetail.setIsDirect(isDirect);
-			if(workPriceId!=null && Long.parseLong(workPriceId)>0)
-				relDetail.setWorkPriceId(workPriceId);
-			relDetail.setWareHouseId(wareHouseId);
-			return relDetail;
-		}
+		
 		return null;
 	}
 	public DeliveryDTO totalCashAndPriceCalculated(DeliveryDTO deliveryDTO) {
 		double totalPrice = 0;
 		double totalCash = 0;
+		
+		//tuhain zahialgiin niilber tootsoolsoh heseg
 		for (DeliveryProductDTO productDTO : deliveryDTO.getDeliveryProducts()) {
-			totalPrice +=productDTO.getProductCount()*productDTO.getProductPrice();
+			totalPrice=totalPrice+productDTO.getProductCount()*productDTO.getProductPrice();
+			//pvh giin niilber dun ajliin hulstuiguu oloh 
 			for(DelProductRelDetailDTO relDetail:productDTO.getRelDetails()) {
-				totalPrice+=relDetail.getProductCount()*relDetail.getProductPrice();
+				totalPrice=totalPrice+(relDetail.getProductCount()*relDetail.getProductPrice());
+				totalPrice=totalPrice+(relDetail.getWorkPrice()*relDetail.getProductCount());
+			}
+			
+			//list zuseltiin ajluudiig oloh
+			for(ListWorkDTO workDTO:productDTO.getListWorks()) {
+				//System.out.println("ene bol list zuseltiin ajiliin huls "+workDTO.getTotalWorkPrice());
+				totalPrice+=workDTO.getTotalWorkPrice();
 			}
 		}
+		
 		deliveryDTO.setTotalProductPrice(totalPrice);
 		//dizzy mdi 
 		totalCash = totalPrice-deliveryDTO.getLoan();
 		deliveryDTO.setTotalCash(totalCash);
 		return deliveryDTO;
 	}
-	
-	
+	//deleting pvh from db
+	public void deletePvh (JSONArray delIndexes) {
+		try {
+			if(delIndexes.length()>0) {
+				String delQuery = "delete from bay_delproduct_rel_detail where id = ?";
+				for (Object obj : delIndexes) {
+					JSONObject jObj = (JSONObject)obj;
+					coreService.updateRecord(delQuery,new Object[] {jObj.getLong("detailId")});
+				}
+			}
+		}
+		catch(Exception e) {
+			logger.error("pvh ustgah uyed aldaa garlaa "+e.getMessage());
+		}
+	}
+	//deleting listwork from db
+	public void deleteListWork (JSONArray delIndexes) {
+		try {
+			if(delIndexes.length()>0) {
+				String delQuery = "delete from bay_delproduct_rel_work where work_id = ?";
+				for (Object obj : delIndexes) {
+					JSONObject jObj = (JSONObject)obj;
+					coreService.updateRecord(delQuery,new Object[] {jObj.getLong("detailId")});
+				}
+			}
+		}
+		catch(Exception e) {
+			logger.error("zuseltiin ajil ustgah uyed aldaa garlaa "+e.getMessage());
+		}
+	}
+	//deleting list from db
+	public void deleteList(JSONArray delIndexes) {
+		try {
+			if(delIndexes.length()>0) {
+				String delQuery = "delete from del_deliveryproduct_rel where id = ?";
+				for (Object obj : delIndexes) {
+					JSONObject jObj = (JSONObject)obj;
+					coreService.updateRecord(delQuery,new Object[] {jObj.getLong("detailId")});
+				}
+			}
+		}
+		catch(Exception e) {
+			logger.error("list ustgah uyed aldaa garlaa "+e.getMessage());
+		}
+	}
 }
