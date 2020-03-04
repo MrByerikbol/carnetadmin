@@ -11,7 +11,7 @@
  Target Server Version : 80011
  File Encoding         : 65001
 
- Date: 15/02/2020 01:46:42
+ Date: 05/03/2020 03:47:16
 */
 
 SET NAMES utf8mb4;
@@ -73,7 +73,7 @@ CREATE TABLE `banqtechcore_role`  (
   `name` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `defination` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Compact;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
 -- Records of banqtechcore_role
@@ -146,6 +146,7 @@ INSERT INTO `banqtechcore_user` VALUES (23, 'nurjan@gmail.com', '$2a$10$vnZcJT2G
 INSERT INTO `banqtechcore_user` VALUES (24, 'berikbolttt@gmai.com', '$2a$10$kvrGendkKm98.KTSVBYXleRS/yezY/H9xSVFxll8gVaYaZcjkQqvW', NULL, '2019-12-24 19:47:38', '2019-12-24 19:47:38', NULL, '88082640', 'Timur', 'Byerikbol Client', NULL, NULL, NULL, 'berikbolttt@gmai.com', NULL, NULL, 5000, 0, NULL, NULL, 1);
 INSERT INTO `banqtechcore_user` VALUES (25, 'daulet@gmail.com', '$2a$10$md1RtpxjJd.RKzGIEzPM3ut.o3OpY3pY0gT1Phr0g2CN12s9XWcMK', NULL, '2020-01-16 21:58:14', '2019-12-25 21:42:13', NULL, '87768423016', 'Даулет', 'Даулет', NULL, NULL, NULL, 'daulet@gmail.com', NULL, NULL, 10000, 0, NULL, NULL, 1);
 INSERT INTO `banqtechcore_user` VALUES (26, 'berisdsfsfdkboltt13@gmail.com', '$2a$10$/i5PQz7r55.bJ9XPffo.deK8r6tA1/ScClU4PxDa8o4xhv3Vp3J2e', NULL, '2020-02-05 01:04:12', '2020-02-05 01:04:12', NULL, '88082645', 'berik', 'Berikbolat', NULL, NULL, NULL, 'berisdsfsfdkboltt13@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 1);
+INSERT INTO `banqtechcore_user` VALUES (27, 'tangaragatan88@gmail.com', '$2a$10$QnztC1.Hyjh7mw9LdsBxP.DF0Jxn40PJvv4xwnSFMwvWOP2v1Ffy6', NULL, '2020-02-25 11:21:15', '2020-02-25 11:21:15', NULL, '7775256365', 'Канат', 'Өнерхан', NULL, NULL, NULL, 'tangaragatan88@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 1);
 
 -- ----------------------------
 -- Table structure for banqtechcore_userrolerel
@@ -187,6 +188,7 @@ INSERT INTO `banqtechcore_userrolerel` VALUES (67, 10, 23);
 INSERT INTO `banqtechcore_userrolerel` VALUES (68, 10, 24);
 INSERT INTO `banqtechcore_userrolerel` VALUES (70, 10, 25);
 INSERT INTO `banqtechcore_userrolerel` VALUES (71, 10, 26);
+INSERT INTO `banqtechcore_userrolerel` VALUES (72, 10, 27);
 
 -- ----------------------------
 -- Table structure for bay_counting
@@ -203,6 +205,24 @@ CREATE TABLE `bay_counting`  (
 -- Records of bay_counting
 -- ----------------------------
 INSERT INTO `bay_counting` VALUES (1, 'warehouse_product_rel', 0);
+
+-- ----------------------------
+-- Table structure for bay_del_waiting
+-- ----------------------------
+DROP TABLE IF EXISTS `bay_del_waiting`;
+CREATE TABLE `bay_del_waiting`  (
+  `waiting_id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `waiting_reason` varchar(1000) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
+  `delivery_id` bigint(20) NOT NULL,
+  `created_date` timestamp(0) NULL DEFAULT CURRENT_TIMESTAMP(0),
+  `modi_date` timestamp(0) NULL DEFAULT CURRENT_TIMESTAMP(0),
+  `user_id` bigint(20) NULL DEFAULT NULL,
+  PRIMARY KEY (`waiting_id`) USING BTREE,
+  INDEX `delivery_id`(`delivery_id`) USING BTREE,
+  INDEX `user_id`(`user_id`) USING BTREE,
+  CONSTRAINT `bay_del_waiting_ibfk_1` FOREIGN KEY (`delivery_id`) REFERENCES `del_delivery` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
+  CONSTRAINT `bay_del_waiting_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for bay_delproduct_rel_detail
@@ -223,24 +243,57 @@ CREATE TABLE `bay_delproduct_rel_detail`  (
   `warehouse_id` bigint(20) NULL DEFAULT NULL,
   `is_done` int(11) NULL DEFAULT 0,
   `work_price` double NULL DEFAULT 0,
+  `is_kusok` int(11) NULL DEFAULT 0,
+  `pvh_kusok_id` bigint(20) NULL DEFAULT NULL,
+  `d_status` int(11) NULL DEFAULT 0,
+  `done_count` int(11) NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `product_id`(`product_id`) USING BTREE,
   INDEX `rel_id`(`rel_id`) USING BTREE,
   INDEX `work_price_id`(`work_price_id`) USING BTREE,
+  INDEX `pvh_kusok_id`(`pvh_kusok_id`) USING BTREE,
   CONSTRAINT `bay_delproduct_rel_detail_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `del_delivery_product` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_delproduct_rel_detail_ibfk_2` FOREIGN KEY (`rel_id`) REFERENCES `del_deliveryproduct_rel` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
-  CONSTRAINT `bay_delproduct_rel_detail_ibfk_3` FOREIGN KEY (`work_price_id`) REFERENCES `bay_work_price` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 61 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+  CONSTRAINT `bay_delproduct_rel_detail_ibfk_3` FOREIGN KEY (`work_price_id`) REFERENCES `bay_work_price` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
+  CONSTRAINT `bay_delproduct_rel_detail_ibfk_4` FOREIGN KEY (`pvh_kusok_id`) REFERENCES `bay_pvh_kusok` (`kusok_id`) ON DELETE CASCADE ON UPDATE RESTRICT
+) ENGINE = InnoDB AUTO_INCREMENT = 110 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_delproduct_rel_detail
 -- ----------------------------
-INSERT INTO `bay_delproduct_rel_detail` VALUES (59, 253, 126, 1, 80, 80, '2020-02-14 15:54:21', '2020-02-14 16:09:04', NULL, 1, 3, 27, 1, 300);
-INSERT INTO `bay_delproduct_rel_detail` VALUES (60, 254, 126, 4, 80, 320, '2020-02-14 16:09:55', '2020-02-14 18:14:24', NULL, 0, 12, 26, 1, 4000);
-INSERT INTO `bay_delproduct_rel_detail` VALUES (62, 256, 126, 1, 80, 80, '2020-02-14 20:00:42', '2020-02-14 20:01:00', NULL, 0, 9, 28, 1, 500);
-INSERT INTO `bay_delproduct_rel_detail` VALUES (63, 264, 126, 4, 80, 320, '2020-02-14 20:23:47', '2020-02-14 20:24:09', NULL, 1, 14, 29, 1, 1200);
-INSERT INTO `bay_delproduct_rel_detail` VALUES (64, 265, 126, 3, 80, 240, '2020-02-14 20:23:47', '2020-02-14 20:24:09', NULL, 0, 8, 29, 1, 900);
-INSERT INTO `bay_delproduct_rel_detail` VALUES (65, 270, 126, 3, 80, 240, '2020-02-15 01:13:08', '2020-02-15 01:13:27', NULL, 1, 5, 29, 1, 660);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (59, 253, 126, 1, 80, 80, '2020-02-14 15:54:21', '2020-02-14 16:09:04', NULL, 1, 3, 27, 1, 300, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (60, 254, 126, 4, 80, 320, '2020-02-14 16:09:55', '2020-02-14 18:14:24', NULL, 0, 12, 26, 1, 4000, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (62, 256, 126, 1, 80, 80, '2020-02-14 20:00:42', '2020-02-14 20:01:00', NULL, 0, 9, 28, 1, 500, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (63, 264, 126, 4, 80, 320, '2020-02-14 20:23:47', '2020-02-14 20:24:09', NULL, 1, 14, 29, 1, 1200, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (64, 265, 126, 3, 80, 240, '2020-02-14 20:23:47', '2020-02-14 20:24:09', NULL, 0, 8, 29, 1, 900, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (65, 270, 126, 3, 80, 240, '2020-02-15 01:13:08', '2020-02-15 01:13:27', NULL, 1, 5, 29, 1, 660, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (67, 273, 126, 50, 80, 4000, '2020-02-15 13:29:58', '2020-02-15 13:35:20', NULL, 1, 6, 30, 1, 6000, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (68, 273, 126, 10, 80, 800, '2020-02-15 13:29:58', '2020-02-15 13:31:00', NULL, 0, 8, 30, 1, 3000, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (69, 273, 126, 3, 80, 240, '2020-02-15 13:29:58', '2020-02-15 13:31:07', NULL, 0, 11, 30, 1, 1500, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (70, 275, 126, 1, 80, 80, '2020-02-15 18:25:22', '2020-02-15 18:47:45', NULL, 0, 8, 30, 1, 300, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (71, 278, 126, 1, 80, 80, '2020-02-15 18:51:54', '2020-02-15 18:52:15', NULL, 1, 6, 29, 1, 120, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (72, 279, 126, 1, 80, 80, '2020-02-15 18:55:18', '2020-02-15 18:57:03', NULL, 0, 8, 30, 1, 300, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (73, 280, 126, 2, 80, 160, '2020-02-15 19:13:36', '2020-02-15 19:13:58', NULL, 1, 4, 30, 1, 160, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (74, 281, 126, 1, 80, 80, '2020-02-15 19:22:27', '2020-02-15 19:24:06', NULL, 1, 14, 31, 1, 300, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (75, 281, 126, 1, 80, 80, '2020-02-15 19:23:07', '2020-02-15 19:24:20', NULL, 0, 11, 31, 1, 500, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (76, 294, 126, 1, 80, 80, '2020-02-19 17:31:26', '2020-02-19 17:31:26', NULL, 1, 6, 33, 0, 120, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (77, 297, 126, 5, 80, 400, '2020-02-21 04:06:56', '2020-02-21 04:06:56', NULL, 1, 3, 33, 0, 1500, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (80, 298, 126, 3, 80, 240, '2020-02-23 16:23:24', '2020-02-23 16:23:24', NULL, 0, 8, 33, 0, 900, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (81, 299, 126, 2, 80, 160, '2020-02-23 16:42:09', '2020-02-23 16:42:09', NULL, 0, 9, 33, 0, 1000, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (90, NULL, 126, 3, 80, 240, '2020-02-29 16:11:15', '2020-03-01 17:44:40', NULL, 0, 7, 33, 2, 780, 1, 9, 0, 3);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (95, 300, 126, 2, 80, 160, '2020-02-29 21:50:36', '2020-02-29 21:50:36', NULL, 0, 17, 34, 0, 400, 0, NULL, 0, 0);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (96, NULL, 126, 10, 80, 800, '2020-03-01 22:54:25', '2020-03-01 23:33:33', NULL, 1, 14, 33, 2, 3000, 1, 11, 0, 10);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (99, NULL, 126, 3, 80, 240, '2020-03-01 23:30:06', '2020-03-01 23:30:28', NULL, 1, 5, 33, 2, 660, 1, 14, 0, 3);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (100, NULL, 126, 1, 80, 80, '2020-03-01 23:35:53', '2020-03-03 16:51:28', NULL, 1, 5, 33, 2, 220, 1, 15, 0, 1);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (101, NULL, 126, 6, 80, 480, '2020-03-03 17:03:40', '2020-03-03 17:37:35', NULL, 1, NULL, 33, 2, 0, 1, 15, 0, 6);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (102, NULL, 126, 5, 80, 400, '2020-03-03 17:46:20', '2020-03-03 17:47:51', NULL, 1, 19, 33, 2, 400, 1, 16, 0, 5);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (103, NULL, 126, 100, 80, 8000, '2020-03-03 17:46:20', '2020-03-03 17:48:25', NULL, 0, 10, 33, 2, 50000, 1, 16, 0, 100);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (104, NULL, 126, 6, 80, 480, '2020-03-03 17:50:44', '2020-03-03 23:32:25', NULL, -1, NULL, 33, 2, 0, 1, 17, 0, 6);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (105, NULL, 126, 2, 80, 160, '2020-03-03 17:50:44', '2020-03-03 17:51:18', NULL, 0, 12, 33, 2, 2000, 1, 17, 0, 2);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (106, NULL, 126, 5, 80, 400, '2020-03-03 17:51:05', '2020-03-03 18:51:56', NULL, 1, 14, 33, 2, 1500, 1, 18, 0, 5);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (107, NULL, 126, 10, 80, 800, '2020-03-03 18:52:13', '2020-03-03 18:55:51', NULL, 1, NULL, 33, 2, 0, 1, 19, 0, 10);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (108, NULL, 126, 20, 80, 1600, '2020-03-03 18:52:41', '2020-03-03 18:54:16', NULL, 1, 5, 33, 2, 4400, 1, 20, 0, 20);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (109, NULL, 126, 45, 80, 3600, '2020-03-03 18:52:41', '2020-03-03 18:55:01', NULL, 1, 19, 33, 2, 3600, 1, 20, 0, 45);
 
 -- ----------------------------
 -- Table structure for bay_delproduct_rel_work
@@ -253,18 +306,51 @@ CREATE TABLE `bay_delproduct_rel_work`  (
   `work_count` int(11) NULL DEFAULT 1,
   `total_work_price` double NULL DEFAULT 0,
   `work_price` double NULL DEFAULT 0,
-  PRIMARY KEY (`work_id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+  PRIMARY KEY (`work_id`) USING BTREE,
+  INDEX `rel_id`(`rel_id`) USING BTREE,
+  INDEX `list_work_price_id`(`list_work_price_id`) USING BTREE,
+  CONSTRAINT `bay_delproduct_rel_work_ibfk_1` FOREIGN KEY (`rel_id`) REFERENCES `del_deliveryproduct_rel` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
+  CONSTRAINT `bay_delproduct_rel_work_ibfk_2` FOREIGN KEY (`list_work_price_id`) REFERENCES `bay_list_work_price` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
+) ENGINE = InnoDB AUTO_INCREMENT = 41 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_delproduct_rel_work
 -- ----------------------------
-INSERT INTO `bay_delproduct_rel_work` VALUES (23, 254, 2, 5, 2500, 500);
-INSERT INTO `bay_delproduct_rel_work` VALUES (24, 254, 3, 1, 400, 400);
-INSERT INTO `bay_delproduct_rel_work` VALUES (25, 254, 2, 1, 500, 500);
-INSERT INTO `bay_delproduct_rel_work` VALUES (26, 255, 3, 1, 400, 400);
-INSERT INTO `bay_delproduct_rel_work` VALUES (27, 255, 2, 1, 500, 500);
-INSERT INTO `bay_delproduct_rel_work` VALUES (28, 268, 3, 1, 400, 400);
+INSERT INTO `bay_delproduct_rel_work` VALUES (40, 298, 1, 1, 100, 100);
+INSERT INTO `bay_delproduct_rel_work` VALUES (41, 300, 3, 3, 1200, 400);
+
+-- ----------------------------
+-- Table structure for bay_list_user_rel
+-- ----------------------------
+DROP TABLE IF EXISTS `bay_list_user_rel`;
+CREATE TABLE `bay_list_user_rel`  (
+  `rel_id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `created_date` timestamp(0) NULL DEFAULT CURRENT_TIMESTAMP(0),
+  `modi_date` timestamp(0) NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0),
+  `user_id` bigint(20) NULL DEFAULT NULL,
+  `del_product_id` bigint(20) NULL DEFAULT NULL,
+  `done_count` int(11) NULL DEFAULT 0,
+  `is_confirmed` int(11) NULL DEFAULT 0,
+  PRIMARY KEY (`rel_id`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Table structure for bay_list_user_rel_confirm
+-- ----------------------------
+DROP TABLE IF EXISTS `bay_list_user_rel_confirm`;
+CREATE TABLE `bay_list_user_rel_confirm`  (
+  `confirm_id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `is_confirmed` int(11) NULL DEFAULT 0,
+  `list_user_rel_id` bigint(20) NULL DEFAULT NULL,
+  `created_date` timestamp(0) NULL DEFAULT CURRENT_TIMESTAMP(0),
+  `modi_date` timestamp(0) NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0),
+  `user_id` bigint(20) NULL DEFAULT NULL,
+  PRIMARY KEY (`confirm_id`) USING BTREE,
+  INDEX `list_user_rel_id`(`list_user_rel_id`) USING BTREE,
+  INDEX `user_id`(`user_id`) USING BTREE,
+  CONSTRAINT `bay_list_user_rel_confirm_ibfk_1` FOREIGN KEY (`list_user_rel_id`) REFERENCES `bay_list_user_rel` (`rel_id`) ON DELETE CASCADE ON UPDATE RESTRICT,
+  CONSTRAINT `bay_list_user_rel_confirm_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for bay_list_work_price
@@ -288,6 +374,7 @@ INSERT INTO `bay_list_work_price` VALUES (1, 'Угол Распил', 3, 100, 50
 INSERT INTO `bay_list_work_price` VALUES (2, 'фрезер 16мм ', 3, 500, 250);
 INSERT INTO `bay_list_work_price` VALUES (3, 'Рамка Распил', 3, 400, 200);
 INSERT INTO `bay_list_work_price` VALUES (4, 'Рамка Акрил', 11, 100, 50);
+INSERT INTO `bay_list_work_price` VALUES (5, 'Ckrutka', 3, 100, 50);
 
 -- ----------------------------
 -- Table structure for bay_organization
@@ -311,7 +398,7 @@ CREATE TABLE `bay_product_category`  (
   `user_id` bigint(20) NULL DEFAULT NULL,
   `update_user_id` bigint(20) NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 13 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_product_category
@@ -323,6 +410,7 @@ INSERT INTO `bay_product_category` VALUES (6, '2019-12-09 18:06:19', '2019-12-09
 INSERT INTO `bay_product_category` VALUES (9, '2019-12-16 22:30:00', '2020-02-05 01:20:28', 'PVH', 1, 0);
 INSERT INTO `bay_product_category` VALUES (10, '2020-01-27 20:27:56', '2020-01-27 20:27:56', 'shine baraanii turul', 1, 0);
 INSERT INTO `bay_product_category` VALUES (11, '2020-01-27 20:48:14', '2020-01-27 20:48:14', 'akril', 1, 0);
+INSERT INTO `bay_product_category` VALUES (13, '2020-02-25 11:16:24', '2020-02-25 11:16:24', 'КУСОК', 1, 0);
 
 -- ----------------------------
 -- Table structure for bay_product_color
@@ -332,7 +420,7 @@ CREATE TABLE `bay_product_color`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `color_name` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 149 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 159 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_product_color
@@ -445,6 +533,16 @@ INSERT INTO `bay_product_color` VALUES (145, 'Сосна Исландия');
 INSERT INTO `bay_product_color` VALUES (146, 'Имбирь');
 INSERT INTO `bay_product_color` VALUES (147, 'Нурка');
 INSERT INTO `bay_product_color` VALUES (148, 'Неон Белый глянец');
+INSERT INTO `bay_product_color` VALUES (149, 'Мрамор Оникс');
+INSERT INTO `bay_product_color` VALUES (150, 'Мрамор Бьянко (Каррара)');
+INSERT INTO `bay_product_color` VALUES (151, 'Радика Фигурата 106');
+INSERT INTO `bay_product_color` VALUES (152, 'Радика Фигурата 108');
+INSERT INTO `bay_product_color` VALUES (153, 'Дуб Атланта');
+INSERT INTO `bay_product_color` VALUES (154, 'Дуб Марсала');
+INSERT INTO `bay_product_color` VALUES (155, 'Береза Алтайская');
+INSERT INTO `bay_product_color` VALUES (156, 'X1');
+INSERT INTO `bay_product_color` VALUES (157, 'Сабой келген');
+INSERT INTO `bay_product_color` VALUES (159, 'КУСОК');
 
 -- ----------------------------
 -- Table structure for bay_product_measure
@@ -485,6 +583,37 @@ INSERT INTO `bay_product_measure` VALUES (23, '2410x1210', 3);
 INSERT INTO `bay_product_measure` VALUES (24, '2750 x 1700', 6);
 INSERT INTO `bay_product_measure` VALUES (25, '2500 x 2070', 4);
 INSERT INTO `bay_product_measure` VALUES (28, '2500x1830', 3);
+INSERT INTO `bay_product_measure` VALUES (29, 'X', 13);
+
+-- ----------------------------
+-- Table structure for bay_pvh_kusok
+-- ----------------------------
+DROP TABLE IF EXISTS `bay_pvh_kusok`;
+CREATE TABLE `bay_pvh_kusok`  (
+  `kusok_id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `created_date` timestamp(0) NULL DEFAULT CURRENT_TIMESTAMP(0),
+  `modi_date` timestamp(0) NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0),
+  `user_id` bigint(20) NULL DEFAULT NULL,
+  `total_kusok_price` double NULL DEFAULT 0,
+  `order_number` varchar(50) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
+  `kusok_status` int(11) NULL DEFAULT 0,
+  PRIMARY KEY (`kusok_id`) USING BTREE,
+  INDEX `user_id`(`user_id`) USING BTREE,
+  CONSTRAINT `bay_pvh_kusok_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
+) ENGINE = InnoDB AUTO_INCREMENT = 21 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci COMMENT = '0 - shine \r\n1- hiigdej baigaa \r\n2 - hiigdej duussan ' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of bay_pvh_kusok
+-- ----------------------------
+INSERT INTO `bay_pvh_kusok` VALUES (9, '2020-02-29 16:11:15', '2020-03-01 19:44:31', 25, 1020, '2020000009', 2);
+INSERT INTO `bay_pvh_kusok` VALUES (11, '2020-03-01 22:54:25', '2020-03-01 23:33:33', 25, 3800, '2020000011', 2);
+INSERT INTO `bay_pvh_kusok` VALUES (14, '2020-03-01 23:30:06', '2020-03-01 23:30:28', 27, 900, '2020000014', 2);
+INSERT INTO `bay_pvh_kusok` VALUES (15, '2020-03-01 23:35:52', '2020-03-03 17:37:35', 22, 780, '2020000015', 2);
+INSERT INTO `bay_pvh_kusok` VALUES (16, '2020-03-03 17:46:20', '2020-03-03 17:48:25', 26, 58800, '2020000016', 2);
+INSERT INTO `bay_pvh_kusok` VALUES (17, '2020-03-03 17:50:44', '2020-03-03 23:32:25', 27, 2640, '2020000017', 2);
+INSERT INTO `bay_pvh_kusok` VALUES (18, '2020-03-03 17:51:05', '2020-03-03 18:51:56', 24, 1900, '2020000018', 2);
+INSERT INTO `bay_pvh_kusok` VALUES (19, '2020-03-03 18:52:13', '2020-03-03 18:55:51', 25, 800, '2020000019', 2);
+INSERT INTO `bay_pvh_kusok` VALUES (20, '2020-03-03 18:52:41', '2020-03-03 18:55:01', 27, 13200, '2020000020', 2);
 
 -- ----------------------------
 -- Table structure for bay_user_loan
@@ -506,7 +635,7 @@ CREATE TABLE `bay_user_loan`  (
   INDEX `del_id`(`del_id`) USING BTREE,
   CONSTRAINT `bay_user_loan_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_user_loan_ibfk_2` FOREIGN KEY (`del_id`) REFERENCES `del_delivery` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for bay_user_loan_out
@@ -601,66 +730,16 @@ CREATE TABLE `bay_warehouse_product_out_rel`  (
   INDEX `bay_warehouse_product_out_rel_ibfk_3`(`warehouse_id`) USING BTREE,
   CONSTRAINT `bay_warehouse_product_out_rel_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `del_delivery_product` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_warehouse_product_out_rel_ibfk_3` FOREIGN KEY (`warehouse_id`) REFERENCES `del_warehouse` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 140 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 207 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_warehouse_product_out_rel
 -- ----------------------------
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (69, '2020-02-03 11:03:34', '2020-02-03 11:04:01', NULL, NULL, 25, 82, 8, 10000, NULL, '0', '2020-02-03 00:00:00');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (77, '2020-02-04 00:22:18', '2020-02-04 00:22:18', NULL, NULL, 26, 47, 1, 10000, 'ordering', '0', '2020-02-04 00:22:18');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (78, '2020-02-04 00:22:18', '2020-02-04 00:22:18', NULL, NULL, 26, 126, 1, 80, 'ordering', '0', '2020-02-04 00:22:18');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (79, '2020-02-04 00:32:11', '2020-02-04 00:32:11', NULL, NULL, 26, 126, 1, 80, 'ordering', '0', '2020-02-04 00:32:11');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (80, '2020-02-04 00:32:54', '2020-02-04 00:32:54', NULL, NULL, 26, 126, 1, 80, 'ordering', '0', '2020-02-04 00:32:54');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (81, '2020-02-04 00:34:40', '2020-02-04 00:34:40', NULL, NULL, 26, 126, 1, 80, 'ordering', '0', '2020-02-04 00:34:40');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (82, '2020-02-04 00:34:52', '2020-02-04 00:34:52', NULL, NULL, 26, 126, 1, 80, 'ordering', '0', '2020-02-04 00:34:52');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (83, '2020-02-04 00:35:38', '2020-02-04 00:35:38', NULL, NULL, 26, 135, 1, 10000, 'ordering', '0', '2020-02-04 00:35:38');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (84, '2020-02-04 00:46:22', '2020-02-04 00:46:22', NULL, NULL, 26, 126, 1, 80, 'ordering', '0', '2020-02-04 00:46:22');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (85, '2020-02-04 00:54:40', '2020-02-04 00:54:40', NULL, NULL, 26, 46, 3, 10000, 'ordering', '0', '2020-02-04 00:54:40');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (86, '2020-02-04 00:55:04', '2020-02-04 00:55:04', NULL, NULL, 26, 126, 3, 80, 'ordering', '0', '2020-02-04 00:55:04');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (87, '2020-02-04 00:56:02', '2020-02-04 00:56:02', NULL, NULL, 26, 126, 2, 80, 'ordering', '0', '2020-02-04 00:56:02');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (88, '2020-02-04 00:56:30', '2020-02-04 00:56:30', NULL, NULL, 26, 27, 1, 9400, 'ordering', '0', '2020-02-04 00:56:30');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (89, '2020-02-04 00:56:55', '2020-02-04 00:56:55', NULL, NULL, 26, 127, 4, 40, 'ordering', '0', '2020-02-04 00:56:55');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (90, '2020-02-04 19:53:19', '2020-02-04 19:53:19', NULL, NULL, 26, 86, 1, 11000, 'ordering', '0', '2020-02-04 19:53:19');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (91, '2020-02-04 19:55:19', '2020-02-04 19:55:19', NULL, NULL, 26, 135, 1, 10000, 'ordering', '0', '2020-02-04 19:55:19');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (92, '2020-02-04 19:56:27', '2020-02-04 19:56:27', NULL, NULL, 26, 42, 1, 9400, 'ordering', '0', '2020-02-04 19:56:27');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (93, '2020-02-04 19:57:55', '2020-02-04 19:57:55', NULL, NULL, 26, 45, 1, 11000, 'ordering', '0', '2020-02-04 19:57:55');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (94, '2020-02-04 20:03:16', '2020-02-04 20:03:16', NULL, NULL, 26, 64, 1, 9400, 'ordering', '0', '2020-02-04 20:03:16');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (95, '2020-02-04 20:04:09', '2020-02-04 20:04:09', NULL, NULL, 26, 86, 1, 11000, 'ordering', '0', '2020-02-04 20:04:09');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (96, '2020-02-04 20:07:51', '2020-02-04 20:07:51', NULL, NULL, 26, 49, 1, 11000, 'ordering', '0', '2020-02-04 20:07:51');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (97, '2020-02-04 20:10:37', '2020-02-04 20:10:37', NULL, NULL, 26, 86, 1, 11000, 'ordering', '0', '2020-02-04 20:10:37');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (98, '2020-02-04 20:11:40', '2020-02-04 20:11:40', NULL, NULL, 26, 135, 1, 10000, 'ordering', '0', '2020-02-04 20:11:40');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (99, '2020-02-04 20:14:18', '2020-02-04 20:14:18', NULL, NULL, 26, 22, 1, 9200, 'ordering', '0', '2020-02-04 20:14:18');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (100, '2020-02-04 20:15:37', '2020-02-04 20:15:37', NULL, NULL, 26, 47, 1, 10000, 'ordering', '0', '2020-02-04 20:15:37');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (101, '2020-02-04 20:18:15', '2020-02-04 20:18:15', NULL, NULL, 26, 135, 1, 10000, 'ordering', '0', '2020-02-04 20:18:15');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (102, '2020-02-04 20:19:47', '2020-02-04 20:19:47', NULL, NULL, 26, 69, 1, 9700, 'ordering', '0', '2020-02-04 20:19:47');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (103, '2020-02-04 20:20:30', '2020-02-04 20:20:30', NULL, NULL, 26, 96, 1, 9200, 'ordering', '0', '2020-02-04 20:20:30');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (104, '2020-02-04 20:21:03', '2020-02-04 20:21:03', NULL, NULL, 26, 126, 1, 80, 'ordering', '0', '2020-02-04 20:21:03');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (105, '2020-02-04 23:29:49', '2020-02-04 23:29:49', NULL, NULL, 26, 135, 1, 10000, 'ordering', '0', '2020-02-04 23:29:49');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (106, '2020-02-04 23:29:58', '2020-02-04 23:29:58', NULL, NULL, 26, 69, 1, 9700, 'ordering', '0', '2020-02-04 23:29:58');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (107, '2020-02-04 23:45:40', '2020-02-04 23:45:40', NULL, NULL, 26, 135, 1, 10000, 'ordering', '0', '2020-02-04 23:45:40');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (108, '2020-02-04 23:47:20', '2020-02-04 23:47:20', NULL, NULL, 26, 96, 1, 9200, 'ordering', '0', '2020-02-04 23:47:20');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (109, '2020-02-04 23:50:46', '2020-02-04 23:50:46', NULL, NULL, 26, 135, 1, 10000, 'ordering', '0', '2020-02-04 23:50:46');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (110, '2020-02-04 23:57:25', '2020-02-04 23:57:25', NULL, NULL, 26, 69, 1, 9700, 'ordering', '0', '2020-02-04 23:57:25');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (111, '2020-02-04 23:57:52', '2020-02-04 23:57:52', NULL, NULL, 26, 135, 1, 10000, 'ordering', '0', '2020-02-04 23:57:52');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (112, '2020-02-05 00:03:25', '2020-02-05 00:03:25', NULL, NULL, 26, 27, 1, 9400, 'ordering', '0', '2020-02-05 00:03:25');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (113, '2020-02-05 00:04:18', '2020-02-05 00:04:18', NULL, NULL, 26, 64, 1, 9400, 'ordering', '0', '2020-02-05 00:04:18');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (114, '2020-02-05 00:04:32', '2020-02-05 00:04:32', NULL, NULL, 26, 27, 1, 9400, 'ordering', '0', '2020-02-05 00:04:32');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (115, '2020-02-05 00:04:32', '2020-02-05 00:04:32', NULL, NULL, 26, 64, 1, 9400, 'ordering', '0', '2020-02-05 00:04:32');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (116, '2020-02-05 00:04:32', '2020-02-05 00:04:32', NULL, NULL, 26, 126, 1, 80, 'ordering', '0', '2020-02-05 00:04:32');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (117, '2020-02-05 00:04:46', '2020-02-05 00:04:46', NULL, NULL, 26, 135, 1, 10000, 'ordering', '0', '2020-02-05 00:04:46');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (141, '2020-02-14 18:14:24', '2020-02-14 18:14:24', NULL, NULL, 26, 126, 4, 80, 'ordering', '0', '2020-02-14 18:14:24');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (153, '2020-02-14 20:24:09', '2020-02-14 20:24:09', NULL, NULL, 29, 46, 1, 10000, 'ordering', '0', '2020-02-14 20:24:09');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (154, '2020-02-14 20:24:09', '2020-02-14 20:24:09', NULL, NULL, 29, 86, 1, 11000, 'ordering', '0', '2020-02-14 20:24:09');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (155, '2020-02-14 20:24:09', '2020-02-14 20:24:09', NULL, NULL, 29, 47, 3, 10000, 'ordering', '0', '2020-02-14 20:24:09');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (156, '2020-02-14 20:24:09', '2020-02-14 20:24:09', NULL, NULL, 29, 126, 3, 80, 'ordering', '0', '2020-02-14 20:24:09');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (157, '2020-02-14 20:24:09', '2020-02-14 20:24:09', NULL, NULL, 29, 126, 4, 80, 'ordering', '0', '2020-02-14 20:24:09');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (160, '2020-02-14 22:45:57', '2020-02-14 22:45:57', NULL, NULL, 29, 86, 5, 11000, 'ordering', '0', '2020-02-14 22:45:57');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (161, '2020-02-14 22:54:13', '2020-02-14 22:54:13', NULL, NULL, 29, 86, 5, 11000, 'ordering', '0', '2020-02-14 22:54:13');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (162, '2020-02-14 23:00:21', '2020-02-14 23:00:21', NULL, NULL, 29, 86, 10, 11000, 'ordering', '0', '2020-02-14 23:00:21');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (163, '2020-02-14 23:01:18', '2020-02-14 23:01:18', NULL, NULL, 29, 86, 10, 11000, 'ordering', '0', '2020-02-14 23:01:18');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (164, '2020-02-15 01:12:09', '2020-02-15 01:12:09', NULL, NULL, 29, 86, 1, 11000, 'ordering', '0', '2020-02-15 01:12:09');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (165, '2020-02-15 01:13:27', '2020-02-15 01:13:27', NULL, NULL, 29, 47, 200, 10000, 'ordering', '0', '2020-02-15 01:13:27');
-INSERT INTO `bay_warehouse_product_out_rel` VALUES (166, '2020-02-15 01:13:27', '2020-02-15 01:13:27', NULL, NULL, 29, 126, 3, 80, 'ordering', '0', '2020-02-15 01:13:27');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (202, '2020-02-19 13:14:15', '2020-02-19 13:14:15', NULL, NULL, 33, 21, 1, 9200, 'ordering', '0', '2020-02-19 13:14:15');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (203, '2020-02-19 13:14:42', '2020-02-19 13:14:42', NULL, NULL, 33, 21, 5, 9200, 'ordering', '0', '2020-02-19 13:14:42');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (204, '2020-02-19 14:23:32', '2020-02-19 14:23:32', NULL, NULL, 33, 81, 5, 10000, 'ordering', '0', '2020-02-19 14:23:32');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (206, '2020-02-23 16:43:15', '2020-02-23 16:43:15', NULL, NULL, 33, 21, 10, 9200, 'ordering', '0', '2020-02-23 16:43:15');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (207, '2020-03-03 23:32:25', '2020-03-03 23:32:25', NULL, NULL, 33, 126, 6, 80, 'ordering', '0', '2020-03-03 23:32:25');
 
 -- ----------------------------
 -- Table structure for bay_warehouse_product_static_rel
@@ -684,126 +763,119 @@ CREATE TABLE `bay_warehouse_product_static_rel`  (
   INDEX `product_id`(`product_id`) USING BTREE,
   CONSTRAINT `bay_warehouse_product_static_rel_ibfk_1` FOREIGN KEY (`warehouse_id`) REFERENCES `del_warehouse` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_warehouse_product_static_rel_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `del_delivery_product` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 282 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 410 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_warehouse_product_static_rel
 -- ----------------------------
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (161, '2020-02-02 21:25:56', '2020-02-02 21:25:56', 1, NULL, 25, 27, 5, '2020-02-02 00:00:00', 5, 39000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (162, '2020-02-02 21:26:19', '2020-02-02 21:26:19', 1, NULL, 25, 28, 7, '2020-02-02 00:00:00', 7, 66500, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (163, '2020-02-02 21:26:46', '2020-02-02 21:26:46', 1, NULL, 25, 65, 9, '2020-02-02 00:00:00', 9, 76500, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (164, '2020-02-02 21:27:08', '2020-02-02 21:27:08', 1, NULL, 25, 29, 6, '2020-02-02 00:00:00', 6, 51000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (165, '2020-02-02 21:27:22', '2020-02-02 21:27:22', 1, NULL, 25, 30, 7, '2020-02-02 00:00:00', 7, 63000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (166, '2020-02-02 21:27:39', '2020-02-02 21:27:39', 1, NULL, 25, 23, 10, '2020-02-02 00:00:00', 10, 82000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (167, '2020-02-02 21:27:52', '2020-02-02 21:27:52', 1, NULL, 25, 32, 4, '2020-02-02 00:00:00', 4, 34000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (168, '2020-02-02 21:28:10', '2020-02-02 21:28:10', 1, NULL, 25, 33, 9, '2020-02-02 00:00:00', 9, 76500, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (169, '2020-02-02 21:28:37', '2020-02-02 21:28:37', 1, NULL, 25, 34, 8, '2020-02-02 00:00:00', 8, 68000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (170, '2020-02-02 21:28:51', '2020-02-02 21:28:51', 1, NULL, 25, 31, 3, '2020-02-02 00:00:00', 3, 25500, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (171, '2020-02-02 21:29:11', '2020-02-02 21:29:11', 1, NULL, 25, 92, 10, '2020-02-02 00:00:00', 10, 88000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (172, '2020-02-02 21:29:29', '2020-02-02 21:29:29', 1, NULL, 25, 114, 10, '2020-02-02 00:00:00', 10, 81500, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (173, '2020-02-02 21:39:04', '2020-02-02 21:39:04', 1, NULL, 25, 21, 7, '2020-02-02 00:00:00', 7, 546000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (174, '2020-02-02 21:39:18', '2020-02-02 21:39:18', 1, NULL, 25, 26, 6, '2020-02-02 00:00:00', 6, 51000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (175, '2020-02-02 21:39:38', '2020-02-02 21:39:38', 1, NULL, 25, 24, 5, '2020-02-02 00:00:00', 5, 42500, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (176, '2020-02-02 21:39:51', '2020-02-02 21:39:51', 1, NULL, 25, 25, 5, '2020-02-02 00:00:00', 5, 41000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (177, '2020-02-02 21:40:13', '2020-02-02 21:40:13', 1, NULL, 25, 41, 6, '2020-02-02 00:00:00', 6, 49200, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (178, '2020-02-02 21:40:27', '2020-02-02 21:40:27', 1, NULL, 25, 53, 3, '2020-02-02 00:00:00', 3, 24000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (179, '2020-02-02 21:45:27', '2020-02-02 21:45:27', 1, NULL, 25, 130, 78, '2020-02-02 00:00:00', 78, 101400, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (180, '2020-02-02 21:49:02', '2020-02-02 21:49:02', 1, NULL, 25, 131, 110, '2020-02-02 00:00:00', 110, 291500, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (181, '2020-02-02 22:03:58', '2020-02-02 22:03:58', 1, NULL, 25, 132, 27, '2020-02-02 00:00:00', 27, 129600, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (182, '2020-02-02 22:04:14', '2020-02-02 22:53:03', 1, 1, 25, 133, 5, '2020-02-02 00:00:00', 4, 20000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (183, '2020-02-02 22:20:39', '2020-02-02 22:20:39', 1, NULL, 25, 22, 2, '2020-02-02 00:00:00', 2, 15600, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (184, '2020-02-02 22:21:15', '2020-02-02 22:21:15', 1, NULL, 25, 35, 22, '2020-02-02 00:00:00', 22, 171600, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (185, '2020-02-02 22:21:32', '2020-02-02 22:21:32', 1, NULL, 25, 36, 24, '2020-02-02 00:00:00', 24, 192000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (186, '2020-02-02 22:21:50', '2020-02-02 22:21:50', 1, NULL, 25, 37, 13, '2020-02-02 00:00:00', 13, 101400, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (187, '2020-02-02 22:22:12', '2020-02-02 22:22:12', 1, NULL, 25, 38, 23, '2020-02-02 00:00:00', 23, 179400, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (188, '2020-02-02 22:22:29', '2020-02-02 22:22:29', 1, NULL, 25, 39, 24, '2020-02-02 00:00:00', 24, 187200, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (189, '2020-02-02 22:22:56', '2020-02-02 22:22:56', 1, NULL, 25, 40, 19, '2020-02-02 00:00:00', 19, 152000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (190, '2020-02-02 22:23:37', '2020-02-02 22:23:37', 1, NULL, 25, 42, 26, '2020-02-02 00:00:00', 26, 208000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (191, '2020-02-02 22:23:55', '2020-02-02 22:23:55', 1, NULL, 25, 43, 24, '2020-02-02 00:00:00', 24, 192000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (192, '2020-02-02 22:24:12', '2020-02-02 22:24:12', 1, NULL, 25, 102, 5, '2020-02-02 00:00:00', 5, 39000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (193, '2020-02-02 22:24:29', '2020-02-02 22:24:29', 1, NULL, 25, 46, 17, '2020-02-02 00:00:00', 17, 139400, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (194, '2020-02-02 22:24:50', '2020-02-02 22:24:50', 1, NULL, 25, 47, 24, '2020-02-02 00:00:00', 24, 196800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (195, '2020-02-02 22:25:10', '2020-02-02 22:25:10', 1, NULL, 25, 48, 10, '2020-02-02 00:00:00', 10, 78000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (196, '2020-02-02 22:25:25', '2020-02-02 22:25:25', 1, NULL, 25, 50, 22, '2020-02-02 00:00:00', 22, 171600, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (197, '2020-02-02 22:25:39', '2020-02-02 22:25:39', 1, NULL, 25, 51, 25, '2020-02-02 00:00:00', 25, 195000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (198, '2020-02-02 22:25:56', '2020-02-02 22:25:56', 1, NULL, 25, 52, 16, '2020-02-02 00:00:00', 16, 124800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (199, '2020-02-02 22:26:14', '2020-02-02 22:26:14', 1, NULL, 25, 94, 33, '2020-02-02 00:00:00', 33, 264000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (200, '2020-02-02 22:26:35', '2020-02-02 22:26:35', 1, NULL, 25, 57, 21, '2020-02-02 00:00:00', 21, 163800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (201, '2020-02-02 22:26:59', '2020-02-02 22:26:59', 1, NULL, 25, 58, 30, '2020-02-02 00:00:00', 30, 234000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (202, '2020-02-02 22:27:12', '2020-02-02 22:27:12', 1, NULL, 25, 113, 11, '2020-02-02 00:00:00', 11, 90200, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (203, '2020-02-02 22:27:30', '2020-02-02 22:27:30', 1, NULL, 25, 56, 20, '2020-02-02 00:00:00', 20, 156000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (204, '2020-02-02 22:27:47', '2020-02-02 23:26:37', 1, 1, 25, 96, 32, '2020-02-02 00:00:00', 17, 249600, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (205, '2020-02-02 22:28:03', '2020-02-02 22:28:03', 1, NULL, 25, 55, 4, '2020-02-02 00:00:00', 4, 31200, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (206, '2020-02-02 22:28:20', '2020-02-02 22:28:20', 1, NULL, 25, 59, 5, '2020-02-02 00:00:00', 5, 42000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (207, '2020-02-02 22:28:44', '2020-02-02 22:28:44', 1, NULL, 25, 93, 18, '2020-02-02 00:00:00', 18, 147600, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (208, '2020-02-02 22:29:06', '2020-02-02 22:29:06', 1, NULL, 25, 62, 22, '2020-02-02 00:00:00', 22, 191400, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (209, '2020-02-02 22:29:21', '2020-02-02 22:29:21', 1, NULL, 25, 67, 9, '2020-02-02 00:00:00', 9, 73800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (210, '2020-02-02 22:29:37', '2020-02-02 22:29:37', 1, NULL, 25, 63, 14, '2020-02-02 00:00:00', 14, 109200, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (211, '2020-02-02 22:29:52', '2020-02-02 22:29:52', 1, NULL, 25, 64, 6, '2020-02-02 00:00:00', 6, 46800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (212, '2020-02-02 22:30:11', '2020-02-02 22:30:11', 1, NULL, 25, 66, 15, '2020-02-02 00:00:00', 15, 130500, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (213, '2020-02-02 22:30:25', '2020-02-02 22:30:25', 1, NULL, 25, 61, 16, '2020-02-02 00:00:00', 16, 128000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (214, '2020-02-02 22:30:40', '2020-02-02 22:30:40', 1, NULL, 25, 68, 1, '2020-02-02 00:00:00', 1, 8200, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (215, '2020-02-02 22:30:56', '2020-02-02 22:30:56', 1, NULL, 25, 69, 7, '2020-02-02 00:00:00', 7, 57400, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (216, '2020-02-02 22:31:11', '2020-02-02 22:31:11', 1, NULL, 25, 70, 8, '2020-02-02 00:00:00', 8, 65600, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (217, '2020-02-02 22:31:28', '2020-02-02 22:31:28', 1, NULL, 25, 71, 6, '2020-02-02 00:00:00', 6, 49200, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (218, '2020-02-02 22:31:43', '2020-02-02 22:31:43', 1, NULL, 25, 72, 4, '2020-02-02 00:00:00', 4, 31200, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (219, '2020-02-02 22:31:59', '2020-02-02 22:31:59', 1, NULL, 25, 73, 3, '2020-02-02 00:00:00', 3, 23400, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (220, '2020-02-02 22:32:25', '2020-02-02 22:32:25', 1, NULL, 25, 75, 4, '2020-02-02 00:00:00', 4, 32800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (221, '2020-02-02 22:32:39', '2020-02-02 22:32:39', 1, NULL, 25, 74, 17, '2020-02-02 00:00:00', 17, 139400, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (222, '2020-02-02 22:32:56', '2020-02-02 22:32:56', 1, NULL, 25, 76, 10, '2020-02-02 00:00:00', 10, 82000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (223, '2020-02-02 22:33:10', '2020-02-02 22:33:10', 1, NULL, 25, 77, 3, '2020-02-02 00:00:00', 3, 23400, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (224, '2020-02-02 22:34:35', '2020-02-02 22:34:35', 1, NULL, 25, 134, 1, '2020-02-02 00:00:00', 1, 8200, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (225, '2020-02-02 22:37:27', '2020-02-02 22:37:27', 1, NULL, 25, 78, 1, '2020-02-02 00:00:00', 1, 8000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (226, '2020-02-02 22:37:40', '2020-02-02 22:37:40', 1, NULL, 25, 81, 11, '2020-02-02 00:00:00', 11, 92400, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (227, '2020-02-02 22:38:10', '2020-02-02 22:38:10', 1, NULL, 25, 45, 21, '2020-02-02 00:00:00', 21, 184800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (228, '2020-02-02 22:38:30', '2020-02-02 22:38:30', 1, NULL, 25, 79, 6, '2020-02-02 00:00:00', 6, 49200, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (229, '2020-02-02 22:38:46', '2020-02-02 22:38:46', 1, NULL, 25, 80, 6, '2020-02-02 00:00:00', 6, 48000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (230, '2020-02-02 22:39:02', '2020-02-03 11:03:33', 1, 1, 25, 82, 10, '2020-02-03 00:00:00', 18, 73000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (231, '2020-02-02 22:41:16', '2020-02-02 22:41:16', 1, NULL, 25, 83, 10, '2020-02-02 00:00:00', 10, 82000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (232, '2020-02-02 22:41:30', '2020-02-02 22:41:30', 1, NULL, 25, 84, 9, '2020-02-02 00:00:00', 9, 72000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (233, '2020-02-02 22:41:47', '2020-02-02 22:45:09', 1, 1, 25, 20, 9, '2020-02-02 00:00:00', 8, 73800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (234, '2020-02-02 22:42:04', '2020-02-02 22:42:04', 1, NULL, 25, 85, 15, '2020-02-02 00:00:00', 15, 123000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (235, '2020-02-02 22:42:17', '2020-02-02 22:42:17', 1, NULL, 25, 49, 9, '2020-02-02 00:00:00', 9, 79200, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (236, '2020-02-02 22:42:41', '2020-02-02 22:42:41', 1, NULL, 25, 86, 6, '2020-02-02 00:00:00', 6, 52800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (237, '2020-02-02 22:42:57', '2020-02-02 22:42:57', 1, NULL, 25, 87, 4, '2020-02-02 00:00:00', 4, 32800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (238, '2020-02-02 22:43:13', '2020-02-02 22:43:13', 1, NULL, 25, 88, 10, '2020-02-02 00:00:00', 10, 88000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (239, '2020-02-02 22:43:29', '2020-02-02 22:43:29', 1, NULL, 25, 54, 5, '2020-02-02 00:00:00', 5, 41000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (240, '2020-02-02 22:44:04', '2020-02-02 22:44:04', 1, NULL, 25, 44, 14, '2020-02-02 00:00:00', 14, 114800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (241, '2020-02-02 22:45:26', '2020-02-02 22:45:26', 1, NULL, 25, 89, 4, '2020-02-02 00:00:00', 4, 32800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (242, '2020-02-02 22:48:01', '2020-02-02 22:48:01', 1, NULL, 25, 135, 10, '2020-02-02 00:00:00', 10, 85000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (243, '2020-02-02 22:48:20', '2020-02-02 22:48:20', 1, NULL, 25, 90, 10, '2020-02-02 00:00:00', 10, 84000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (244, '2020-02-02 22:48:32', '2020-02-02 22:48:32', 1, NULL, 25, 91, 10, '2020-02-02 00:00:00', 10, 84000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (245, '2020-02-02 22:48:43', '2020-02-02 22:48:43', 1, NULL, 25, 101, 1, '2020-02-02 00:00:00', 1, 7800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (246, '2020-02-02 22:48:58', '2020-02-02 22:48:58', 1, NULL, 25, 98, 9, '2020-02-02 00:00:00', 9, 81000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (247, '2020-02-02 22:49:12', '2020-02-02 22:49:12', 1, NULL, 25, 97, 10, '2020-02-02 00:00:00', 10, 90000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (248, '2020-02-02 22:50:25', '2020-02-02 22:50:25', 1, NULL, 25, 136, 10, '2020-02-02 00:00:00', 10, 90000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (249, '2020-02-02 22:50:44', '2020-02-02 22:50:44', 1, NULL, 25, 103, 9, '2020-02-02 00:00:00', 9, 76500, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (250, '2020-02-02 22:51:15', '2020-02-02 22:51:15', 1, NULL, 25, 104, 5, '2020-02-02 00:00:00', 5, 41000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (251, '2020-02-02 22:51:49', '2020-02-02 22:51:49', 1, NULL, 25, 106, 1, '2020-02-02 00:00:00', 1, 8400, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (252, '2020-02-02 22:53:56', '2020-02-02 22:53:56', 1, NULL, 25, 108, 3, '2020-02-02 00:00:00', 3, 26100, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (253, '2020-02-02 22:54:10', '2020-02-02 22:54:10', 1, NULL, 25, 107, 3, '2020-02-02 00:00:00', 3, 24600, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (254, '2020-02-02 22:55:43', '2020-02-02 22:55:43', 1, NULL, 25, 137, 10, '2020-02-02 00:00:00', 10, 82000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (255, '2020-02-02 22:56:36', '2020-02-02 22:56:36', 1, NULL, 25, 138, 10, '2020-02-02 00:00:00', 10, 85000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (256, '2020-02-03 11:06:46', '2020-02-03 11:06:46', 1, NULL, 25, 139, 8, '2020-02-02 00:00:00', 8, 68000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (257, '2020-02-04 00:22:18', '2020-02-04 20:15:37', 1, 1, 26, 47, -2, '2020-02-04 20:15:37', -1, -20000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (258, '2020-02-04 00:22:18', '2020-02-14 18:14:24', 1, 1, 26, 126, -16, '2020-02-14 18:14:24', -12, -1280, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (259, '2020-02-04 00:35:38', '2020-02-05 00:04:46', 1, 1, 26, 135, -9, '2020-02-05 00:04:46', -8, -90000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (260, '2020-02-04 00:54:40', '2020-02-04 00:54:40', 1, NULL, 26, 46, -3, '2020-02-04 00:54:40', -3, -30000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (261, '2020-02-04 00:56:31', '2020-02-05 00:04:32', 1, 1, 26, 27, -3, '2020-02-05 00:04:32', -2, -28200, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (262, '2020-02-04 00:56:56', '2020-02-04 00:56:56', 1, NULL, 26, 127, -4, '2020-02-04 00:56:55', -4, -160, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (263, '2020-02-04 19:53:19', '2020-02-04 20:10:37', 1, 1, 26, 86, -3, '2020-02-04 20:10:37', -2, -33000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (264, '2020-02-04 19:56:27', '2020-02-04 19:56:27', 1, NULL, 26, 42, -1, '2020-02-04 19:56:27', -1, -9400, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (265, '2020-02-04 19:57:55', '2020-02-04 19:57:55', 1, NULL, 26, 45, -1, '2020-02-04 19:57:55', -1, -11000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (266, '2020-02-04 20:03:16', '2020-02-05 00:04:18', 1, 1, 26, 64, -2, '2020-02-05 00:04:18', -1, -18800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (267, '2020-02-04 20:07:51', '2020-02-04 20:07:51', 1, NULL, 26, 49, -1, '2020-02-04 20:07:51', -1, -11000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (268, '2020-02-04 20:14:18', '2020-02-04 20:14:18', 1, NULL, 26, 22, -1, '2020-02-04 20:14:18', -1, -9200, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (269, '2020-02-04 20:19:47', '2020-02-04 23:57:25', 1, 1, 26, 69, -3, '2020-02-04 23:57:25', -2, -29100, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (270, '2020-02-04 20:20:30', '2020-02-04 23:47:20', 1, 1, 26, 96, -2, '2020-02-04 23:47:20', -1, -18400, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (280, '2020-02-12 20:52:07', '2020-02-12 20:52:07', 1, NULL, 26, 23, 8, '2020-02-28 00:00:00', 8, 65600, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (288, '2020-02-14 20:24:09', '2020-02-14 20:24:09', 1, NULL, 29, 46, -1, '2020-02-14 20:24:09', -1, -10000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (289, '2020-02-14 20:24:09', '2020-02-15 01:13:27', 1, 1, 29, 47, -203, '2020-02-15 01:13:27', -3, -2030000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (290, '2020-02-14 20:24:09', '2020-02-15 01:12:09', 1, 1, 29, 86, 68, '2020-02-15 01:12:09', 69, 528000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (291, '2020-02-14 20:24:09', '2020-02-15 01:13:27', 1, 1, 29, 126, -10, '2020-02-15 01:13:27', -7, -800, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (303, '2020-02-18 23:29:27', '2020-02-18 23:29:27', 1, NULL, 32, 140, 5, '2020-02-17 00:00:00', 5, 42500, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (304, '2020-02-18 23:32:51', '2020-02-18 23:32:51', 1, NULL, 32, 27, 5, '2020-02-17 00:00:00', 5, 39000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (305, '2020-02-18 23:33:10', '2020-02-18 23:33:10', 1, NULL, 32, 28, 7, '2020-02-17 00:00:00', 7, 66500, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (306, '2020-02-18 23:34:47', '2020-02-18 23:34:47', 1, NULL, 32, 144, 13, '2020-02-17 00:00:00', 13, 101400, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (307, '2020-02-18 23:36:10', '2020-02-18 23:36:10', 1, NULL, 32, 145, 5, '2020-02-17 00:00:00', 5, 45000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (308, '2020-02-18 23:36:49', '2020-02-18 23:36:49', 1, NULL, 32, 29, 6, '2020-02-17 00:00:00', 6, 51000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (309, '2020-02-18 23:37:06', '2020-02-18 23:37:06', 1, NULL, 32, 30, 7, '2020-02-17 00:00:00', 7, 63000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (310, '2020-02-18 23:37:20', '2020-02-18 23:37:20', 1, NULL, 32, 23, 7, '2020-02-17 00:00:00', 7, 57400, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (311, '2020-02-18 23:37:39', '2020-02-18 23:37:39', 1, NULL, 32, 32, 9, '2020-02-17 00:00:00', 9, 76500, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (312, '2020-02-18 23:38:02', '2020-02-18 23:38:02', 1, NULL, 32, 33, 9, '2020-02-17 00:00:00', 9, 76500, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (313, '2020-02-18 23:38:20', '2020-02-18 23:38:20', 1, NULL, 32, 34, 6, '2020-02-17 00:00:00', 6, 51000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (314, '2020-02-18 23:38:53', '2020-02-18 23:38:53', 1, NULL, 32, 31, 7, '2020-02-17 00:00:00', 7, 59500, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (315, '2020-02-18 23:39:10', '2020-02-18 23:39:10', 1, NULL, 32, 92, 7, '2020-02-17 00:00:00', 7, 61600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (316, '2020-02-18 23:39:29', '2020-02-18 23:39:29', 1, NULL, 32, 114, 8, '2020-02-17 00:00:00', 8, 65200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (317, '2020-02-18 23:39:49', '2020-02-18 23:39:49', 1, NULL, 32, 21, 7, '2020-02-17 00:00:00', 7, 54600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (318, '2020-02-18 23:40:04', '2020-02-18 23:40:04', 1, NULL, 32, 26, 4, '2020-02-17 00:00:00', 4, 34000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (319, '2020-02-18 23:40:18', '2020-02-18 23:40:18', 1, NULL, 32, 24, 10, '2020-02-17 00:00:00', 10, 85000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (320, '2020-02-18 23:40:33', '2020-02-18 23:40:33', 1, NULL, 32, 25, 3, '2020-02-17 00:00:00', 3, 24600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (321, '2020-02-18 23:40:54', '2020-02-18 23:40:54', 1, NULL, 32, 41, 6, '2020-02-17 00:00:00', 6, 49200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (322, '2020-02-18 23:41:13', '2020-02-18 23:41:13', 1, NULL, 32, 53, 14, '2020-02-17 00:00:00', 14, 112000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (323, '2020-02-18 23:42:23', '2020-02-18 23:42:23', 1, NULL, 32, 133, 10, '2020-02-17 00:00:00', 10, 40000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (324, '2020-02-18 23:42:48', '2020-02-18 23:42:48', 1, NULL, 32, 35, 27, '2020-02-17 00:00:00', 27, 210600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (325, '2020-02-18 23:43:07', '2020-02-18 23:43:07', 1, NULL, 32, 36, 15, '2020-02-17 00:00:00', 15, 120000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (326, '2020-02-18 23:43:24', '2020-02-18 23:43:24', 1, NULL, 32, 37, 20, '2020-02-17 00:00:00', 20, 156000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (327, '2020-02-18 23:43:39', '2020-02-18 23:43:39', 1, NULL, 32, 38, 18, '2020-02-17 00:00:00', 18, 140400, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (328, '2020-02-18 23:44:02', '2020-02-18 23:44:02', 1, NULL, 32, 39, 24, '2020-02-17 00:00:00', 24, 187200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (329, '2020-02-18 23:44:21', '2020-02-18 23:44:21', 1, NULL, 32, 40, 17, '2020-02-17 00:00:00', 17, 136000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (330, '2020-02-18 23:44:40', '2020-02-18 23:44:40', 1, NULL, 32, 42, 26, '2020-02-17 00:00:00', 26, 208000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (331, '2020-02-18 23:44:55', '2020-02-18 23:44:55', 1, NULL, 32, 43, 22, '2020-02-17 00:00:00', 22, 176000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (332, '2020-02-18 23:45:10', '2020-02-18 23:45:10', 1, NULL, 32, 46, 6, '2020-02-17 00:00:00', 6, 49200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (333, '2020-02-18 23:45:28', '2020-02-18 23:45:28', 1, NULL, 32, 47, 20, '2020-02-17 00:00:00', 20, 164000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (334, '2020-02-18 23:46:08', '2020-02-18 23:46:08', 1, NULL, 32, 48, 12, '2020-02-17 00:00:00', 12, 93600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (335, '2020-02-18 23:46:23', '2020-02-18 23:46:23', 1, NULL, 32, 50, 23, '2020-02-17 00:00:00', 23, 179400, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (336, '2020-02-18 23:46:46', '2020-02-18 23:46:46', 1, NULL, 32, 51, 33, '2020-02-17 00:00:00', 33, 257400, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (337, '2020-02-18 23:47:15', '2020-02-18 23:47:15', 1, NULL, 32, 52, 16, '2020-02-17 00:00:00', 16, 124800, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (338, '2020-02-18 23:47:37', '2020-02-18 23:47:37', 1, NULL, 32, 94, 14, '2020-02-17 00:00:00', 14, 112000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (339, '2020-02-18 23:47:55', '2020-02-18 23:47:55', 1, NULL, 32, 57, 12, '2020-02-17 00:00:00', 12, 93600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (340, '2020-02-18 23:48:14', '2020-02-18 23:48:14', 1, NULL, 32, 58, 19, '2020-02-17 00:00:00', 19, 148200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (341, '2020-02-18 23:48:42', '2020-02-18 23:48:42', 1, NULL, 32, 56, 21, '2020-02-17 00:00:00', 21, 163800, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (342, '2020-02-18 23:49:00', '2020-02-18 23:49:00', 1, NULL, 32, 96, 25, '2020-02-17 00:00:00', 25, 195000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (343, '2020-02-18 23:49:19', '2020-02-18 23:49:19', 1, NULL, 32, 55, 24, '2020-02-17 00:00:00', 24, 187200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (344, '2020-02-18 23:49:34', '2020-02-18 23:49:34', 1, NULL, 32, 141, 10, '2020-02-17 00:00:00', 10, 85000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (345, '2020-02-18 23:49:52', '2020-02-18 23:49:52', 1, NULL, 32, 22, 10, '2020-02-17 00:00:00', 10, 78000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (346, '2020-02-18 23:50:13', '2020-02-18 23:50:13', 1, NULL, 32, 59, 4, '2020-02-17 00:00:00', 4, 33600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (347, '2020-02-18 23:50:39', '2020-02-18 23:50:39', 1, NULL, 32, 93, 11, '2020-02-17 00:00:00', 11, 90200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (348, '2020-02-18 23:50:56', '2020-02-18 23:50:56', 1, NULL, 32, 62, 22, '2020-02-17 00:00:00', 22, 191400, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (349, '2020-02-18 23:51:24', '2020-02-18 23:51:24', 1, NULL, 32, 66, 13, '2020-02-17 00:00:00', 13, 113100, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (350, '2020-02-18 23:51:46', '2020-02-18 23:51:46', 1, NULL, 32, 61, 15, '2020-02-17 00:00:00', 15, 120000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (351, '2020-02-18 23:52:03', '2020-02-18 23:52:03', 1, NULL, 32, 67, 2, '2020-02-17 00:00:00', 2, 16400, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (352, '2020-02-18 23:52:25', '2020-02-18 23:52:25', 1, NULL, 32, 68, 5, '2020-02-17 00:00:00', 5, 41000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (353, '2020-02-18 23:52:53', '2020-02-18 23:52:53', 1, NULL, 32, 69, 12, '2020-02-17 00:00:00', 12, 98400, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (354, '2020-02-18 23:53:17', '2020-02-18 23:53:17', 1, NULL, 32, 70, 13, '2020-02-17 00:00:00', 13, 106600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (355, '2020-02-18 23:53:39', '2020-02-18 23:53:39', 1, NULL, 32, 71, 11, '2020-02-17 00:00:00', 11, 90200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (356, '2020-02-18 23:54:03', '2020-02-18 23:54:03', 1, NULL, 32, 72, 14, '2020-02-17 00:00:00', 14, 109200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (357, '2020-02-18 23:54:40', '2020-02-18 23:54:40', 1, NULL, 32, 74, 5, '2020-02-17 00:00:00', 5, 41000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (358, '2020-02-18 23:54:57', '2020-02-18 23:54:57', 1, NULL, 32, 75, 12, '2020-02-17 00:00:00', 12, 98400, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (359, '2020-02-18 23:55:17', '2020-02-18 23:55:17', 1, NULL, 32, 65, 11, '2020-02-17 00:00:00', 11, 93500, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (360, '2020-02-18 23:55:33', '2020-02-18 23:55:33', 1, NULL, 32, 76, 10, '2020-02-17 00:00:00', 10, 82000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (361, '2020-02-18 23:55:53', '2020-02-18 23:55:53', 1, NULL, 32, 77, 4, '2020-02-17 00:00:00', 4, 31200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (362, '2020-02-18 23:56:22', '2020-02-18 23:56:22', 1, NULL, 32, 78, 1, '2020-02-17 00:00:00', 1, 8000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (363, '2020-02-18 23:56:40', '2020-02-18 23:56:40', 1, NULL, 32, 81, 7, '2020-02-17 00:00:00', 7, 58800, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (364, '2020-02-18 23:56:54', '2020-02-18 23:56:54', 1, NULL, 32, 45, 15, '2020-02-17 00:00:00', 15, 132000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (365, '2020-02-18 23:57:12', '2020-02-18 23:57:12', 1, NULL, 32, 79, 4, '2020-02-17 00:00:00', 4, 32800, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (366, '2020-02-18 23:57:30', '2020-02-18 23:57:30', 1, NULL, 32, 80, 6, '2020-02-17 00:00:00', 6, 48000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (367, '2020-02-18 23:57:45', '2020-02-18 23:57:45', 1, NULL, 32, 139, 8, '2020-02-17 00:00:00', 8, 68000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (368, '2020-02-18 23:57:58', '2020-02-18 23:57:58', 1, NULL, 32, 83, 9, '2020-02-17 00:00:00', 9, 73800, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (369, '2020-02-18 23:58:17', '2020-02-18 23:58:17', 1, NULL, 32, 84, 9, '2020-02-17 00:00:00', 9, 72000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (370, '2020-02-18 23:58:33', '2020-02-18 23:58:33', 1, NULL, 32, 20, 8, '2020-02-17 00:00:00', 8, 65600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (371, '2020-02-18 23:58:49', '2020-02-18 23:58:49', 1, NULL, 32, 85, 8, '2020-02-17 00:00:00', 8, 65600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (372, '2020-02-18 23:59:09', '2020-02-18 23:59:09', 1, NULL, 32, 49, 9, '2020-02-17 00:00:00', 9, 79200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (373, '2020-02-18 23:59:23', '2020-02-18 23:59:23', 1, NULL, 32, 86, 14, '2020-02-17 00:00:00', 14, 123200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (374, '2020-02-18 23:59:38', '2020-02-18 23:59:38', 1, NULL, 32, 87, 3, '2020-02-17 00:00:00', 3, 24600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (375, '2020-02-19 00:00:00', '2020-02-19 00:00:00', 1, NULL, 32, 54, 2, '2020-02-17 00:00:00', 2, 16400, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (376, '2020-02-19 00:00:15', '2020-02-19 00:00:15', 1, NULL, 32, 44, 14, '2020-02-17 00:00:00', 14, 114800, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (377, '2020-02-19 00:00:33', '2020-02-19 00:00:33', 1, NULL, 32, 88, 5, '2020-02-17 00:00:00', 5, 44000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (378, '2020-02-19 00:00:50', '2020-02-19 00:00:50', 1, NULL, 32, 89, 4, '2020-02-17 00:00:00', 4, 32800, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (379, '2020-02-19 00:01:06', '2020-02-19 00:01:06', 1, NULL, 32, 132, 14, '2020-02-17 00:00:00', 14, 67200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (380, '2020-02-19 00:01:24', '2020-02-19 00:01:24', 1, NULL, 32, 103, 9, '2020-02-17 00:00:00', 9, 76500, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (381, '2020-02-19 00:01:45', '2020-02-19 00:01:45', 1, NULL, 32, 104, 5, '2020-02-17 00:00:00', 5, 41000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (382, '2020-02-19 00:03:04', '2020-02-19 00:03:04', 1, NULL, 32, 106, 1, '2020-02-17 00:00:00', 1, 8400, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (383, '2020-02-19 00:03:19', '2020-02-19 00:03:19', 1, NULL, 32, 108, 3, '2020-02-17 00:00:00', 3, 26100, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (384, '2020-02-19 00:03:35', '2020-02-19 00:03:35', 1, NULL, 32, 107, 3, '2020-02-17 00:00:00', 3, 24600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (385, '2020-02-19 00:04:03', '2020-02-19 00:04:03', 1, NULL, 32, 136, 10, '2020-02-17 00:00:00', 10, 90000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (386, '2020-02-19 00:06:05', '2020-02-19 00:06:05', 1, NULL, 32, 146, 10, '2020-02-17 00:00:00', 10, 85000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (387, '2020-02-19 00:06:28', '2020-02-19 00:06:28', 1, NULL, 32, 95, 10, '2020-02-17 00:00:00', 10, 80000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (388, '2020-02-19 00:06:42', '2020-02-19 00:06:42', 1, NULL, 32, 137, 10, '2020-02-17 00:00:00', 10, 82000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (389, '2020-02-19 00:07:14', '2020-02-19 00:07:14', 1, NULL, 32, 82, 10, '2020-02-17 00:00:00', 10, 85000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (390, '2020-02-19 00:07:26', '2020-02-19 00:07:26', 1, NULL, 32, 135, 10, '2020-02-17 00:00:00', 10, 85000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (391, '2020-02-19 00:07:44', '2020-02-19 00:07:44', 1, NULL, 32, 113, 11, '2020-02-17 00:00:00', 11, 90200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (392, '2020-02-19 00:08:19', '2020-02-19 00:08:19', 1, NULL, 32, 143, 10, '2020-02-17 00:00:00', 10, 85000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (393, '2020-02-19 00:08:35', '2020-02-19 00:08:35', 1, NULL, 32, 142, 10, '2020-02-17 00:00:00', 10, 85000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (394, '2020-02-19 00:08:53', '2020-02-19 00:08:53', 1, NULL, 32, 90, 10, '2020-02-17 00:00:00', 10, 84000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (395, '2020-02-19 00:09:06', '2020-02-19 00:09:06', 1, NULL, 32, 91, 10, '2020-02-17 00:00:00', 10, 84000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (396, '2020-02-19 00:09:27', '2020-02-19 00:09:27', 1, NULL, 32, 97, 6, '2020-02-17 00:00:00', 6, 54000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (397, '2020-02-19 00:09:46', '2020-02-19 00:09:46', 1, NULL, 32, 98, 9, '2020-02-17 00:00:00', 9, 81000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (398, '2020-02-19 00:10:04', '2020-02-19 00:10:04', 1, NULL, 32, 64, 5, '2020-02-17 00:00:00', 5, 39000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (399, '2020-02-19 00:10:21', '2020-02-19 00:10:21', 1, NULL, 32, 63, 12, '2020-02-17 00:00:00', 12, 93600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (400, '2020-02-19 00:10:36', '2020-02-19 00:10:36', 1, NULL, 32, 101, 5, '2020-02-17 00:00:00', 5, 39000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (401, '2020-02-19 00:10:52', '2020-02-19 00:10:52', 1, NULL, 32, 73, 5, '2020-02-17 00:00:00', 5, 39000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (402, '2020-02-19 00:11:06', '2020-02-19 00:11:06', 1, NULL, 32, 134, 1, '2020-02-17 00:00:00', 1, 8200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (403, '2020-02-19 00:15:45', '2020-02-19 00:15:45', 1, NULL, 32, 147, 10, '2020-02-17 00:00:00', 10, 85000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (404, '2020-02-19 00:17:56', '2020-02-19 00:17:56', 1, NULL, 32, 131, 127, '2020-02-17 00:00:00', 127, 336550, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (405, '2020-02-19 00:19:37', '2020-02-19 00:19:37', 1, NULL, 32, 130, 57, '2020-02-17 00:00:00', 57, 74100, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (406, '2020-02-19 12:54:31', '2020-02-23 16:43:15', 1, 1, 33, 21, 154, '2020-02-23 16:43:15', 164, 1178800, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (407, '2020-02-19 14:23:33', '2020-02-19 14:23:33', 1, NULL, 33, 81, -5, '2020-02-19 14:23:32', -5, -50000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (408, '2020-02-25 09:49:22', '2020-02-25 09:49:22', 1, NULL, 33, 151, 100, '2020-02-25 00:00:00', 100, 800000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (409, '2020-02-29 21:48:35', '2020-02-29 21:48:35', 1, NULL, 34, 22, 10, '2020-02-17 00:00:00', 10, 78000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (410, '2020-03-03 23:32:25', '2020-03-03 23:32:25', 1, NULL, 33, 126, -6, '2020-03-03 23:32:25', -6, -480, NULL);
 
 -- ----------------------------
 -- Table structure for bay_work_price
@@ -816,23 +888,27 @@ CREATE TABLE `bay_work_price`  (
   `work_name` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
   `worker_price` double NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 16 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 19 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_work_price
 -- ----------------------------
-INSERT INTO `bay_work_price` VALUES (3, 300, 1, '1 x 36', 0);
+INSERT INTO `bay_work_price` VALUES (3, 200, 1, '1 x 36', 0);
 INSERT INTO `bay_work_price` VALUES (4, 80, 1, '1 x 19', 0);
-INSERT INTO `bay_work_price` VALUES (5, 220, 1, '1 x 42', 36);
-INSERT INTO `bay_work_price` VALUES (6, 120, 1, '1 x 22', 0);
+INSERT INTO `bay_work_price` VALUES (5, 220, 1, '1 x 42', 0);
+INSERT INTO `bay_work_price` VALUES (6, 80, 1, '1 x 22', 0);
 INSERT INTO `bay_work_price` VALUES (7, 260, 0, '1 x 19', 0);
 INSERT INTO `bay_work_price` VALUES (8, 300, 0, '1 x 22', 0);
-INSERT INTO `bay_work_price` VALUES (9, 500, 0, '1 x 36', 36);
-INSERT INTO `bay_work_price` VALUES (10, 500, 0, '1 x 42', 36);
-INSERT INTO `bay_work_price` VALUES (11, 500, 0, 'фрезер 16мм ', 36);
-INSERT INTO `bay_work_price` VALUES (12, 1000, 0, 'фрезер 32мм ', 36);
-INSERT INTO `bay_work_price` VALUES (13, 500, 0, 'Овальная столешница', 36);
-INSERT INTO `bay_work_price` VALUES (14, 300, 1, 'Столешница', 20);
+INSERT INTO `bay_work_price` VALUES (9, 500, 0, '1 x 36', 0);
+INSERT INTO `bay_work_price` VALUES (10, 500, 0, '1 x 42', 0);
+INSERT INTO `bay_work_price` VALUES (11, 500, 0, 'фрезер 16мм ', 0);
+INSERT INTO `bay_work_price` VALUES (12, 1000, 0, 'фрезер 32мм ', 0);
+INSERT INTO `bay_work_price` VALUES (13, 500, 0, 'Столешница Овальная', 0);
+INSERT INTO `bay_work_price` VALUES (14, 300, 1, 'Столешница', 0);
+INSERT INTO `bay_work_price` VALUES (16, 80, 0, 'Сабой келген', 0);
+INSERT INTO `bay_work_price` VALUES (17, 200, 0, 'сабой фрезер- 1 x 19', 0);
+INSERT INTO `bay_work_price` VALUES (18, 500, 0, 'сабой фрезер- 1 x 36', 0);
+INSERT INTO `bay_work_price` VALUES (19, 80, 1, 'Сабой келген', 0);
 
 -- ----------------------------
 -- Table structure for del_delivery
@@ -858,27 +934,54 @@ CREATE TABLE `del_delivery`  (
   `total_cash` double NULL DEFAULT 0,
   `loan` double NULL DEFAULT 0,
   `order_number` varchar(100) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
+  `is_waiting` int(11) NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   INDEX `reg_user_id`(`reg_user_id`) USING BTREE,
   CONSTRAINT `del_delivery_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT `del_delivery_ibfk_2` FOREIGN KEY (`reg_user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 226 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci COMMENT = '0 -  shine  zahialaga \r\n1- hiigdej baigaa zahialaga \r\n2-duussan zahialaga ' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci COMMENT = '0 -  shine  zahialaga \r\n1- hiigdej baigaa zahialaga \r\n2-duussan zahialaga ' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_delivery
 -- ----------------------------
-INSERT INTO `del_delivery` VALUES (224, '2020-02-13 16:01:13', '2020-02-14 16:09:04', NULL, NULL, NULL, 24, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 9780, 9780, 0, '2020000224');
-INSERT INTO `del_delivery` VALUES (225, '2020-02-14 16:09:33', '2020-02-14 18:14:24', NULL, NULL, NULL, 26, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 14720, 14720, 0, '2020000225');
-INSERT INTO `del_delivery` VALUES (227, '2020-02-14 20:00:42', '2020-02-14 20:01:00', NULL, NULL, NULL, 24, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 20580, 0, 0, '2020000227');
-INSERT INTO `del_delivery` VALUES (228, '2020-02-14 20:02:56', '2020-02-14 20:03:02', NULL, NULL, NULL, 24, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 18600, 0, 0, '2020000228');
-INSERT INTO `del_delivery` VALUES (229, '2020-02-14 20:04:37', '2020-02-14 20:04:44', NULL, NULL, NULL, 23, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 20400, 0, 0, '2020000229');
-INSERT INTO `del_delivery` VALUES (230, '2020-02-14 20:20:42', '2020-02-14 20:20:49', NULL, NULL, NULL, 25, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 20400, 0, 0, '2020000230');
-INSERT INTO `del_delivery` VALUES (231, '2020-02-14 20:23:47', '2020-02-14 20:24:09', NULL, NULL, NULL, 23, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 53660, 0, 0, '2020000231');
-INSERT INTO `del_delivery` VALUES (232, '2020-02-14 21:02:30', '2020-02-14 22:54:12', NULL, NULL, NULL, 24, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 55000, 0, 0, '2020000232');
-INSERT INTO `del_delivery` VALUES (233, '2020-02-14 22:53:01', '2020-02-14 23:01:18', NULL, NULL, NULL, 26, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 110400, 0, 0, '2020000233');
-INSERT INTO `del_delivery` VALUES (234, '2020-02-15 01:10:44', '2020-02-15 01:12:09', NULL, NULL, NULL, 25, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 11000, 0, 0, '2020000234');
-INSERT INTO `del_delivery` VALUES (235, '2020-02-15 01:13:08', '2020-02-15 01:13:27', NULL, NULL, NULL, 23, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 2000900, 0, 0, '2020000235');
+INSERT INTO `del_delivery` VALUES (224, '2020-02-13 16:01:13', '2020-02-14 16:09:04', NULL, NULL, NULL, 24, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 9780, 9780, 0, '2020000224', 0);
+INSERT INTO `del_delivery` VALUES (225, '2020-02-14 16:09:33', '2020-02-14 18:14:24', NULL, NULL, NULL, 26, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 14720, 14720, 0, '2020000225', 0);
+INSERT INTO `del_delivery` VALUES (227, '2020-02-14 20:00:42', '2020-02-14 20:01:00', NULL, NULL, NULL, 24, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 20580, 0, 0, '2020000227', 0);
+INSERT INTO `del_delivery` VALUES (228, '2020-02-14 20:02:56', '2020-02-14 20:03:02', NULL, NULL, NULL, 24, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 18600, 0, 0, '2020000228', 0);
+INSERT INTO `del_delivery` VALUES (229, '2020-02-14 20:04:37', '2020-02-14 20:04:44', NULL, NULL, NULL, 23, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 20400, 0, 0, '2020000229', 0);
+INSERT INTO `del_delivery` VALUES (230, '2020-02-14 20:20:42', '2020-02-14 20:20:49', NULL, NULL, NULL, 25, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 20400, 0, 0, '2020000230', 0);
+INSERT INTO `del_delivery` VALUES (231, '2020-02-14 20:23:47', '2020-02-14 20:24:09', NULL, NULL, NULL, 23, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 53660, 0, 0, '2020000231', 0);
+INSERT INTO `del_delivery` VALUES (232, '2020-02-14 21:02:30', '2020-02-14 22:54:12', NULL, NULL, NULL, 24, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 55000, 0, 0, '2020000232', 0);
+INSERT INTO `del_delivery` VALUES (233, '2020-02-14 22:53:01', '2020-02-14 23:01:18', NULL, NULL, NULL, 26, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 110400, 0, 0, '2020000233', 0);
+INSERT INTO `del_delivery` VALUES (234, '2020-02-15 01:10:44', '2020-02-15 01:12:09', NULL, NULL, NULL, 25, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 11000, 0, 0, '2020000234', 0);
+INSERT INTO `del_delivery` VALUES (235, '2020-02-15 01:13:08', '2020-02-15 01:13:27', NULL, NULL, NULL, 23, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 2000900, 0, 0, '2020000235', 0);
+INSERT INTO `del_delivery` VALUES (236, '2020-02-15 13:15:39', '2020-02-15 13:20:00', NULL, NULL, NULL, 26, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 42000, 0, 0, '2020000236', 0);
+INSERT INTO `del_delivery` VALUES (237, '2020-02-15 13:29:58', '2020-02-15 13:35:20', NULL, NULL, NULL, 26, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 79640, 0, 0, '2020000237', 0);
+INSERT INTO `del_delivery` VALUES (238, '2020-02-15 18:25:22', '2020-02-15 18:47:56', NULL, NULL, NULL, 24, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 10380, 0, 0, '2020000238', 0);
+INSERT INTO `del_delivery` VALUES (239, '2020-02-15 18:48:17', '2020-02-15 18:48:38', NULL, NULL, NULL, 25, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 10000, 0, 0, '2020000239', 0);
+INSERT INTO `del_delivery` VALUES (240, '2020-02-15 18:48:53', '2020-02-15 18:51:18', NULL, NULL, NULL, 25, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 10000, 0, 0, '2020000240', 0);
+INSERT INTO `del_delivery` VALUES (241, '2020-02-15 18:51:54', '2020-02-15 18:52:03', NULL, NULL, NULL, 23, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 11200, 0, 0, '2020000241', 0);
+INSERT INTO `del_delivery` VALUES (242, '2020-02-15 18:55:18', '2020-02-15 19:12:58', NULL, NULL, NULL, 22, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 9780, 0, 0, '2020000242', 0);
+INSERT INTO `del_delivery` VALUES (243, '2020-02-15 19:13:36', '2020-02-15 19:20:39', NULL, NULL, NULL, 25, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 9520, 0, 0, '2020000243', 0);
+INSERT INTO `del_delivery` VALUES (244, '2020-02-15 19:22:27', '2020-02-15 19:24:20', NULL, NULL, NULL, 24, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 11060, 0, 0, '2020000244', 0);
+INSERT INTO `del_delivery` VALUES (245, '2020-02-15 19:25:23', '2020-02-15 19:26:54', NULL, NULL, NULL, 24, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 500000, 0, 0, '2020000245', 0);
+INSERT INTO `del_delivery` VALUES (246, '2020-02-15 19:25:59', '2020-02-15 19:26:56', NULL, NULL, NULL, 25, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 600000, 0, 0, '2020000246', 0);
+INSERT INTO `del_delivery` VALUES (247, '2020-02-15 19:28:40', '2020-02-15 19:29:59', NULL, NULL, NULL, 25, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 10000, 0, 0, '2020000247', 0);
+INSERT INTO `del_delivery` VALUES (248, '2020-02-15 19:33:12', '2020-02-15 19:33:19', NULL, NULL, NULL, 25, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 10000, 0, 0, '2020000248', 0);
+INSERT INTO `del_delivery` VALUES (249, '2020-02-15 19:35:58', '2020-02-15 21:50:14', NULL, NULL, NULL, 23, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 97000, 0, 0, '2020000249', 0);
+INSERT INTO `del_delivery` VALUES (250, '2020-02-15 19:36:35', '2020-02-15 21:50:17', NULL, NULL, NULL, 23, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 48500, 0, 0, '2020000250', 0);
+INSERT INTO `del_delivery` VALUES (251, '2020-02-15 21:50:34', '2020-02-23 16:23:24', NULL, NULL, NULL, 25, NULL, 0, NULL, NULL, NULL, NULL, 0, 0, 11900, 0, 0, '2020000251', 0);
+INSERT INTO `del_delivery` VALUES (252, '2020-02-19 12:55:06', '2020-02-19 13:14:15', NULL, NULL, NULL, 26, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 9200, 0, 0, '2020000252', 0);
+INSERT INTO `del_delivery` VALUES (253, '2020-02-19 12:55:46', '2020-02-19 12:55:46', NULL, NULL, NULL, 25, NULL, 0, NULL, NULL, NULL, NULL, 0, 0, 27600, 0, 0, '2020000253', 0);
+INSERT INTO `del_delivery` VALUES (254, '2020-02-19 12:57:42', '2020-02-19 13:14:42', NULL, NULL, NULL, 23, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 46000, 0, 0, '2020000254', 0);
+INSERT INTO `del_delivery` VALUES (255, '2020-02-19 14:23:20', '2020-02-19 14:23:32', NULL, NULL, NULL, 25, NULL, 1, NULL, NULL, NULL, NULL, 0, 0, 61000, 0, 0, '2020000255', 0);
+INSERT INTO `del_delivery` VALUES (256, '2020-02-19 17:31:26', '2020-02-19 17:31:25', NULL, NULL, NULL, 24, NULL, 0, NULL, NULL, NULL, NULL, 0, 0, 11100, 0, 0, '2020000256', 0);
+INSERT INTO `del_delivery` VALUES (257, '2020-02-19 19:36:03', '2020-02-19 19:36:03', NULL, NULL, NULL, 26, NULL, 0, NULL, NULL, NULL, NULL, 0, 0, 50000, 0, 0, '2020000257', 0);
+INSERT INTO `del_delivery` VALUES (258, '2020-02-19 19:37:09', '2020-02-19 19:37:08', NULL, NULL, NULL, 25, NULL, 0, NULL, NULL, NULL, NULL, 0, 0, 46000, 0, 0, '2020000258', 0);
+INSERT INTO `del_delivery` VALUES (259, '2020-02-21 04:06:56', '2020-02-21 04:06:56', NULL, NULL, NULL, 25, NULL, 0, NULL, NULL, NULL, NULL, 0, 0, 20300, 0, 0, '2020000259', 0);
+INSERT INTO `del_delivery` VALUES (260, '2020-02-23 16:42:09', '2020-02-23 16:43:15', NULL, NULL, NULL, 24, NULL, 1, NULL, NULL, NULL, NULL, 0, 0, 93160, 0, 0, '2020000260', 0);
+INSERT INTO `del_delivery` VALUES (261, '2020-02-29 21:50:36', '2020-02-29 21:50:35', NULL, NULL, NULL, 24, NULL, 0, NULL, NULL, NULL, NULL, 0, 0, 130560, 0, 0, '2020000261', 0);
 
 -- ----------------------------
 -- Table structure for del_delivery_calculation
@@ -928,7 +1031,7 @@ CREATE TABLE `del_delivery_product`  (
   CONSTRAINT `del_delivery_product_ibfk_1` FOREIGN KEY (`cat_id`) REFERENCES `bay_product_category` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT `del_delivery_product_ibfk_2` FOREIGN KEY (`color_id`) REFERENCES `bay_product_color` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT `del_delivery_product_ibfk_3` FOREIGN KEY (`measure_id`) REFERENCES `bay_product_measure` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 140 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 157 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_delivery_product
@@ -1013,7 +1116,6 @@ INSERT INTO `del_delivery_product` VALUES (96, 'Белый молет', 7800, 3,
 INSERT INTO `del_delivery_product` VALUES (97, 'Каньон песчаный', 9000, 3, 11000, 81, 3);
 INSERT INTO `del_delivery_product` VALUES (98, 'Дуб Солсбери', 9000, 3, 11000, 82, 3);
 INSERT INTO `del_delivery_product` VALUES (99, 'ДСП', 4800, NULL, 6500, NULL, NULL);
-INSERT INTO `del_delivery_product` VALUES (100, 'ДСП (проклодка)', 4000, NULL, 5500, 140, NULL);
 INSERT INTO `del_delivery_product` VALUES (101, 'Махагон', 7800, 3, 9200, 85, 3);
 INSERT INTO `del_delivery_product` VALUES (102, 'Белый гладки', 7800, 3, 9200, 86, 3);
 INSERT INTO `del_delivery_product` VALUES (103, 'Орех Балтимор', 8500, 3, 10000, 87, 3);
@@ -1044,6 +1146,23 @@ INSERT INTO `del_delivery_product` VALUES (136, '', 9000, 3, 11000, 145, 3);
 INSERT INTO `del_delivery_product` VALUES (137, '', 8200, 3, 9700, 146, 3);
 INSERT INTO `del_delivery_product` VALUES (138, '', 8500, 3, 10000, 147, 3);
 INSERT INTO `del_delivery_product` VALUES (139, '', 8500, 3, 10000, 148, 3);
+INSERT INTO `del_delivery_product` VALUES (140, '', 8500, 3, 10000, 149, 3);
+INSERT INTO `del_delivery_product` VALUES (141, '', 8500, 3, 10000, 150, 3);
+INSERT INTO `del_delivery_product` VALUES (142, '', 8500, 3, 10000, 151, 3);
+INSERT INTO `del_delivery_product` VALUES (143, '', 8500, 3, 10000, 152, 3);
+INSERT INTO `del_delivery_product` VALUES (144, '', 7800, 3, 9500, 153, 3);
+INSERT INTO `del_delivery_product` VALUES (145, '', 9000, 3, 11000, 154, 3);
+INSERT INTO `del_delivery_product` VALUES (146, '', 8500, 3, 10000, 155, 3);
+INSERT INTO `del_delivery_product` VALUES (147, '', 8500, 3, 10000, 156, 3);
+INSERT INTO `del_delivery_product` VALUES (148, '', 0, 3, 1200, 157, 3);
+INSERT INTO `del_delivery_product` VALUES (150, '', 0, 9, 0, 157, 2);
+INSERT INTO `del_delivery_product` VALUES (151, '', 8000, 3, 9200, 139, 3);
+INSERT INTO `del_delivery_product` VALUES (152, '', 28, 9, 40, 139, 1);
+INSERT INTO `del_delivery_product` VALUES (153, '', 0, 9, 100, 139, 5);
+INSERT INTO `del_delivery_product` VALUES (154, '', 0, 9, 0, 157, 1);
+INSERT INTO `del_delivery_product` VALUES (155, '', 0, 9, 0, 157, 5);
+INSERT INTO `del_delivery_product` VALUES (156, '', 0, 9, 40, 139, 2);
+INSERT INTO `del_delivery_product` VALUES (157, '', 0, 13, 100, 159, 29);
 
 -- ----------------------------
 -- Table structure for del_delivery_shop
@@ -1057,7 +1176,7 @@ CREATE TABLE `del_delivery_shop`  (
   `modi_date` timestamp(0) NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0),
   `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT '',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_delivery_shop
@@ -1079,31 +1198,61 @@ CREATE TABLE `del_deliveryproduct_rel`  (
   `has_detail` int(11) NULL DEFAULT 0,
   `warehouse_id` bigint(20) NULL DEFAULT NULL,
   `is_done` int(11) NULL DEFAULT 0,
+  `done_count` int(11) NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `del_deliveryproduct_rel_ibfk_1`(`delivery_id`) USING BTREE,
   CONSTRAINT `del_deliveryproduct_rel_ibfk_1` FOREIGN KEY (`delivery_id`) REFERENCES `del_delivery` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 255 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 300 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_deliveryproduct_rel
 -- ----------------------------
-INSERT INTO `del_deliveryproduct_rel` VALUES (253, 224, 80, 9700, 1, 9700, 1, 27, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (254, 225, 46, 10000, 1, 10000, 1, 27, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (256, 227, 47, 10000, 1, 10000, 1, 28, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (257, 227, 66, 10000, 1, 10000, 0, 28, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (258, 228, 96, 9200, 1, 9200, 0, 28, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (259, 228, 42, 9400, 1, 9400, 0, 28, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (260, 229, 86, 11000, 1, 11000, 0, 28, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (261, 229, 27, 9400, 1, 9400, 0, 28, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (262, 230, 86, 11000, 1, 11000, 0, 28, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (263, 230, 40, 9400, 1, 9400, 0, 28, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (264, 231, 86, 11000, 1, 11000, 1, 29, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (265, 231, 46, 10000, 1, 10000, 1, 29, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (266, 231, 47, 10000, 3, 30000, 0, 29, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (267, 232, 86, 11000, 5, 55000, 0, 29, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (268, 233, 86, 11000, 10, 110000, 0, 29, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (269, 234, 86, 11000, 1, 11000, 0, 29, 1);
-INSERT INTO `del_deliveryproduct_rel` VALUES (270, 235, 47, 10000, 200, 2000000, 1, 29, 1);
+INSERT INTO `del_deliveryproduct_rel` VALUES (253, 224, 80, 9700, 1, 9700, 1, 27, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (254, 225, 46, 10000, 1, 10000, 1, 27, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (256, 227, 47, 10000, 1, 10000, 1, 28, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (257, 227, 66, 10000, 1, 10000, 0, 28, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (258, 228, 96, 9200, 1, 9200, 0, 28, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (259, 228, 42, 9400, 1, 9400, 0, 28, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (260, 229, 86, 11000, 1, 11000, 0, 28, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (261, 229, 27, 9400, 1, 9400, 0, 28, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (262, 230, 86, 11000, 1, 11000, 0, 28, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (263, 230, 40, 9400, 1, 9400, 0, 28, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (264, 231, 86, 11000, 1, 11000, 1, 29, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (265, 231, 46, 10000, 1, 10000, 1, 29, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (266, 231, 47, 10000, 3, 30000, 0, 29, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (267, 232, 86, 11000, 5, 55000, 0, 29, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (268, 233, 86, 11000, 10, 110000, 0, 29, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (269, 234, 86, 11000, 1, 11000, 0, 29, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (270, 235, 47, 10000, 200, 2000000, 1, 29, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (271, 236, 101, 9200, 2, 18400, 0, 30, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (272, 236, 86, 11000, 2, 22000, 0, 30, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (273, 237, 81, 10000, 5, 50000, 1, 30, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (274, 237, 131, 3500, 2, 7000, 0, 30, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (275, 238, 135, 10000, 1, 10000, 1, 30, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (276, 239, 46, 10000, 1, 10000, 0, 29, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (277, 240, 47, 10000, 1, 10000, 0, 29, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (278, 241, 86, 11000, 1, 11000, 1, 29, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (279, 242, 43, 9400, 1, 9400, 1, 30, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (280, 243, 96, 9200, 1, 9200, 1, 30, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (281, 244, 46, 10000, 1, 10000, 1, 31, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (282, 245, 46, 10000, 50, 500000, 0, 31, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (283, 246, 46, 10000, 60, 600000, 0, 31, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (284, 247, 46, 10000, 1, 10000, 0, 31, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (285, 248, 54, 9700, 1, 9700, 0, 31, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (286, 249, 54, 9700, 10, 97000, 0, 31, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (287, 250, 54, 9700, 5, 48500, 0, 31, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (289, 252, 21, 9200, 1, 9200, 0, 33, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (290, 253, 21, 9200, 3, 27600, 0, 33, 0, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (291, 254, 21, 9200, 5, 46000, 0, 33, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (292, 255, 81, 10000, 5, 50000, 0, 33, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (293, 255, 86, 11000, 1, 11000, 0, 33, 0, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (294, 256, 146, 10000, 1, 10000, 1, 33, 0, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (295, 257, 81, 10000, 5, 50000, 0, 33, 0, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (296, 258, 21, 9200, 5, 46000, 0, 33, 0, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (297, 259, 96, 9200, 2, 18400, 1, 33, 0, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (298, 251, 135, 10000, 1, 10000, 1, 33, 0, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (299, 260, 21, 9200, 10, 92000, 1, 33, 1, 0);
+INSERT INTO `del_deliveryproduct_rel` VALUES (300, 261, 22, 9200, 14, 128800, 1, 34, 0, 0);
 
 -- ----------------------------
 -- Table structure for del_user_product_rel
@@ -1138,14 +1287,14 @@ CREATE TABLE `del_warehouse`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `warehouse_name` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT '',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 28 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 34 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_warehouse
 -- ----------------------------
-INSERT INTO `del_warehouse` VALUES (25, 'Склад ЛДСП');
-INSERT INTO `del_warehouse` VALUES (26, 'test');
-INSERT INTO `del_warehouse` VALUES (29, 'berikbol');
+INSERT INTO `del_warehouse` VALUES (32, 'Склад ЛДСП');
+INSERT INTO `del_warehouse` VALUES (33, 'beku');
+INSERT INTO `del_warehouse` VALUES (34, 'Erka Sclad');
 
 -- ----------------------------
 -- Table structure for del_warehouse_product_rel
@@ -1167,113 +1316,118 @@ CREATE TABLE `del_warehouse_product_rel`  (
   INDEX `warehouse_id`(`warehouse_id`) USING BTREE,
   CONSTRAINT `del_warehouse_product_rel_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `del_delivery_product` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `del_warehouse_product_rel_ibfk_2` FOREIGN KEY (`warehouse_id`) REFERENCES `del_warehouse` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 303 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 414 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_warehouse_product_rel
 -- ----------------------------
-INSERT INTO `del_warehouse_product_rel` VALUES (203, 27, 25, 5, '2020-02-02 21:40:55', '2020-02-02 21:25:56', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (204, 28, 25, 7, '2020-02-02 21:40:55', '2020-02-02 21:26:19', 0, 9500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (205, 65, 25, 9, '2020-02-02 21:40:55', '2020-02-02 21:26:46', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (206, 29, 25, 6, '2020-02-02 21:40:55', '2020-02-02 21:27:09', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (207, 30, 25, 7, '2020-02-02 21:40:55', '2020-02-02 21:27:22', 0, 9000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (208, 23, 25, 10, '2020-02-02 21:40:55', '2020-02-02 21:27:39', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (209, 32, 25, 4, '2020-02-02 21:40:55', '2020-02-02 21:27:52', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (210, 33, 25, 9, '2020-02-02 21:40:55', '2020-02-02 21:28:11', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (211, 34, 25, 8, '2020-02-02 21:40:55', '2020-02-02 21:28:37', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (212, 31, 25, 3, '2020-02-02 21:40:55', '2020-02-02 21:28:51', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (213, 92, 25, 10, '2020-02-02 21:40:55', '2020-02-02 21:29:11', 0, 8800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (214, 114, 25, 10, '2020-02-02 21:40:55', '2020-02-02 21:29:29', 0, 8150, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (215, 21, 25, 7, '2020-02-02 21:40:55', '2020-02-02 21:39:04', 0, 78000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (216, 26, 25, 6, '2020-02-02 21:40:55', '2020-02-02 21:39:18', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (217, 24, 25, 5, '2020-02-02 21:40:55', '2020-02-02 21:39:38', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (218, 25, 25, 5, '2020-02-02 21:40:55', '2020-02-02 21:39:51', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (219, 41, 25, 6, '2020-02-02 21:40:55', '2020-02-02 21:40:13', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (220, 53, 25, 3, '2020-02-02 21:40:55', '2020-02-02 21:40:27', 0, 8000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (221, 130, 25, 78, '2020-02-02 21:47:50', '2020-02-02 21:45:27', 0, 1300, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (222, 131, 25, 110, '2020-02-02 21:49:42', '2020-02-02 21:49:02', 0, 2650, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (223, 132, 25, 27, '2020-02-02 22:04:24', '2020-02-02 22:03:58', 0, 4800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (224, 133, 25, 4, '2020-02-02 22:04:24', '2020-02-02 22:04:14', 0, 4000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (225, 22, 25, 2, '2020-02-02 22:20:41', '2020-02-02 22:20:39', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (226, 35, 25, 22, '2020-02-02 22:34:41', '2020-02-02 22:21:15', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (227, 36, 25, 24, '2020-02-02 22:34:41', '2020-02-02 22:21:32', 0, 8000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (228, 37, 25, 13, '2020-02-02 22:34:41', '2020-02-02 22:21:50', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (229, 38, 25, 23, '2020-02-02 22:34:41', '2020-02-02 22:22:12', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (230, 39, 25, 24, '2020-02-02 22:34:41', '2020-02-02 22:22:29', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (231, 40, 25, 19, '2020-02-02 22:34:41', '2020-02-02 22:22:56', 0, 8000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (232, 42, 25, 26, '2020-02-02 22:34:41', '2020-02-02 22:23:37', 0, 8000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (233, 43, 25, 24, '2020-02-02 22:34:41', '2020-02-02 22:23:55', 0, 8000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (234, 102, 25, 5, '2020-02-02 22:34:41', '2020-02-02 22:24:12', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (235, 46, 25, 17, '2020-02-02 22:34:41', '2020-02-02 22:24:29', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (236, 47, 25, 24, '2020-02-02 22:34:41', '2020-02-02 22:24:50', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (237, 48, 25, 10, '2020-02-02 22:34:41', '2020-02-02 22:25:10', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (238, 50, 25, 22, '2020-02-02 22:34:41', '2020-02-02 22:25:25', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (239, 51, 25, 25, '2020-02-02 22:34:41', '2020-02-02 22:25:39', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (240, 52, 25, 16, '2020-02-02 22:34:41', '2020-02-02 22:25:56', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (241, 94, 25, 33, '2020-02-02 22:34:41', '2020-02-02 22:26:14', 0, 8000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (242, 57, 25, 21, '2020-02-02 22:34:41', '2020-02-02 22:26:35', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (243, 58, 25, 30, '2020-02-02 22:34:41', '2020-02-02 22:26:59', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (244, 113, 25, 11, '2020-02-02 22:34:41', '2020-02-02 22:27:12', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (245, 56, 25, 20, '2020-02-02 22:34:41', '2020-02-02 22:27:30', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (246, 96, 25, 17, '2020-02-02 22:34:41', '2020-02-02 22:27:48', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (247, 55, 25, 4, '2020-02-02 22:34:41', '2020-02-02 22:28:03', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (248, 59, 25, 5, '2020-02-02 22:34:41', '2020-02-02 22:28:20', 0, 8400, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (249, 93, 25, 18, '2020-02-02 22:34:41', '2020-02-02 22:28:44', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (250, 62, 25, 22, '2020-02-02 22:34:41', '2020-02-02 22:29:06', 0, 8700, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (251, 67, 25, 9, '2020-02-02 22:34:41', '2020-02-02 22:29:21', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (252, 63, 25, 14, '2020-02-02 22:34:41', '2020-02-02 22:29:37', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (253, 64, 25, 6, '2020-02-02 22:34:41', '2020-02-02 22:29:52', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (254, 66, 25, 15, '2020-02-02 22:34:41', '2020-02-02 22:30:11', 0, 8700, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (255, 61, 25, 16, '2020-02-02 22:34:41', '2020-02-02 22:30:25', 0, 8000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (256, 68, 25, 1, '2020-02-02 22:34:41', '2020-02-02 22:30:40', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (257, 69, 25, 7, '2020-02-02 22:34:41', '2020-02-02 22:30:56', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (258, 70, 25, 8, '2020-02-02 22:34:41', '2020-02-02 22:31:11', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (259, 71, 25, 6, '2020-02-02 22:34:41', '2020-02-02 22:31:28', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (260, 72, 25, 4, '2020-02-02 22:34:41', '2020-02-02 22:31:43', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (261, 73, 25, 3, '2020-02-02 22:34:41', '2020-02-02 22:31:59', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (262, 75, 25, 4, '2020-02-02 22:34:41', '2020-02-02 22:32:25', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (263, 74, 25, 17, '2020-02-02 22:34:41', '2020-02-02 22:32:39', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (264, 76, 25, 10, '2020-02-02 22:34:41', '2020-02-02 22:32:56', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (265, 77, 25, 3, '2020-02-02 22:34:41', '2020-02-02 22:33:10', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (266, 134, 25, 1, '2020-02-02 22:34:41', '2020-02-02 22:34:35', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (267, 78, 25, 1, '2020-02-02 22:39:07', '2020-02-02 22:37:27', 0, 8000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (268, 81, 25, 11, '2020-02-02 22:39:07', '2020-02-02 22:37:40', 0, 8400, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (269, 45, 25, 21, '2020-02-02 22:39:07', '2020-02-02 22:38:10', 0, 8800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (270, 79, 25, 6, '2020-02-02 22:39:07', '2020-02-02 22:38:30', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (271, 80, 25, 6, '2020-02-02 22:39:07', '2020-02-02 22:38:46', 0, 8000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (272, 82, 25, 8, '2020-02-02 22:39:07', '2020-02-02 22:39:02', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (273, 83, 25, 10, '2020-02-02 22:44:47', '2020-02-02 22:41:16', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (274, 84, 25, 9, '2020-02-02 22:44:47', '2020-02-02 22:41:31', 0, 8000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (275, 20, 25, 8, '2020-02-02 22:44:47', '2020-02-02 22:41:47', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (276, 85, 25, 15, '2020-02-02 22:44:47', '2020-02-02 22:42:04', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (277, 49, 25, 9, '2020-02-02 22:44:47', '2020-02-02 22:42:17', 0, 8800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (278, 86, 25, 6, '2020-02-02 22:44:47', '2020-02-02 22:42:41', 0, 8800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (279, 87, 25, 4, '2020-02-02 22:44:47', '2020-02-02 22:42:57', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (280, 88, 25, 10, '2020-02-02 22:44:47', '2020-02-02 22:43:13', 0, 8800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (281, 54, 25, 5, '2020-02-02 22:44:47', '2020-02-02 22:43:29', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (282, 44, 25, 14, '2020-02-02 22:44:47', '2020-02-02 22:44:04', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (283, 20, 25, 1, '2020-02-02 22:56:42', '2020-02-02 22:45:09', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (284, 89, 25, 4, '2020-02-02 22:56:42', '2020-02-02 22:45:26', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (285, 82, 25, 10, '2020-02-02 22:56:42', '2020-02-02 22:47:26', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (286, 135, 25, 10, '2020-02-02 22:56:42', '2020-02-02 22:48:01', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (287, 90, 25, 10, '2020-02-02 22:56:42', '2020-02-02 22:48:20', 0, 8400, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (288, 91, 25, 10, '2020-02-02 22:56:42', '2020-02-02 22:48:32', 0, 8400, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (289, 101, 25, 1, '2020-02-02 22:56:42', '2020-02-02 22:48:43', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (290, 98, 25, 9, '2020-02-02 22:56:42', '2020-02-02 22:48:58', 0, 9000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (291, 97, 25, 10, '2020-02-02 22:56:42', '2020-02-02 22:49:12', 0, 9000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (292, 136, 25, 10, '2020-02-02 22:56:42', '2020-02-02 22:50:25', 0, 9000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (293, 103, 25, 9, '2020-02-02 22:56:42', '2020-02-02 22:50:44', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (294, 104, 25, 5, '2020-02-02 22:56:42', '2020-02-02 22:51:16', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (295, 106, 25, 1, '2020-02-02 22:56:42', '2020-02-02 22:51:49', 0, 8400, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (296, 133, 25, 1, '2020-02-02 22:56:42', '2020-02-02 22:53:04', 0, 4000, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (297, 108, 25, 3, '2020-02-02 22:56:42', '2020-02-02 22:53:56', 0, 8700, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (298, 107, 25, 3, '2020-02-02 22:56:42', '2020-02-02 22:54:10', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (299, 137, 25, 10, '2020-02-02 22:56:42', '2020-02-02 22:55:43', 0, 8200, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (300, 138, 25, 10, '2020-02-02 22:56:42', '2020-02-02 22:56:36', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (301, 96, 25, 15, '2020-02-02 23:27:25', '2020-02-02 23:26:37', 0, 7800, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (302, 139, 25, 8, '2020-02-03 11:07:17', '2020-02-03 11:06:46', 0, 8500, '2020-02-02 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (303, 23, 26, 8, '2020-02-12 20:52:10', '2020-02-12 20:52:07', 0, 8200, '2020-02-28 00:00:00', 0);
-INSERT INTO `del_warehouse_product_rel` VALUES (304, 86, 29, 100, '2020-02-14 22:59:58', '2020-02-14 22:59:56', 0, 8800, '2020-02-14 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (308, 140, 32, 5, '2020-02-18 23:33:34', '2020-02-18 23:29:27', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (309, 27, 32, 5, '2020-02-18 23:33:34', '2020-02-18 23:32:51', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (310, 28, 32, 7, '2020-02-18 23:33:34', '2020-02-18 23:33:10', 0, 9500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (311, 144, 32, 13, '2020-02-18 23:35:01', '2020-02-18 23:34:47', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (312, 145, 32, 5, '2020-02-18 23:38:24', '2020-02-18 23:36:10', 0, 9000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (313, 29, 32, 6, '2020-02-18 23:38:24', '2020-02-18 23:36:49', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (314, 30, 32, 7, '2020-02-18 23:38:24', '2020-02-18 23:37:06', 0, 9000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (315, 23, 32, 7, '2020-02-18 23:38:24', '2020-02-18 23:37:20', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (316, 32, 32, 9, '2020-02-18 23:38:24', '2020-02-18 23:37:39', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (317, 33, 32, 9, '2020-02-18 23:38:24', '2020-02-18 23:38:02', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (318, 34, 32, 6, '2020-02-18 23:38:24', '2020-02-18 23:38:20', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (319, 31, 32, 7, '2020-02-18 23:41:36', '2020-02-18 23:38:53', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (320, 92, 32, 7, '2020-02-18 23:41:36', '2020-02-18 23:39:10', 0, 8800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (321, 114, 32, 8, '2020-02-18 23:41:36', '2020-02-18 23:39:30', 0, 8150, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (322, 21, 32, 7, '2020-02-18 23:41:36', '2020-02-18 23:39:49', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (323, 26, 32, 4, '2020-02-18 23:41:36', '2020-02-18 23:40:04', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (324, 24, 32, 10, '2020-02-18 23:41:36', '2020-02-18 23:40:18', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (325, 25, 32, 3, '2020-02-18 23:41:36', '2020-02-18 23:40:33', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (326, 41, 32, 6, '2020-02-18 23:41:36', '2020-02-18 23:40:54', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (327, 53, 32, 14, '2020-02-18 23:41:36', '2020-02-18 23:41:13', 0, 8000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (328, 133, 32, 10, '2020-02-19 00:04:26', '2020-02-18 23:42:23', 0, 4000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (329, 35, 32, 27, '2020-02-19 00:04:26', '2020-02-18 23:42:48', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (330, 36, 32, 15, '2020-02-19 00:04:26', '2020-02-18 23:43:07', 0, 8000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (331, 37, 32, 20, '2020-02-19 00:04:26', '2020-02-18 23:43:24', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (332, 38, 32, 18, '2020-02-19 00:04:26', '2020-02-18 23:43:40', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (333, 39, 32, 24, '2020-02-19 00:04:26', '2020-02-18 23:44:02', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (334, 40, 32, 17, '2020-02-19 00:04:26', '2020-02-18 23:44:21', 0, 8000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (335, 42, 32, 26, '2020-02-19 00:04:26', '2020-02-18 23:44:40', 0, 8000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (336, 43, 32, 22, '2020-02-19 00:04:26', '2020-02-18 23:44:55', 0, 8000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (337, 46, 32, 6, '2020-02-19 00:04:26', '2020-02-18 23:45:10', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (338, 47, 32, 20, '2020-02-19 00:04:26', '2020-02-18 23:45:28', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (339, 48, 32, 12, '2020-02-19 00:04:26', '2020-02-18 23:46:08', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (340, 50, 32, 23, '2020-02-19 00:04:26', '2020-02-18 23:46:23', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (341, 51, 32, 33, '2020-02-19 00:04:26', '2020-02-18 23:46:46', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (342, 52, 32, 16, '2020-02-19 00:04:26', '2020-02-18 23:47:15', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (343, 94, 32, 14, '2020-02-19 00:04:26', '2020-02-18 23:47:37', 0, 8000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (344, 57, 32, 12, '2020-02-19 00:04:26', '2020-02-18 23:47:55', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (345, 58, 32, 19, '2020-02-19 00:04:26', '2020-02-18 23:48:14', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (346, 56, 32, 21, '2020-02-19 00:04:26', '2020-02-18 23:48:43', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (347, 96, 32, 25, '2020-02-19 00:04:26', '2020-02-18 23:49:00', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (348, 55, 32, 24, '2020-02-19 00:04:26', '2020-02-18 23:49:19', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (349, 141, 32, 10, '2020-02-19 00:04:26', '2020-02-18 23:49:34', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (350, 22, 32, 10, '2020-02-19 00:04:26', '2020-02-18 23:49:52', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (351, 59, 32, 4, '2020-02-19 00:04:26', '2020-02-18 23:50:13', 0, 8400, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (352, 93, 32, 11, '2020-02-19 00:04:26', '2020-02-18 23:50:39', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (353, 62, 32, 22, '2020-02-19 00:04:26', '2020-02-18 23:50:56', 0, 8700, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (354, 66, 32, 13, '2020-02-19 00:04:26', '2020-02-18 23:51:24', 0, 8700, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (355, 61, 32, 15, '2020-02-19 00:04:26', '2020-02-18 23:51:46', 0, 8000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (356, 67, 32, 2, '2020-02-19 00:04:26', '2020-02-18 23:52:03', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (357, 68, 32, 5, '2020-02-19 00:04:26', '2020-02-18 23:52:25', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (358, 69, 32, 12, '2020-02-19 00:04:26', '2020-02-18 23:52:53', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (359, 70, 32, 13, '2020-02-19 00:04:26', '2020-02-18 23:53:17', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (360, 71, 32, 11, '2020-02-19 00:04:26', '2020-02-18 23:53:39', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (361, 72, 32, 14, '2020-02-19 00:04:26', '2020-02-18 23:54:04', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (362, 74, 32, 5, '2020-02-19 00:04:26', '2020-02-18 23:54:40', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (363, 75, 32, 12, '2020-02-19 00:04:26', '2020-02-18 23:54:57', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (364, 65, 32, 11, '2020-02-19 00:04:26', '2020-02-18 23:55:17', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (365, 76, 32, 10, '2020-02-19 00:04:26', '2020-02-18 23:55:34', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (366, 77, 32, 4, '2020-02-19 00:04:26', '2020-02-18 23:55:53', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (367, 78, 32, 1, '2020-02-19 00:04:26', '2020-02-18 23:56:22', 0, 8000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (368, 81, 32, 7, '2020-02-19 00:04:26', '2020-02-18 23:56:40', 0, 8400, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (369, 45, 32, 15, '2020-02-19 00:04:26', '2020-02-18 23:56:54', 0, 8800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (370, 79, 32, 4, '2020-02-19 00:04:26', '2020-02-18 23:57:13', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (371, 80, 32, 6, '2020-02-19 00:04:26', '2020-02-18 23:57:30', 0, 8000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (372, 139, 32, 8, '2020-02-19 00:04:26', '2020-02-18 23:57:45', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (373, 83, 32, 9, '2020-02-19 00:04:26', '2020-02-18 23:57:58', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (374, 84, 32, 9, '2020-02-19 00:04:26', '2020-02-18 23:58:17', 0, 8000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (375, 20, 32, 8, '2020-02-19 00:04:26', '2020-02-18 23:58:33', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (376, 85, 32, 8, '2020-02-19 00:04:26', '2020-02-18 23:58:49', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (377, 49, 32, 9, '2020-02-19 00:04:26', '2020-02-18 23:59:10', 0, 8800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (378, 86, 32, 14, '2020-02-19 00:04:26', '2020-02-18 23:59:24', 0, 8800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (379, 87, 32, 3, '2020-02-19 00:04:26', '2020-02-18 23:59:38', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (380, 54, 32, 2, '2020-02-19 00:04:26', '2020-02-19 00:00:00', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (381, 44, 32, 14, '2020-02-19 00:04:26', '2020-02-19 00:00:15', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (382, 88, 32, 5, '2020-02-19 00:04:26', '2020-02-19 00:00:34', 0, 8800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (383, 89, 32, 4, '2020-02-19 00:04:26', '2020-02-19 00:00:50', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (384, 132, 32, 14, '2020-02-19 00:04:26', '2020-02-19 00:01:06', 0, 4800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (385, 103, 32, 9, '2020-02-19 00:04:26', '2020-02-19 00:01:24', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (386, 104, 32, 5, '2020-02-19 00:04:26', '2020-02-19 00:01:45', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (387, 106, 32, 1, '2020-02-19 00:04:26', '2020-02-19 00:03:04', 0, 8400, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (388, 108, 32, 3, '2020-02-19 00:04:26', '2020-02-19 00:03:19', 0, 8700, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (389, 107, 32, 3, '2020-02-19 00:04:26', '2020-02-19 00:03:35', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (390, 136, 32, 10, '2020-02-19 00:04:26', '2020-02-19 00:04:03', 0, 9000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (391, 146, 32, 10, '2020-02-19 00:11:11', '2020-02-19 00:06:05', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (392, 95, 32, 10, '2020-02-19 00:11:11', '2020-02-19 00:06:28', 0, 8000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (393, 137, 32, 10, '2020-02-19 00:11:11', '2020-02-19 00:06:42', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (394, 82, 32, 10, '2020-02-19 00:11:11', '2020-02-19 00:07:14', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (395, 135, 32, 10, '2020-02-19 00:11:11', '2020-02-19 00:07:26', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (396, 113, 32, 11, '2020-02-19 00:11:11', '2020-02-19 00:07:44', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (397, 143, 32, 10, '2020-02-19 00:11:11', '2020-02-19 00:08:19', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (398, 142, 32, 10, '2020-02-19 00:11:11', '2020-02-19 00:08:35', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (399, 90, 32, 10, '2020-02-19 00:11:11', '2020-02-19 00:08:53', 0, 8400, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (400, 91, 32, 10, '2020-02-19 00:11:11', '2020-02-19 00:09:06', 0, 8400, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (401, 97, 32, 6, '2020-02-19 00:11:11', '2020-02-19 00:09:27', 0, 9000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (402, 98, 32, 9, '2020-02-19 00:11:11', '2020-02-19 00:09:46', 0, 9000, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (403, 64, 32, 5, '2020-02-19 00:11:11', '2020-02-19 00:10:04', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (404, 63, 32, 12, '2020-02-19 00:11:11', '2020-02-19 00:10:21', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (405, 101, 32, 5, '2020-02-19 00:11:11', '2020-02-19 00:10:36', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (406, 73, 32, 5, '2020-02-19 00:11:11', '2020-02-19 00:10:52', 0, 7800, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (407, 134, 32, 1, '2020-02-19 00:11:11', '2020-02-19 00:11:06', 0, 8200, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (408, 147, 32, 10, '2020-02-19 00:15:48', '2020-02-19 00:15:45', 0, 8500, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (409, 131, 32, 127, '2020-02-19 00:18:06', '2020-02-19 00:17:56', 0, 2650, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (410, 130, 32, 57, '2020-02-19 00:19:42', '2020-02-19 00:19:37', 0, 1300, '2020-02-17 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (411, 21, 33, 10, '2020-02-19 12:54:35', '2020-02-19 12:54:31', 0, 7800, '2020-02-19 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (412, 21, 33, 160, '2020-02-23 16:39:13', '2020-02-23 16:39:03', 0, 7800, '2020-02-23 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (413, 151, 33, 100, '2020-02-25 09:49:24', '2020-02-25 09:49:22', 0, 8000, '2020-02-25 00:00:00', 0);
+INSERT INTO `del_warehouse_product_rel` VALUES (414, 22, 34, 10, '2020-02-29 21:48:38', '2020-02-29 21:48:35', 0, 7800, '2020-02-17 00:00:00', 0);
 
 -- ----------------------------
 -- Table structure for fleet_address
@@ -1872,7 +2026,7 @@ CREATE TABLE `sys_request_respondent`  (
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `sys_request_respondent_ibfk_1` FOREIGN KEY (`work_request_id`) REFERENCES `sys_work_request` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `sys_request_respondent_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 276 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for sys_route
@@ -1992,7 +2146,7 @@ CREATE TABLE `sys_task_comment`  (
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `sys_task_comment_ibfk_1` FOREIGN KEY (`task_id`) REFERENCES `sys_task` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `sys_task_comment_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 17 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for sys_task_detail
