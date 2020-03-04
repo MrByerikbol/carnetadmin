@@ -27,7 +27,10 @@ public class DelProductRelDetailDTO implements Serializable{
 	long catId ;
 	long colorId ;
 	long measureId ;
-	
+	int doneCount;
+	long pvhKusokId;
+	int doingCount ;
+	String workName ;
 	private static Logger logger = LogManager.getLogger(DelProductRelDetailDTO.class);
 	//listiin naaltiin undsen baiguulagch
 	public DelProductRelDetailDTO() {}
@@ -39,9 +42,17 @@ public class DelProductRelDetailDTO implements Serializable{
 			this.productCount=detail.getProductCount();
 			this.totalPrice=detail.getTotalPrice()+detail.getWorkPrice();
 			this.isDone=detail.getIsDone();
-			this.relId = Long.parseLong(detail.getRelId());
+			this.doneCount=detail.getDoneCount();
+			
+			if(detail.getRelId()!=null && !detail.getRelId().isEmpty()) {
+				this.relId = Long.parseLong(detail.getRelId());
+			}
+			else {
+				this.relId=0;
+			}
 			this.productName=detail.getProduct().getProductName();
 			this.productId=detail.getProduct().getId();
+			
 			if(detail.getWareHouseId()!=null)
 				this.wareHouseId=Long.valueOf(detail.getWareHouseId());
 			this.catId=Long.valueOf(detail.getProduct().getCatId());
@@ -50,6 +61,12 @@ public class DelProductRelDetailDTO implements Serializable{
 			
 			if(detail.getWorkPriceId()!=null)
 				this.workPriceId=Long.valueOf(detail.getWorkPriceId());
+			if(detail.getPvhKusokId()!=null) {
+				this.pvhKusokId=Long.valueOf(detail.getPvhKusokId());
+			}
+			else {
+				this.pvhKusokId=0;
+			}
 			this.isDirect=detail.getIsDirect();
 			//negjiin ajil heregtei ene uyed DTO butsaah uyed shde 
 			this.workPrice=detail.getWorkPrice() / detail.getProductCount();
@@ -218,6 +235,39 @@ public class DelProductRelDetailDTO implements Serializable{
 	public void setMeasureId(long measureId) {
 		this.measureId = measureId;
 	}
+
+	public long getPvhKusokId() {
+		return pvhKusokId;
+	}
+
+	public void setPvhKusokId(long pvhKusokId) {
+		this.pvhKusokId = pvhKusokId;
+	}
+
+	public int getDoneCount() {
+		return doneCount;
+	}
+
+	public void setDoneCount(int doneCount) {
+		this.doneCount = doneCount;
+	}
+
+	public int getDoingCount() {
+		return doingCount;
+	}
+
+	public void setDoingCount(int doingCount) {
+		this.doingCount = doingCount;
+	}
+
+	public String getWorkName() {
+		return workName;
+	}
+
+	public void setWorkName(String workName) {
+		this.workName = workName;
+	}
+	
 	
 	
 }

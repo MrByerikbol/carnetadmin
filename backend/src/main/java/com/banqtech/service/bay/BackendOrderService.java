@@ -3,6 +3,7 @@ package com.banqtech.service.bay;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -120,7 +121,7 @@ public class BackendOrderService {
 		}
 	}
 	
-	private SDelivery getDelivery(DeliveryDTO deliveryDTO) throws Exception {
+	public SDelivery getDelivery(DeliveryDTO deliveryDTO) throws Exception {
 		SDelivery delivery = null;
 		long deliveryId = deliveryDTO.getDeliveryId();
 		long userId = deliveryDTO.getUserId();
@@ -145,7 +146,7 @@ public class BackendOrderService {
 		
 		return delivery;
 	}
-	private DeliveryProductRel getRel (DeliveryProductDTO currentList) throws Exception{
+	public DeliveryProductRel getRel (DeliveryProductDTO currentList) throws Exception{
 		DeliveryProductRel rel = null;	
 		long relId = currentList.getRelId();
 		long productId = currentList.getDeliveryProductId();
@@ -177,7 +178,7 @@ public class BackendOrderService {
 		}
 		return null;
 	}
-	private DelProductWork getRelWork(ListWorkDTO listWorkDTO){
+	public DelProductWork getRelWork(ListWorkDTO listWorkDTO){
 		try {
 			DelProductWork delProductWork=null;
 			
@@ -210,7 +211,7 @@ public class BackendOrderService {
 		}
 		
 	}
-	private DelProductDetail getRelDetail (DelProductRelDetailDTO relDetailDTO){
+	public DelProductDetail getRelDetail (DelProductRelDetailDTO relDetailDTO){
 		try {
 			DelProductDetail relDetail=null;
 			long relDetailId = relDetailDTO.getDetailId();
@@ -228,7 +229,8 @@ public class BackendOrderService {
 			
 			String workPriceQuery = " select work_price from bay_work_price where id = ? ";
 			String dbWorkPrice = coreService.getCurrentFieldQuery(workPriceQuery, new Object[] {workPriceId});
-			if(dbWorkPrice!=null)
+			if(dbWorkPrice!=null && !dbWorkPrice.isEmpty())
+				
 				workPrice=Double.valueOf(dbWorkPrice) * productCount;
 			if(totalPrice==0) {
 				return null;
@@ -245,8 +247,9 @@ public class BackendOrderService {
 				relDetail.setProductId(String.valueOf(productId));
 				relDetail.setProductPrice(productPrice);
 				relDetail.setProductCount(productCount);
+				if(relId>0)
+					relDetail.setRelId(String.valueOf(relId));
 				
-				relDetail.setRelId(String.valueOf(relId));
 				relDetail.setIsDirect(isDirect);
 				relDetail.setWareHouseId(wareHouseId);
 				if(workPriceId>0)
@@ -313,7 +316,7 @@ public class BackendOrderService {
 				String delQuery = "delete from bay_delproduct_rel_work where work_id = ?";
 				for (Object obj : delIndexes) {
 					JSONObject jObj = (JSONObject)obj;
-					coreService.updateRecord(delQuery,new Object[] {jObj.getLong("detailId")});
+					coreService.updateRecord(delQuery,new Object[] {jObj.getLong("workId")});
 				}
 			}
 		}
@@ -324,11 +327,12 @@ public class BackendOrderService {
 	//deleting list from db
 	public void deleteList(JSONArray delIndexes) {
 		try {
+			//System.out.println("delIndexes "+delIndexes);
 			if(delIndexes.length()>0) {
 				String delQuery = "delete from del_deliveryproduct_rel where id = ?";
 				for (Object obj : delIndexes) {
 					JSONObject jObj = (JSONObject)obj;
-					coreService.updateRecord(delQuery,new Object[] {jObj.getLong("detailId")});
+					coreService.updateRecord(delQuery,new Object[] {jObj.getLong("listId")});
 				}
 			}
 		}
@@ -336,4 +340,51 @@ public class BackendOrderService {
 			logger.error("list ustgah uyed aldaa garlaa "+e.getMessage());
 		}
 	}
+	
+	/**
+	 * tuahain zahialgiin busad list bolon , pvh nuud zusegdej naagdsan esehiig shalgaad herev tiim 
+	 * bol shuud duussan ajil ruu oruulah heregtei
+	 * @author Byerikbol Timur 
+	 * date  :  2019-02-16 Baybesik
+	 * @param deliveryId tuahin zahialgiin id 
+	 * @param currentListId tuahain zussen listiin id 
+	 * @param   
+	 * 
+	 * @return tuhain zahialgiig duusgaj bolohoor bol true 
+	 * ugui bol false butsaana    
+	 */
+	public boolean orderCanBeDone(long deliveryId) {
+		try {
+			String listQuery = "select id , is_done from del_deliveryproduct_rel where delivery_id = ?";
+			String pvhQuery = "select id , is_done from bay_delproduct_rel_detail where rel_id = ?";
+			List<Map<String,Object>> orderLists = coreService.getNativeList(listQuery, new Object[] {deliveryId});
+			
+			if(orderLists.size()>0) {
+				for(Map<String,Object> oList : orderLists) {
+					int result = Integer.valueOf(oList.get("is_done").toString());
+					if(result==0) {
+						return false;
+					}
+					long relId = Long.valueOf(oList.get("id").toString());
+					List<Map<String,Object>> pvhList = coreService.getNativeList(pvhQuery, new Object[] {relId});
+					for(Map<String,Object> pvh : pvhList) {
+						int pvhResult = Integer.valueOf(pvh.get("is_done").toString());
+						if(pvhResult==0) {
+							return false;
+						}
+					}
+				}
+				
+			}
+					
+			return true;
+			
+		}
+		catch(Exception e) {
+			logger.error("zahialgiig duusch boloh esehiig shalgahad aldaa uuslee "+e.getMessage());
+			return false;
+		}
+		
+	}
+	
 }

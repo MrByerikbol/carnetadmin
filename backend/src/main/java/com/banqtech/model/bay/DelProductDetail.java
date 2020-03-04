@@ -34,11 +34,16 @@ public class DelProductDetail implements Serializable{
 	private double totalPrice ;
 	private DeliveryProductRel delProductRel;
 	private DeliveryProduct product;
+	private PvhKusok pvhKusok;
+	private String pvhKusokId;
 	private int isDirect ;
 	private String workPriceId ;
 	private String wareHouseId ;
 	private int isDone;
 	private double workPrice;
+	private int isKusok;
+	private int dStatus;
+	private int doneCount ;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	public long getId() {
@@ -123,6 +128,23 @@ public class DelProductDetail implements Serializable{
 	public void setProduct(DeliveryProduct product) {
 		this.product = product;
 	}
+	
+	
+	@ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="pvh_kusok_id", referencedColumnName="kusok_id", nullable=false, insertable=false, updatable=false)
+	public PvhKusok getPvhKusok() {
+		return pvhKusok;
+	}
+	public void setPvhKusok(PvhKusok pvhKusok) {
+		this.pvhKusok = pvhKusok;
+	}
+	@Column(name = "pvh_kusok_id")
+	public String getPvhKusokId() {
+		return pvhKusokId;
+	}
+	public void setPvhKusokId(String pvhKusokId) {
+		this.pvhKusokId = pvhKusokId;
+	}
 	@Column(name = "is_direct")
 	public int getIsDirect() {
 		return isDirect;
@@ -158,4 +180,28 @@ public class DelProductDetail implements Serializable{
 	public void setWorkPrice(double workPrice) {
 		this.workPrice = workPrice;
 	}
+	@Column(name="is_kusok")
+	public int getIsKusok() {
+		return isKusok;
+	}
+	public void setIsKusok(int isKusok) {
+		this.isKusok = isKusok;
+	}
+	@Column(name="d_status")
+	public int getdStatus() {
+		return dStatus;
+	}
+	public void setdStatus(int dStatus) {
+		this.dStatus = dStatus;
+	}
+	@Column(name="done_count")
+	public int getDoneCount() {
+		return doneCount;
+	}
+	public void setDoneCount(int doneCount) {
+		this.doneCount = doneCount;
+	}
+	
+	
+	
 }

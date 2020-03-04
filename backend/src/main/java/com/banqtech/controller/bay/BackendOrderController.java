@@ -95,6 +95,7 @@ public class BackendOrderController {
 	 public @ResponseBody DeliveryDTO getDeliveryForm(@RequestBody String reqJSON) {
 		 DeliveryDTO delivery=null;
 		 try {
+			 //System.out.println(listPvhQuery);
 			 long id = new JSONObject(reqJSON).getLong("deliveryId");
 			 //System.out.println("this is super "+id);	
 			 if(id==0) {
@@ -403,10 +404,13 @@ public class BackendOrderController {
 				 }
 			}
 			
-			String completeOrderQuery =  " update del_delivery set del_status = 1 where id = ? ";
+			
+			String completeOrderQuery =  " update del_delivery set del_status = ? where id = ? ";
 			String deliveryIdQuery = " select delivery_id from del_deliveryproduct_rel where id=?";
 			String deliveryId = banqtechCoreService.getCurrentFieldQuery(deliveryIdQuery, new Object[] {objectId});
-			banqtechCoreService.updateRecord(completeOrderQuery, new Object[] {deliveryId});
+			int delStatus = orderService.orderCanBeDone(Long.valueOf(deliveryId)) ? 2 : 1;
+			
+			banqtechCoreService.updateRecord(completeOrderQuery, new Object[] {delStatus,deliveryId});
 			
 			
 		 }
@@ -423,6 +427,27 @@ public class BackendOrderController {
 					 banqtechCoreService.updateRecord(setListDoneQuery, new Object[] {currentPvh.getId()});
 				 }	 
 			}
+			String completeOrderQuery =  " update del_delivery set del_status = ? where id = ? ";
+			String deliveryIdQuery = " select \r\n" + 
+					"r.delivery_id \r\n" +
+					
+					"from del_deliveryproduct_rel r \r\n" + 
+					"left join bay_delproduct_rel_detail d on r.id=d.rel_id \r\n" + 
+					"where d.id = ? limit 0 , 1";
+			
+			String deliveryId = banqtechCoreService.getCurrentFieldQuery(deliveryIdQuery, new Object[] {objectId});
+			
+			if(deliveryId!=null) {
+				boolean result = orderService.orderCanBeDone(Long.valueOf(deliveryId));
+				int delStatus = result ? 2 : 1;
+				
+				banqtechCoreService.updateRecord(completeOrderQuery, new Object[] {delStatus,deliveryId});
+				
+				if(result) {
+					return "complete";
+				}
+			}
+			
 		 }
 		 return "success";
 	 } 
@@ -545,7 +570,7 @@ public class BackendOrderController {
 	 /**
 	  * zahialgiin list ustgah
 	  *  
-	  * @param delIndexes ustgah pvh giin id nuudiig aguulsan json array
+	  * @param delIndexes ustgah listiin  id nuudiig aguulsan json array
 	  *
 	  * @return herev aldaa uusehgui bol 'success' aldaa uusvel 'error' butsaana
 	  * */

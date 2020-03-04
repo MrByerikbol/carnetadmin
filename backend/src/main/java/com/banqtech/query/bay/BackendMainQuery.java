@@ -1,0 +1,64 @@
+package com.banqtech.query.bay;
+
+public class BackendMainQuery {
+	private static final String delListQuery = "  SELECT\r\n" + 
+			"		r.product_id as deliveryProductId , \r\n" + 
+			"		r.delivery_id as deliveryId , \r\n" + 
+			"		r.product_price as productPrice , \r\n" + 
+			"		r.product_count as productCount,\r\n" + 
+			"		r.total_price as totalPrice , \r\n" + 
+			"		r.id as relId ,\r\n" + 
+			"		r.is_done as isDone ,\r\n" + 
+			"		m.measure_name as measureName,\r\n" + 
+			"		cl.color_name as colorName,\r\n" + 
+			"		c.cat_name as catName ,\r\n" + 
+			"		w.warehouse_name as wareHouseName ,\r\n" +
+			"		r.warehouse_id as wareHouseId\r\n" +
+			
+			"		from del_deliveryproduct_rel r\r\n" + 
+			"		left join del_delivery_product p on p.id=r.product_id\r\n" + 
+			"		left join bay_product_color cl on p.color_id = cl.id\r\n" + 
+			"		left join bay_product_measure m on p.measure_id=m.id\r\n" + 
+			"		left join bay_product_category c on p.cat_id = c.id\r\n" + 
+			"		left join del_warehouse w on w.id = r.warehouse_id\r\n" + 
+			"			where r.delivery_id = ? group by r.id  ";
+	
+	private static final String kusokPvhListQuery= " select \r\n" + 
+			"	d.id as detailId , \r\n" + 
+			
+			"	d.pvh_kusok_id as pvhKusokId ,	\r\n" + 
+			"	d.product_id as productId,\r\n" + 
+			"	d.product_count as productCount,\r\n" + 
+			"	d.product_price as productPrice ,\r\n" + 
+			"	d.total_price as totalPrice ,\r\n" + 
+			"	d.is_direct as isDirect ,\r\n" + 
+			"	d.done_count as doneCount ,\r\n" + 
+			"	0 as doingCount ,\r\n" + 
+			
+			"	(case\r\n" + 
+			"	when \r\n" + 
+			"		d.work_price_id is null \r\n" + 
+			"		then 0\r\n" + 
+			"		else d.work_price_id\r\n" + 
+			"   end ) as workPriceId , \r\n" +
+			
+			"	d.is_done as isDone ,\r\n" + 
+			"	cl.color_name as colorName ,\r\n" + 
+			"	m.measure_name as measureName , \r\n" +     
+			"	c.cat_name as catName,\r\n" + 
+			"	w.warehouse_name as wareHouseName, \r\n" + 
+			"	wp.work_name as workName, \r\n" + 
+			"	d.warehouse_id as wareHouseId \r\n" + 
+			"from \r\n" + 
+			"	bay_delproduct_rel_detail d \r\n" + 
+			"	left join del_delivery_product p on p.id=d.product_id\r\n" + 
+			"	left join bay_product_category c on c.id = p.cat_id\r\n" + 
+			"	left join bay_product_color   cl on cl.id = p.color_id\r\n" + 
+			"	left join bay_product_measure m on m.id = p.measure_id\r\n" + 
+			"	left join del_warehouse w on d.warehouse_id=w.id\r\n" + 
+			"	left join bay_work_price wp on d.work_price_id=wp.id\r\n" + 
+			
+			"	\r\n" + 
+			"	where d.pvh_kusok_id = ? group by d.id  \r\n" + " "; 
+
+}

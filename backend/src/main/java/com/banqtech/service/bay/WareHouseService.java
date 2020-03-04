@@ -1,5 +1,6 @@
 package com.banqtech.service.bay;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -360,7 +361,8 @@ public class WareHouseService {
 	 * @param zarlagdah baraanii dun
 	 * @return WareHouseProductOutRel  
 	 */
-	public WareHouseProductOutRel saveAndGetWareHouseOutHistory(String wareHouseId,String productId,int productCount,double productPrice) {
+	public WareHouseProductOutRel saveAndGetWareHouseOutHistory(String wareHouseId,
+			String productId,int productCount,double productPrice) {
 		WareHouseProductOutRel wareHouseOutRel = new WareHouseProductOutRel();
 		wareHouseOutRel.setWareHouseId(wareHouseId);
 		wareHouseOutRel.setProductId(productId);
@@ -379,7 +381,7 @@ public class WareHouseService {
 	 * @param wareHouseProducts tuhain aguulahiin baraanuud 
 	 * @param wareHouseId aguulahiin id tuhain zahialgiig ali aguulahaas hasalt hiih yostoig tootsoolono 
 	 * @param futureType esvel list gdegiig yalgah plug  
-	 * 
+	 * @since baybesik app version 1.0
 	 * @return aguulahiin baraanuudad ireeduid uldeh bagana nemeed butsaana   
 	 */
 	public List calculateProductFutureCount(List<Map<String,Object>> wareHouseProducts,long wareHouseId,String futureType) {
@@ -389,19 +391,17 @@ public class WareHouseService {
 				orderProductQuery=" select\n" + 
 						"	r.product_id as productId ,\n" + 
 						"	r.product_count as productCount \n" + 
-						"from del_deliveryproduct_rel r \n" + 
-						"	left join del_delivery d on r.delivery_id=d.id	\n" + 
-						"	where d.del_status in (0,1)  and r.is_done=0 and r.warehouse_id = ?" + 
+						" from del_deliveryproduct_rel r \n" + 
+						
+						"	where r.is_done in (0,1) and r.warehouse_id = ?" + 
 						"		group by r.id " ;
 			}
 			if("pvh".equals(futureType)) {
 				orderProductQuery=" select\n" + 
 						"	dt.product_id as productId ,\n" + 
 						"	dt.product_count as productCount \n" + 
-						"from del_deliveryproduct_rel r \n" + 
-						"	left join bay_delproduct_rel_detail dt on r.id =dt.rel_id\n" + 
-						"	left join del_delivery d on r.delivery_id=d.id\n" + 
-						"	where d.del_status in (0,1)  and dt.is_done=0 and dt.warehouse_id = ?\n" + 
+						" from bay_delproduct_rel_detail dt \n" +
+						"	where dt.is_done in (0,1) and dt.warehouse_id = ?\n" + 
 						"		group by dt.id" ;
 			}
 			
@@ -412,18 +412,22 @@ public class WareHouseService {
 					long wProductCount = Long.valueOf(wProduct.get("productCount").toString());
 					long wProductId = Long.valueOf(wProduct.get("productId").toString());
 					
-					orderProducts.parallelStream().forEach(orderList->{
+					for (Map<String,Object> orderList : orderProducts) {
 						long oProductCount = Long.valueOf(orderList.get("productCount").toString());
 						long oProductId = Long.valueOf(orderList.get("productId").toString());
-						System.out.println("iishee hangalttai orson");
+						
+						//System.out.println("iishee hangalttai orson");
 						if(oProductId==wProductId) {
-							//System.out.println("set Umnu tentsev " + new Gson().toJson(wProduct));
-							wProduct.put("future",wProductCount-oProductCount);
+							//System.out.println("set Umnu tentsev " + " oProductId: "+oProductId+" wProductId: "+wProductId+"  " );
+							wProductCount = wProductCount-oProductCount;
+							wProduct.put("future",wProductCount);
 							//System.out.println("set hiisenii daraa " + new Gson().toJson(wProduct));
+							//orderList.put("noWareHouse", true);
 						}
-					});
+					}
 				});
 			}
+			
 			return wareHouseProducts;
 		}
 		catch(Exception e) {
@@ -432,7 +436,6 @@ public class WareHouseService {
 			return null;
 		}
 	}
-	
 	
 	
 }

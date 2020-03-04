@@ -1,14 +1,29 @@
 package com.banqtech.model.core;
-import com.banqtech.model.bay.UserLoan;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import javax.persistence.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.OneToMany;
+import javax.persistence.OrderBy;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+import javax.persistence.Transient;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import com.banqtech.model.bay.DeliveryWaiting;
+import com.banqtech.model.bay.ListUserRel;
+import com.banqtech.model.bay.PvhKusok;
+import com.banqtech.model.bay.UserLoan;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "banqtechcore_user")
@@ -36,7 +51,7 @@ public class User {
     private List<SDelivery> deliveries;
     private List<SDelivery> rdeliveries;
     private List<DeliveryCalculation> deliveryCalculations;
-    
+    private List<DeliveryWaiting> waitings;
     //for the baybesik system
     private List<UserLoan> userLoans ;
     private double loanLimit;
@@ -44,6 +59,8 @@ public class User {
     private Date lastLoanPaidDate;
     private Date lastLoanTakeDate;
     private int userType;
+    private List<PvhKusok> pvhKusoks;
+    private List<ListUserRel> vLists;
     
     @Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -111,7 +128,22 @@ public class User {
     }
     
     
-	
+    @OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("id asc")
+	public List<PvhKusok> getPvhKusoks() {
+		return pvhKusoks;
+	}
+	public void setPvhKusoks(List<PvhKusok> pvhKusoks) {
+		this.pvhKusoks = pvhKusoks;
+	}
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("waiting_id asc")
+	public List<DeliveryWaiting> getWaitings() {
+		return waitings;
+	}
+	public void setWaitings(List<DeliveryWaiting> waitings) {
+		this.waitings = waitings;
+	}
 	@Column(name="majorid")
 	public String getMajorid() {
 		return majorid;
@@ -216,6 +248,14 @@ public class User {
 		this.userLoans = userLoans;
 	}
 	
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("rel_id asc")
+	public List<ListUserRel> getvLists() {
+		return vLists;
+	}
+	public void setvLists(List<ListUserRel> vLists) {
+		this.vLists = vLists;
+	}
 	@Column(name="loan_limit")
 	public double getLoanLimit() {
 		return loanLimit;
@@ -251,7 +291,5 @@ public class User {
 	public void setUserType(int userType) {
 		this.userType = userType;
 	}
-	
-	
-	
+
 }

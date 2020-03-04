@@ -20,6 +20,7 @@ import javax.persistence.TemporalType;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.banqtech.model.bay.DeliveryWaiting;
 import com.banqtech.model.bay.UserLoan;
 
 @Entity
@@ -37,6 +38,7 @@ public class SDelivery {
 	private String deliveryShopId;
 	private int delStatus;
 	private List<DeliveryProductRel> vProducts;
+	private List<DeliveryWaiting> waitings;
 	private List<UserLoan> userLoans ;
 	private String orderNumber ;
 	
@@ -52,6 +54,7 @@ public class SDelivery {
 	//begining of the ordering 
 	private double loan ;
 	private double totalCash;
+	private int isWaiting;
 	public SDelivery() {
 		
 		
@@ -164,6 +167,16 @@ public class SDelivery {
 	public void setvProducts(List<DeliveryProductRel> vProducts) {
 		this.vProducts = vProducts;
 	}
+	
+	
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="delivery", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("waiting_id asc")
+	public List<DeliveryWaiting> getWaitings() {
+		return waitings;
+	}
+	public void setWaitings(List<DeliveryWaiting> waitings) {
+		this.waitings = waitings;
+	}
 	public String getDestinationOrg() {
 		return destinationOrg;
 	}
@@ -255,6 +268,11 @@ public class SDelivery {
 	public void setOrderNumber(String orderNumber) {
 		this.orderNumber = orderNumber;
 	}
-	
-	
+	@Column(name="is_waiting")
+	public int getIsWaiting() {
+		return isWaiting;
+	}
+	public void setIsWaiting(int isWaiting) {
+		this.isWaiting = isWaiting;
+	}
 }
