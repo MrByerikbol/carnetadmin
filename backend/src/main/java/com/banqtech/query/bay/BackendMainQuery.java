@@ -1,12 +1,47 @@
 package com.banqtech.query.bay;
 
 public class BackendMainQuery {
+	public static final String workersQuery = " select\r\n" + 
+			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo \r\n" + 
+			"	from bay_work_user_rel where work_id = ? ";
+	public static final String myWorkJudgesQuery = "  select  \r\n" + 
+			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo  \r\n" + 
+			"	from  \r\n" + 
+			"			bay_work_user_rel_confirm c\r\n" + 
+			"			left join bay_work_user_rel r on c.work_user_rel_id=r.work_user_rel_id \r\n" + 
+			"			left join banqtechcore_user u on r.user_id=u.id\r\n" + 
+			"			where  \r\n" + 
+			"				r.user_id !=? \r\n" + 
+			"				and r.work_id=? \r\n" + 
+			"				and r.is_active =1 \r\n" + 
+			"					group by c.user_id  ";
+	public static final String myWorkConfirmationsQuery = " 	select \r\n" + 
+			"			CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo,\r\n" + 
+			"			r.work_user_rel_id as workUserRelId ,\r\n" + 
+			"			r.work_done_count as workDoneCount, \r\n" + 
+			"			c.work_confirm_id as workConfirmId \r\n" + 
+			"			from \r\n" + 
+			"				bay_work_user_rel_confirm \r\n" + 
+			"				left join bay_work_user_rel r on c.work_user_rel_id=r.work_user_rel_id \r\n" + 
+			"				left join banqtechcore_user u on r.user_id=u.id  \r\n" + 
+			"				where  \r\n" + 
+			"					r.work_done_count>0\r\n" + 
+			"					\r\n" + 
+			"					and  r.user_id !=?\r\n" + 
+			"					\r\n" + 
+			"					and c.is_confirmed=0 \r\n" + 
+			"					and r.is_confirmed=0\r\n" + 
+			"					and r.is_active=1\r\n" + 
+			"					and r.work_id=?\r\n" + 
+			"						group by c.user_id   ";
+	
 	private static final String delListQuery = "  SELECT\r\n" + 
 			"		r.product_id as deliveryProductId , \r\n" + 
 			"		r.delivery_id as deliveryId , \r\n" + 
 			"		r.product_price as productPrice , \r\n" + 
 			"		r.product_count as productCount,\r\n" + 
-			"		r.total_price as totalPrice , \r\n" + 
+			"		r.total_price as totalPrice , \r\n" +
+			"		r.done_count as doneCount , \r\n" +
 			"		r.id as relId ,\r\n" + 
 			"		r.is_done as isDone ,\r\n" + 
 			"		m.measure_name as measureName,\r\n" + 
@@ -22,6 +57,54 @@ public class BackendMainQuery {
 			"		left join bay_product_category c on p.cat_id = c.id\r\n" + 
 			"		left join del_warehouse w on w.id = r.warehouse_id\r\n" + 
 			"			where r.delivery_id = ? group by r.id  ";
+	
+	private static final String delListUserQuery = " select \r\n" +
+			
+			"ur.rel_id as relId , \r\n" + 
+			"ur.user_id as userId , \r\n" +
+			"ur.is_active as isActive , \r\n" +
+			"ur.confirmed_done_count as confirmedDoneCount , \r\n" +
+			
+			"CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo\r\n" + 
+			"from bay_list_user_rel ur \r\n" + 
+			"	left join banqtechcore_user u on ur.user_id = u.id where ur.del_product_id=? \r\n" + 
+			"	group by ur.rel_id ";
+	
+	private static final String myJudgesQuery = " select \r\n" + 
+			"CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo\r\n" + 
+			"from \r\n" + 
+			"bay_list_user_rel_confirm c\r\n" + 
+			"left join bay_list_user_rel r on c.list_user_rel_id=r.rel_id\r\n" + 
+			"left join banqtechcore_user u on r.user_id=u.id \r\n" + 
+			"where \r\n" + 
+			"	r.user_id !=? \r\n" + 
+			
+			"	and r.del_product_id=?\r\n" + 
+			"	and r.is_active =1\r\n" + 
+			"group by c.user_id  ";
+	
+	private static final String myConfirmationsQuery = " select \r\n" + 
+			"CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo,\r\n" + 
+			"r.rel_id as relId ,\r\n" + 
+			"r.done_count as doneCount, \r\n" +
+			"c.confirm_id as confirmId \r\n" +
+			
+			"from \r\n" + 
+			"bay_list_user_rel_confirm c\r\n" + 
+			"left join bay_list_user_rel r on c.list_user_rel_id=r.rel_id\r\n" + 
+			"left join banqtechcore_user u on r.user_id=u.id \r\n" + 
+			"where \r\n" + 
+			"	r.done_count>0 \r\n" + 
+			"	and  r.user_id !=? \r\n" + 
+			"	and c.is_confirmed=0 \r\n" + 
+			"	and r.is_confirmed=0\r\n" +
+			"	and r.is_active=1\r\n" +
+			
+			"	and r.del_product_id=?\r\n" +
+			
+			"group by c.user_id  ";
+	
+	
 	
 	private static final String kusokPvhListQuery= " select \r\n" + 
 			"	d.id as detailId , \r\n" + 

@@ -18,6 +18,8 @@ public class DeliveryDTO implements Serializable{
 	double listCount ;
 	double pvhCount ;
 	String orderDate ;
+	int delStatus;
+	String waitingReason;
 	
 	
 	public void setUserInfo(String userInfo) {
@@ -126,5 +128,18 @@ public class DeliveryDTO implements Serializable{
 	public String getUserInfo() {
 		return userInfo;
 	}
+	public int getDelStatus() {
+		return delStatus;
+	}
+	public void setDelStatus(int delStatus) {
+		this.delStatus = delStatus;
+	}
+	public String getWaitingReason() {
+		return waitingReason;
+	}
+	public void setWaitingReason(String waitingReason) {
+		this.waitingReason = waitingReason;
+	}
+	
 	
 }

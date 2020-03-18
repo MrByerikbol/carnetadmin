@@ -55,6 +55,7 @@ public class SDelivery {
 	private double loan ;
 	private double totalCash;
 	private int isWaiting;
+	private int listStatus;
 	public SDelivery() {
 		
 		
@@ -275,4 +276,12 @@ public class SDelivery {
 	public void setIsWaiting(int isWaiting) {
 		this.isWaiting = isWaiting;
 	}
+	@Column(name="list_status")
+	public int getListStatus() {
+		return listStatus;
+	}
+	public void setListStatus(int listStatus) {
+		this.listStatus = listStatus;
+	}
+	
 }

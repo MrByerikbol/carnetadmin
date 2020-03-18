@@ -1,6 +1,7 @@
 package com.banqtech.dto.bay;
 
 import java.io.Serializable;
+import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -18,6 +19,15 @@ public class ListWorkDTO implements Serializable{
 	private long listWorkPriceId;
 	private int workCount;
 	private double totalWorkPrice;
+	private int workDoneCount ;
+	private int workStatus;
+	
+	//ene ajliig avsan humuus
+	List<ListUserDTO> listUsers;
+	//nevtersen hereglegchiin batlah shaardlagatai humuus
+	List<ListUserDTO> myConfirmations;
+	//nevtersen hereglegchiin uildeliig batlah yostoi humuus
+	List<ListUserDTO> myJudges;
 	private static Logger logger = LogManager.getLogger(ListWorkDTO.class);
 	
 	public ListWorkDTO(long workId, long relId, long listWorkPriceId, int workCount, double totalWorkPrice) {
@@ -69,6 +79,36 @@ public class ListWorkDTO implements Serializable{
 	}
 	public void setTotalWorkPrice(double totalWorkPrice) {
 		this.totalWorkPrice = totalWorkPrice;
+	}
+	public int getWorkDoneCount() {
+		return workDoneCount;
+	}
+	public void setWorkDoneCount(int workDoneCount) {
+		this.workDoneCount = workDoneCount;
+	}
+	public int getWorkStatus() {
+		return workStatus;
+	}
+	public void setWorkStatus(int workStatus) {
+		this.workStatus = workStatus;
+	}
+	public List<ListUserDTO> getListUsers() {
+		return listUsers;
+	}
+	public void setListUsers(List<ListUserDTO> listUsers) {
+		this.listUsers = listUsers;
+	}
+	public List<ListUserDTO> getMyConfirmations() {
+		return myConfirmations;
+	}
+	public void setMyConfirmations(List<ListUserDTO> myConfirmations) {
+		this.myConfirmations = myConfirmations;
+	}
+	public List<ListUserDTO> getMyJudges() {
+		return myJudges;
+	}
+	public void setMyJudges(List<ListUserDTO> myJudges) {
+		this.myJudges = myJudges;
 	}
 	
 	

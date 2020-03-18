@@ -1,0 +1,68 @@
+package com.banqtech.dto.bay;
+
+import java.util.List;
+
+public class ListUserDTO {
+	private long relId ;
+	private String relUserInfo;
+	private long userId;
+	private int doneCount ;
+	private long confirmId ;
+	private int isActive ;
+	private int confirmedDoneCount;
+
+	
+	public ListUserDTO() {}
+	public ListUserDTO(long relId, 
+				String relUserInfo,long confirmId,long userId) {
+		
+		this.relId = relId;
+		this.relUserInfo = relUserInfo;
+		this.confirmId=confirmId;
+		this.userId=userId;
+	}
+	public long getRelId() {
+		return relId;
+	}
+	public void setRelId(long relId) {
+		this.relId = relId;
+	}
+	public String getRelUserInfo() {
+		return relUserInfo;
+	}
+	public void setRelUserInfo(String relUserInfo) {
+		this.relUserInfo = relUserInfo;
+	}
+	public long getUserId() {
+		return userId;
+	}
+	public void setUserId(long userId) {
+		this.userId = userId;
+	}
+	public long getConfirmId() {
+		return confirmId;
+	}
+	public void setConfirmId(long confirmId) {
+		this.confirmId = confirmId;
+	}
+	public int getDoneCount() {
+		return doneCount;
+	}
+	public void setDoneCount(int doneCount) {
+		this.doneCount = doneCount;
+	}
+	public int getIsActive() {
+		return isActive;
+	}
+	public void setIsActive(int isActive) {
+		this.isActive = isActive;
+	}
+	public int getConfirmedDoneCount() {
+		return confirmedDoneCount;
+	}
+	public void setConfirmedDoneCount(int confirmedDoneCount) {
+		this.confirmedDoneCount = confirmedDoneCount;
+	}
+	
+	
+}

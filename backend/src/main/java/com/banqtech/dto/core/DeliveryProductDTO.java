@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.banqtech.dto.bay.ListUserDTO;
 import com.banqtech.dto.bay.ListWorkDTO;
 import com.banqtech.model.bay.DelProductDetail;
 import com.banqtech.model.core.DeliveryProduct;
@@ -31,6 +32,16 @@ public class DeliveryProductDTO implements Serializable {
 	String wareHouseName ;
 	int isDone ;
 	boolean hasRelDetail;
+	int doneCount;
+	//ene ajliig avsan humuus
+	List<ListUserDTO> listUsers;
+	//nevtersen hereglegchiin batlah shaardlagatai humuus
+	List<ListUserDTO> myConfirmations;
+	//nevtersen hereglegchiin uildeliig batlah yostoi humuus
+	List<ListUserDTO> myJudges;
+	
+	int myUnconfirmedCount ;
+	
 	public String getMeasureName() {
 		return measureName;
 	}
@@ -217,6 +228,37 @@ public class DeliveryProductDTO implements Serializable {
 	}
 	public void setHasRelDetail(boolean hasRelDetail) {
 		this.hasRelDetail = hasRelDetail;
+	}
+	public int getDoneCount() {
+		return doneCount;
+	}
+	public void setDoneCount(int doneCount) {
+		this.doneCount = doneCount;
+	}
+	public List<ListUserDTO> getListUsers() {
+		return listUsers;
+	}
+	public void setListUsers(List<ListUserDTO> listUsers) {
+		this.listUsers = listUsers;
+	}
+	public List<ListUserDTO> getMyConfirmations() {
+		return myConfirmations;
+	}
+	public void setMyConfirmations(List<ListUserDTO> myConfirmations) {
+		this.myConfirmations = myConfirmations;
+	}
+	public List<ListUserDTO> getMyJudges() {
+		return myJudges;
+	}
+	public void setMyJudges(List<ListUserDTO> myJudges) {
+		this.myJudges = myJudges;
+	}
+	
+	public int getMyUnconfirmedCount() {
+		return myUnconfirmedCount;
+	}
+	public void setMyUnconfirmedCount(int myUnconfirmedCount) {
+		this.myUnconfirmedCount = myUnconfirmedCount;
 	}
 	
 	

@@ -28,6 +28,7 @@ public class ListUserRelConfirm {
 	private String listUserRelId;
 	private String userId;
 	
+	
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	@Column(name="confirm_id")
@@ -79,6 +80,4 @@ public class ListUserRelConfirm {
 		this.userId = userId;
 	}
 	
-	
-
 }

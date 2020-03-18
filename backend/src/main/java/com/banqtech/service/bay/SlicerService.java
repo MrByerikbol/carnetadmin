@@ -1,8 +1,10 @@
 package com.banqtech.service.bay;
-
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import org.apache.logging.log4j.LogManager;
@@ -10,12 +12,16 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionCallbackWithoutResult;
 import org.springframework.transaction.support.TransactionTemplate;
 import com.banqtech.config.core.BanqtechClassLoader;
+import com.banqtech.dto.bay.ListUserDTO;
 import com.banqtech.dto.bay.OrderListDTO;
 import com.banqtech.dto.core.DeliveryDTO;
 import com.banqtech.dto.core.DeliveryProductDTO;
@@ -23,8 +29,10 @@ import com.banqtech.dto.core.GridDataDTO;
 import com.banqtech.model.bay.DeliveryWaiting;
 import com.banqtech.model.bay.ListUserRel;
 import com.banqtech.model.bay.ListUserRelConfirm;
+import com.banqtech.model.core.User;
 import com.banqtech.model.core.WareHouseProductOutRel;
 import com.banqtech.service.core.BanqtechCoreService;
+import com.google.gson.Gson;
 
 @Service 
 @Transactional
@@ -39,6 +47,10 @@ public class SlicerService {
     EntityManager em ;
 	@Autowired
 	WareHouseService wareHouseService;
+	@Autowired
+	public NamedParameterJdbcTemplate namedJdbcTemplate;
+	@Autowired
+	ListAdditionalWorkService workService;
 	private static Logger logger = LogManager.getLogger(SlicerService.class);
 	/**
 	 * tuhain zuseltiin ajliig  
@@ -79,30 +91,48 @@ public class SlicerService {
 	boolean confirmResult = true;
 	public boolean confirmDoneAndChargeOff(long confirmId) {
 		try {
-			System.out.println("za da ingeed ulger ehelsen shvv");
-			
 			transactionTemplate.execute(new TransactionCallbackWithoutResult() {
 				@Override
 				protected void doInTransactionWithoutResult(TransactionStatus status) {
 					try {
-						String confirmQuery = " update bay_list_user_rel_confirm set is_confirmed =  1  where confirm_id";
+						String confirmQuery = " update bay_list_user_rel_confirm set "
+								+ "  is_confirmed =  1  where confirm_id = ?";
+						
 						jdbcTemplate.update(confirmQuery, new Object[] {confirmId});
-						// ene zuselt buren batalgaajih eseh , mon tuhain list uuriinhen status oloh 
+						
+						 
 						String listUserRelIdQuery = " select \r\n" + 
-								"rel_id\r\n" + 
+								" rel_id as relId ,\r\n" + 
+								" user_id as userId \r\n" + 
 								"from bay_list_user_rel \r\n" + 
 								"	where rel_id in (select list_user_rel_id from bay_list_user_rel_confirm where confirm_id = ? )  ";
 						
-						long listUserRelId = jdbcTemplate.queryForObject(listUserRelIdQuery, new Object[] {confirmId},Long.class);
-						if(listUserRelId>0) {
-							String doneListConfirmQuery =  " update bay_del_user_rel set is_confirmed = 1 where rel_id=? ";
-							jdbcTemplate.update(doneListConfirmQuery,new Object[] {listUserRelId});
+						Map relMap = jdbcTemplate.queryForMap(listUserRelIdQuery, new Object[] {confirmId});
+						long listUserRelId = Long.valueOf(relMap.get("relId").toString());
+						long USERID = Long.valueOf(relMap.get("userId").toString());
+						
+						//tuhain hereglegch maanni idevhtei zusegch uu gdegiig bas shalgah heregtei shde 
+						String isActiveQuery =" select is_active from bay_list_user_rel where rel_id = ? ";
+						int isActive= jdbcTemplate.queryForObject(isActiveQuery,new Object[] {listUserRelId},Integer.class);
+						
+						if(listUserRelId>0 && isActive==1) {
 							boolean checkConfirm = existUnconfirmed(listUserRelId);
-							
+							// ene zuselt buren batalgaajih eseh , mon tuhain list uuriinhen status oloh
 							if(!checkConfirm) {
 								// ene tohioldold zussen list aguulahaas hasalt hiigdene
 								// mon tuhain listiig bugd zusegdej duussan esehiig shalgaj tuhain
-								// del_product_rel iin status iin uurchlunu
+								// del_product_rel iin status iin uurchlunu 
+								String lastConfirmQuery = " update bay_list_user_rel set "
+										+ "confirmed_done_count=(confirmed_done_count+done_count) ,  is_confirmed =  1  where rel_id = ?";
+								jdbcTemplate.update(lastConfirmQuery, new Object[] {listUserRelId});
+								
+								String currentDoneCountQuery = " select done_count from bay_list_user_rel where rel_id = ? ";
+								int currentDoingCount = jdbcTemplate.queryForObject(currentDoneCountQuery,new Object[] {listUserRelId},
+										Integer.class);
+								
+								String lastDoneCountQuery = "update bay_list_user_rel set "
+										+ "done_count=0,is_confirmed =  1  where rel_id = ?";
+								jdbcTemplate.update(lastDoneCountQuery, new Object[] {listUserRelId});
 								
 								String delProductIdAndDoneCountQuery = " select \r\n" + 
 										"pr.product_count as productCount , \r\n" + 
@@ -112,29 +142,34 @@ public class SlicerService {
 										"pr.product_count as productCount , \r\n" +
 										"pr.product_price as productPrice , \r\n" +
 										"pr.id as relId , \r\n" +
-										"r.done_count as doingCount \r\n" + 
+										"r.confirmed_done_count as doingCount \r\n" + 
+										
 										"\r\n" + 
 										"from bay_list_user_rel r \r\n" + 
 										"left join del_deliveryproduct_rel pr on r.del_product_id=pr.id\r\n" + 
 										"	where r.rel_id = ?  " ;
-								
-								Map<String,Object> map = jdbcTemplate.queryForObject(delProductIdAndDoneCountQuery,
-											new Object[]{listUserRelId},Map.class);
+								//System.out.println(delProductIdAndDoneCountQuery+ " " +listUserRelId);
+								Map<String,Object> map = jdbcTemplate.queryForMap(delProductIdAndDoneCountQuery,
+											new Object[]{listUserRelId});
 								long relId = Long.valueOf(map.get("relId").toString());
 								int productCount = Integer.valueOf(map.get("productCount").toString());
 								int doneCount = Integer.valueOf(map.get("doneCount").toString());
-								int doingCount = Integer.valueOf(map.get("doingCount").toString());
-								int updatedDoneCount=doneCount+doingCount;
+								//int doingCount = Integer.valueOf(map.get("doingCount").toString());
+								
+								int updatedDoneCount=doneCount+currentDoingCount;
+								
 								if(updatedDoneCount>0) {
 									int isDone = productCount==updatedDoneCount ? 2 :
-										productCount<updatedDoneCount ? 1 : -1;
+										productCount>=updatedDoneCount ? 1 : -1;
 									if(isDone==-1) {
+										//System.out.println("endl ireed bna lda ");
 										status.setRollbackOnly();
 										confirmResult=false;
 									}
 									else {
-										String mainUpdateQuery = " update del_product_rel set done_count = ?,is_done=? where id = ? ";
-										jdbcTemplate.update(mainUpdateQuery,new Object[] {doingCount,isDone,relId});
+										String mainUpdateQuery = " update del_deliveryproduct_rel set done_count = ?,is_done=? where id = ? ";
+										jdbcTemplate.update(mainUpdateQuery,new Object[] {updatedDoneCount,isDone,relId});
+										
 										String wareHouseId = map.get("wareHouseId").toString();
 										String productId = map.get("productId").toString();
 										
@@ -142,11 +177,50 @@ public class SlicerService {
 										
 										//end aguulahaas hasalt hiine
 										WareHouseProductOutRel outRel=
-												wareHouseService.saveAndGetWareHouseOutHistory(wareHouseId, productId, doingCount, productPrice);
+												wareHouseService.saveAndGetWareHouseOutHistory(wareHouseId, productId, currentDoingCount, productPrice);
+										
 										System.out.println("wareHouseChargeOfResult "+wareHouseService.chargeOffWareHouse(outRel));
+										//end status iin oorchloh	
+										String deliveryIdQuery = "select delivery_id from del_deliveryproduct_rel where id = ?";
+										long deliveryId = jdbcTemplate.queryForObject(deliveryIdQuery, new Object[] {relId} ,Long.class);
 										
-										 
+										Map<String,Integer> statusMap = getDeliveryStatus(deliveryId);
+										//zusegch nariin huvid 
+										int listStatus = statusMap.get("deliveryStatus");
+										if(listStatus==-1) {
+											System.err.println("aldaa uusch zaaval rollback hiih shaardlagatai");
+											status.setRollbackOnly();
+											
+											confirmResult=false;
+										}
+										else {
+											String listStatusUpdateQuery = " update del_delivery set list_status= ? where id = ?  ";
+											jdbcTemplate.update(listStatusUpdateQuery,new Object[] {listStatus,deliveryId});
+											String deliveryUpdateQuery = " update del_delivery set del_status = ? where id = ? ";
+											
+											if(statusMap.containsKey("fullStatus")) {
+												int delStatus = statusMap.get("fullStatus");
+												if(delStatus==2) {// zahialga ter chigeere duusna 
+													jdbcTemplate.update(deliveryUpdateQuery,new Object[] {2,deliveryId});
+													
+												}
+											}	
+											else {
+												jdbcTemplate.update(deliveryUpdateQuery,new Object[] {1,deliveryId});
+											}
+											
+										}
+										//busad bagiin zusegch nart mon adil zusseneer bichegdene
 										
+										boolean memberResult = addDoneCountToConfirmedUsers(currentDoingCount,USERID,relId);
+										
+										if(!memberResult) {
+											System.err.println("batalsan bagiin gishuuded "
+													+ " batalsan toogn nemeh uyed aldaa garlaa");
+											status.setRollbackOnly();
+											
+											confirmResult=false;
+										}
 										//client ruu medeelel ochih heseg service call
 									}
 								}
@@ -167,8 +241,6 @@ public class SlicerService {
 					}
 				}
 			});
-			
-			
 			return confirmResult;
 		}
 		catch(Exception e) {
@@ -190,40 +262,133 @@ public class SlicerService {
 	 * 
 	 * @throws any type of exception    
 	 */
-	public boolean saveDoneCount(long listUserRelId,
-				int doneCount) {
+	public boolean saveDoneCount(long delProductId,
+				int doneCount,long loginedUserId) {
 		try {
-			// tuhain listiin zuseltiig batlaagui bol ene uildeliig hiih bolomjgui
-			
-			if(!existUnconfirmed(listUserRelId)) {
-				String delProductIdQuery = " select del_product_id from bay_list_user_rel where rel_id = ? ";
-				long delProductId = Long.valueOf(
-						coreService.getCurrentFieldQuery(delProductIdQuery, new Object[] {listUserRelId}));
+			String relDoneAndListUserIdQuery = " select confirmed_done_count,rel_id as listUserRelId from bay_list_user_rel "
+					+ " where del_product_id = ? and user_id = ?";
+			Map<String,Object> relMap = jdbcTemplate.queryForMap(relDoneAndListUserIdQuery,new Object[] {delProductId,loginedUserId});
+			long listUserRelId = Long.valueOf(relMap.get("listUserRelId").toString());
+			//tuhain listiin zuseltiig batlaagui bol ene uildeliig hiih bolomjgui
+			if(!existUnconfirmed(listUserRelId)) {	
 				if(delProductId>0) {
-					// zussen toon odoo zusegdeegui uldsen baigaa toonoos hezeech ih baij bolohgui 
+					
+					
 					String productCountQuery = " select product_count from del_deliveryproduct_rel  where id= ? ";
-					int currentProductCount = Integer.valueOf(
-							coreService.getCurrentFieldQuery(productCountQuery, new Object[] {delProductId}));
+					int currentProductCount = jdbcTemplate.queryForObject(productCountQuery, new Object[] {delProductId},Integer.class);
 					String doneCountQuery = " select done_count from del_deliveryproduct_rel where id = ? ";
-					
-					int currentDoneCount = Integer.valueOf(coreService.getCurrentFieldQuery(doneCountQuery,
-								new Object[] {delProductId}));
+					int currentDoneCount =jdbcTemplate.queryForObject(doneCountQuery, new Object[] {delProductId},Integer.class);
 					int updatedDoneCount = currentDoneCount+doneCount;
-					
-					if(currentProductCount<=updatedDoneCount) {
-						String relDoneCountQuery = " select done_count from bay_list_user_rel where rel_id ";
-						int relDoneCount = Integer.valueOf(
-								coreService.getCurrentFieldQuery(relDoneCountQuery,new Object[] {listUserRelId}));
-						int relUpdatedDoneCount = relDoneCount+doneCount;
+					// zussen toon odoo zusegdeegui uldsen baigaa toonoos hezeech ih baij bolohgui 
+					if(currentProductCount>=updatedDoneCount) {
+						int relConfirmedDoneCount = Integer.valueOf(relMap.get("confirmed_done_count").toString());
+						int relUpdatedDoneCount = relConfirmedDoneCount+doneCount;
 						
 						if(currentProductCount>= relUpdatedDoneCount) {
-							String finalUpdateQuery = " update bay_list_user_rel set done_count = ? where rel_id = ? ";
-							coreService.updateRecord(finalUpdateQuery,new Object[] {relUpdatedDoneCount,listUserRelId});
+							String finalUpdateQuery = " update bay_list_user_rel set done_count = ? ,is_confirmed=0 where rel_id=?";
+							
+							//herev ene listiig zusch baigaa uur hun baihgui bol shuud confirmed bolood 
+							//aguulahaas hasalt hiigdene 
+							String lastCheckQuery = " select "
+									+ "	count(confirm_id) from bay_list_user_rel_confirm"
+									+ "  where list_user_rel_id = ? and user_id!=? ";
+							long checkCount = jdbcTemplate.queryForObject(lastCheckQuery, new Object[] {listUserRelId,loginedUserId}, Long.class);
+							boolean allActive=false;
+							if(checkCount>0) { // ter batalgaajuulah humuusn idevhitei esehiin shalgana 
+								String query = " select is_active as isActive from bay_list_user_rel where user_id in ("
+										+ " select user_id from bay_list_user_rel_confirm where list_user_rel_id = "+listUserRelId+") ";
+								
+								List<Map<String,Object>> maps = jdbcTemplate.queryForList(query);
+								for(Map map : maps) {
+									int isActive = Integer.valueOf(map.get("isActive").toString());
+									if(isActive>0) {
+										allActive=true;
+										break;
+									}
+								}
+							}
+							if(checkCount==0 || (checkCount>0 && !allActive)) {
+								//tuahin zusegchiin zussen toog hadgalah
+								String updateQuery = " update bay_list_user_rel set confirmed_done_count="
+										+ " ? , done_count = 0 , is_confirmed=1 where rel_id=? ";
+								coreService.updateRecord(updateQuery, new Object[] {relUpdatedDoneCount,listUserRelId});
+								
+								//tuhain zusegchiin zussen toog tuhain listend hadgalah
+								String productDelvieryUpdateQuery = " update del_deliveryproduct_rel set done_count = ?  where id=? ";
+								coreService.updateRecord(productDelvieryUpdateQuery,
+										new Object[] {updatedDoneCount,delProductId});
+								
+								
+								String mapQuery = " select "
+													+ "warehouse_id as wareHouseId , "
+													+ "product_id as productId ,"
+													+ "delivery_id as deliveryId ,"
+													+ "product_count as productCount ,"
+													
+													+ "product_price as productPrice "
+													+ " from del_deliveryproduct_rel where id = ?";
+								Map map = jdbcTemplate.queryForMap(mapQuery,new Object[] {delProductId});
+								String wareHouseId = map.get("wareHouseId").toString();
+								String productId = map.get("productId").toString();
+								
+								int productCount = Integer.valueOf(map.get("productCount").toString());
+								double productPrice = Double.valueOf(map.get("productPrice").toString());
+								//chargeoff from wareHouse
+								WareHouseProductOutRel outRel= wareHouseService.saveAndGetWareHouseOutHistory(wareHouseId, productId, productCount, productPrice);
+								wareHouseService.chargeOffWareHouse(outRel);
+								
+								//tuhain listiin status uurchluv
+								int delProductStatus = this.getDeliveryProductStatus(delProductId).get("listResult");
+								//System.out.println("ene bol listStatus " + delProductStatus);
+								if(delProductStatus==-1) {
+									return false;
+								}
+								String delProductStatusQuery = " update del_deliveryproduct_rel set is_done = ? where id=? ";
+								jdbcTemplate.update(delProductStatusQuery,new Object[] {delProductStatus,delProductId});
+								
+								//tuhain zahialgiin zuseltiin status uurchluh
+								long deliveryId =Long.valueOf(map.get("deliveryId").toString());
+								Map<String,Integer> deliveryStatusMap =this.getDeliveryStatus(deliveryId);
+								
+								int deliveryStatus = deliveryStatusMap.get("deliveryStatus");
+								
+								if(deliveryStatus==-1) {
+									return false;
+								}
+								
+								//ene zusegchiig batlah humuusiin umnu ene zusegchiin zuseltiig batalsan bsang batalaagui bolgoj zasah heregtei
+								this.setJudgesToUnConfirmed(listUserRelId, loginedUserId);
+								
+								//zusegdsen esehiin status
+								String deliveryStatusQuery = " update del_delivery set list_status=? where id = ? ";
+								jdbcTemplate.update(deliveryStatusQuery,new Object[] {deliveryStatus,deliveryId});
+								
+								// tuahin zahialaga ter chigeere duussan eseh
+								if(deliveryStatusMap.containsKey("fullStatus")) {
+									int fullStatus = deliveryStatusMap.get("fullStatus");
+									if(fullStatus==2) {// zahialaga ter chigeere duusch baigaa yum da
+										String deliveryFullStatusQuery = " update del_delivery set del_status=? where id = ? ";
+										jdbcTemplate.update(deliveryFullStatusQuery,new Object[] {fullStatus,deliveryId});
+									}
+								}
+								else {
+									// hiigdej baigaa gsen ug
+									String deliveryFullStatusQuery = " update del_delivery set del_status=? where id = ? ";
+									jdbcTemplate.update(deliveryFullStatusQuery,new Object[] {1,deliveryId});
+									
+								}
+								
+								return true;
+							}
+							
+							coreService.updateRecord(finalUpdateQuery,new Object[] {doneCount,listUserRelId});
+							//ene zusegchiig batlah humuusiin umnu ene zusegchiin zuseltiig batalsan bsang batalaagui bolgoj zasah heregtei
+							this.setJudgesToUnConfirmed(listUserRelId, loginedUserId);
 							return true;
 						}
 					}
+					
 				}
-				
 			}
 			
 			return false;
@@ -237,13 +402,22 @@ public class SlicerService {
 	//umnu ni zussen humuusiin zuseltiig batalgaajuulsan esehiig shalgah function
 	public boolean existUnconfirmed(long listUserRelId) {
 		try {
-			String checkQuery = " select \r\n" + 
-					"	count(confirm_id)\r\n" + 
-					"	from bay_list_user_rel_confirm where  is_confirmed=0 and list_user_rel_id ? ";
-			long countResult = coreService.getCountingQueryResult(checkQuery, new Object[] {listUserRelId});
+			String doingCountQuery = "select done_count from bay_list_user_rel where rel_id =?  ";
+			int doingCount = jdbcTemplate.queryForObject(doingCountQuery,
+					new Object[] {listUserRelId},Integer.class);
 			
-			boolean result = countResult==0 ? false : true;
-			return result;
+			if(doingCount>0) {
+				String checkQuery = " select \r\n" + 
+						"	count(confirm_id)\r\n" + 
+						"	from bay_list_user_rel_confirm where  is_confirmed=0 and list_user_rel_id = ? ";
+				long countResult = coreService.getCountingQueryResult(checkQuery, new Object[] {listUserRelId});
+				boolean result = countResult==0 ? false : true;
+				return result;
+			}
+			else {
+				return false;
+			}
+			
 		}
 		catch(Exception e) {
 			e.printStackTrace();
@@ -257,16 +431,16 @@ public class SlicerService {
 	 * @author Byerikbol Timur 
 	 * date  :  2019-03-04 Baybesik
 	 * @param userId tuhain zusegchiin id 
-	 * @param relId tuahin zahialga listiin holboosiin objectiin id  
+	 * @param delProductId tuahin zahialga listiin holboosiin objectiin id  
 	 * @return true  herev aldaa uusvel false 
 	 * 
 	 * @throws any type of exception    
 	 */
 	boolean result = true;
-	public boolean takeListToUser(long userId,long delProductId) {
+	public boolean  takeListToUser(long userId,long delProductId) {
 		try {
 			String checkCountQuery = " select count(rel_id) from bay_list_user_rel where "
-					+ " user_id = ? ,  del_product_id = ?";
+					+ " user_id = ? and del_product_id = ?";
 			long count = coreService.getCountingQueryResult(checkCountQuery, new Object[] {userId,delProductId});
 			
 			
@@ -278,7 +452,9 @@ public class SlicerService {
 							//bagiin busad gishuudiin medeelel avch bna
 							String confirmQuery = " select  "
 														+ " user_id as userId   "
-														+ " from bay_list_user_rel where del_product_id = ? ";  
+														+ " from bay_list_user_rel where del_product_id = ? "
+														+ " and user_id != ? and is_active = 1";
+							
 							//uuriiguu tuhain ajliig hiiheer burtgej bna
 							ListUserRel newListUserRel = new ListUserRel();
 							newListUserRel.setUserId(String.valueOf(userId));
@@ -286,24 +462,29 @@ public class SlicerService {
 							em.persist(newListUserRel);
 							
 							List confirmUsers = jdbcTemplate.queryForList(confirmQuery,
-										new Object[] {delProductId});
+										new Object[] {delProductId,userId});
+							
 							
 							if(confirmUsers.size()>0) {
 								for (int k = 0;k<confirmUsers.size();k++) {
 									Map<String,Object> user = (Map)confirmUsers.get(k);
-									String userId = user.get("userId").toString();
-									if(userId!=null && !userId.isEmpty()) {
+									String cUserId = user.get("userId").toString();
+									if(cUserId!=null && !cUserId.isEmpty()) {
 										//ireeduid ene hereglegch list zuseh bol edgeer zusegchid batlah yostoi
-										String checkerQuery = " select count(cofirm_id) from bay_list_user_rel_confirm "
-												+ "	where user_id = ? and list_user_id = ?";
-										Object [] params = {userId,newListUserRel.getRelId()};
+										String checkerQuery = " select count(confirm_id) from bay_list_user_rel_confirm "
+												+ "	where user_id = ? and list_user_rel_id = ?";
+										Object [] params = {cUserId,newListUserRel.getRelId()};
 										long countResult = coreService.getCountingQueryResult(checkerQuery, params);
 										if(countResult==0) {
 											ListUserRelConfirm newConfirmer= new ListUserRelConfirm();
-											newConfirmer.setUserId(userId);
+											newConfirmer.setUserId(cUserId);
 											newConfirmer.setListUserRelId(String.valueOf(newListUserRel.getRelId()));
 											
 											em.persist(newConfirmer);
+											
+											// busad bagiin gishuudiin bas batalgaajuulagch 
+											//long delProductId, long currentListUserRelId , long userId
+											mapTeamUsersAsConfirmUsers(delProductId,newListUserRel.getRelId(),userId);
 											
 										}
 									}
@@ -321,12 +502,39 @@ public class SlicerService {
 
 			}
 			if(count>0) {
+				String checkerQuery  = " "
+						+ " select "
+						+ " is_confirmed as isConfirmed ,"
+						+ " rel_id as listUserRelId ,"
+						+ " is_active as isActive ,"
+						+ " confirmed_done_count as confirmedDoneCount from bay_list_user_rel where user_id=? and del_product_id = ? ";
+				
+				Map map = jdbcTemplate.queryForMap(checkerQuery, new Object[] {userId,delProductId});
+				int confirmedDoneCount = Integer.valueOf(map.get("confirmedDoneCount").toString());
+				//int isConfirmed = Integer.valueOf(map.get("isConfirmed").toString());
+				long listUserRelId = Long.valueOf(map.get("listUserRelId").toString());
+				
+				//System.out.println("ene heseg dr l ajilahgu bna isConfirmed : "+isConfirmed+" confirmedDoneCount : "+confirmedDoneCount+" " );
+				// herev ene zusegch umnu zuselt hiisen ba tern busad zusegchideer batalgaajij
+				// aguulahaas hasalt hiisen bol zuer idevhigui bolno
+				if(confirmedDoneCount > 0) {
+					int isActive = Integer.valueOf(map.get("isActive").toString());
+					int settingActive = isActive==1 ? 0 : 1;
+					String updateQuery = " update bay_list_user_rel set is_active = ? where rel_id = ? ";
+					coreService.updateRecord(updateQuery, new Object[] {settingActive,listUserRelId});
+					return result;
+				}
+				
+				//long userId,long delProductId
+				String conditionalDeleteQuery = " delete from bay_list_user_rel_confirm where list_user_rel_id in \r\n" + 
+				
+						" ( select rel_id from bay_list_user_rel where del_product_id = "+delProductId+" ) and user_id = ?";
+				coreService.deleteRecord(conditionalDeleteQuery, new Object[] {userId});
+				
 				String deleteQuery = " delete from bay_list_user_rel where " + 
-										" user_id = ? ,  del_product_id = ?";
+										" user_id = ? and  del_product_id = ?";
 				coreService.updateRecord(deleteQuery,new Object[] {userId,delProductId});
 			}
-			
-			
 			
 			return result;
 		}
@@ -339,7 +547,7 @@ public class SlicerService {
 	/**
 	 * zushed belen bolson listuudiin jagsaaltiig ajilchidiin 
 	 * tsonhond avah { shine ajil bh yum bol daraalalaar zovhon negiig avna 
-	 * ajiliin status n dStatus gsen filtereer avna }
+	 * ajiliin status n listStatus gsen filtereer avna }
 	 * @author Byerikbol Timur 
 	 * date  :  2019-03-04 Baybesik
 	 * @param ctx  bootstrap vue jsiin grid component json object  
@@ -349,29 +557,63 @@ public class SlicerService {
 	 */
 	public OrderListDTO getOrderList(String ctx) {
 		try {
+			User loginedUser = coreService.getLoginedUser();
 			JSONObject ctxObj = new JSONObject(ctx);
 			int perPage = ctxObj.getInt("perPage");
 			int currentPage = ctxObj.getInt("currentPage");
 			int beginPage = (currentPage-1)*perPage;
+			
 			int delStatus = ctxObj.getInt("delStatus");
-			 
+			String statusString=null;
+			if(delStatus!=-1) {
+				 statusString= delStatus==0 || delStatus==1 ? 
+							 "(0,1)" : "(2)";
+			}
+			
+			else {
+				statusString="(0,1)";
+			}
+			
 			
 			//System.out.println(beginPage + " " +perPage);
 			String selectQuery = 
 					"   select \r\n" + 
 					"	d.id as deliveryId , \r\n" + 
-					"	d.is_loan as isLoan ,\r\n" + 
+					
 					"	d.user_id as userId ,\r\n" + 
+					"	d.del_status as delStatus ,\r\n" + 
 					"   d.total_cost as totalProductPrice , \r\n" + 
 					"   d.order_number as orderNumber , \r\n" + 
 					"   date_format(d.created_date,'%Y-%m-%d %H:%i') as orderDate , \r\n" + 
+					"	w.waiting_reason as waitingReason ,\r\n" + 
 					"	d.total_cash as totalCash ,\r\n" + 
 					"	(select count(*) from del_deliveryproduct_rel where delivery_id=d.id) as listCount,\r\n" + 	
 					"	CONCAT_WS('-',u.lastname,u.lastname,u.phonenumber) as userInfo  ";
 			 
 			String query = " from del_delivery d \r\n" + 
-								" left join banqtechcore_user u on d.user_id = u.id where del_status = "+delStatus+" ";
+								" left join banqtechcore_user u on d.user_id = u.id " +
+								" left join del_deliveryproduct_rel pr on d.id = pr.delivery_id\r\n" + 
+								" left join bay_del_waiting w on d.id = w.delivery_id \r\n" +
+								" left join bay_list_user_rel ur on pr.id = ur.del_product_id "
+								+ "where list_status in "+statusString+" ";
+			
 			 
+			
+			String waitinQuery = " and d.is_waiting=0";
+			if(delStatus==-1) {
+				waitinQuery = " and d.is_waiting=1";
+			}
+			query = query+waitinQuery;
+			
+			String userFilter = null;
+			if(delStatus==1 || delStatus==2) {
+				
+				userFilter=" and ur.user_id= "+loginedUser.getId()+"";
+			}
+			if(userFilter!=null) {
+				query = query+userFilter;
+			}
+			
 			String filter=ctxObj.getString("filter");
 			String filterQuery = null;
 			if(!filter.trim().isEmpty()) {
@@ -411,13 +653,17 @@ public class SlicerService {
 			
 			query =selectQuery+ query+ groupQuery + orderQuery;
 			String countQuery = "select count(*) from ("+query+") t";
-			long recordCount = coreService.getCountingQueryResult(countQuery, null);
+		
+			long recordCount = delStatus> 0 ? coreService.getCountingQueryResult(countQuery, null) : 1;
 			
-			String recordQuery = delStatus==0 ? query+" limit 1" :query+" limit ? , ?"; 	
+			String recordQuery = delStatus==0  ? query+" limit 1" :query+" limit ? , ?"; 
+		
+			//System.out.println(recordQuery);
+			
 			//System.out.println(recordQuery);
 			String rowMapperClassPath = "com.banqtech.dto.core.DeliveryDTO";
 			Object [] params = null;
-			if(delStatus>0) {
+			if(delStatus!=0) {
 				params = new Object[]{beginPage,perPage};
 			}
 		
@@ -429,44 +675,452 @@ public class SlicerService {
 			BanqtechClassLoader loader = new BanqtechClassLoader();
 	        final String  delListQuery = loader.getCommonKendoGridQuery("com.banqtech.query.bay.BackendMainQuery",
 	    				"delListQuery");
+	        final String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
+	        final String delListUserQuery =loader.getCommonKendoGridQuery("com.banqtech.query.bay.BackendMainQuery",
+    				"delListUserQuery");
+	        
+	        final String myJudgesQuery = loader.getCommonKendoGridQuery("com.banqtech.query.bay.BackendMainQuery",
+    				"myJudgesQuery");
+	        final String myConfirmationsQuery = loader.getCommonKendoGridQuery("com.banqtech.query.bay.BackendMainQuery",
+    				"myConfirmationsQuery");
+	        
 			Consumer<DeliveryDTO> consumer = deliveryDTO -> {
-				
 				List<DeliveryProductDTO> deliveryProducts
 					=(List<DeliveryProductDTO>)coreService.findAll(delListQuery,new Object[] {
 								deliveryDTO.getDeliveryId()
 					}, deliveryProductClassPath);
 				
-		
+				//listiig zuseheer avsan zusegchidiig settelj bna 
+				deliveryProducts.parallelStream().forEach(list->{
+					List<ListUserDTO> listUsers = (List<ListUserDTO>)coreService.findAll(delListUserQuery, 
+							new Object[] {list.getRelId()}, listUserDTOPath);
+					list.setListUsers(listUsers);
+					
+				});
+				
 				//zahialgiin list g setelj baigaa heseg
-				deliveryDTO.setDeliveryProducts(deliveryProducts);
+				if(delStatus>0) {
+					List<DeliveryProductDTO> filteredProducts = new ArrayList<DeliveryProductDTO>();
+					deliveryProducts.stream().forEach(p->{
+						
+						p.getListUsers().stream().forEach(u->{
+							if(u.getUserId()==loginedUser.getId()) {
+								filteredProducts.add(p);
+							}
+						});
+					});
+					deliveryDTO.setDeliveryProducts(filteredProducts);
+					
+					
+				}
+				else {
+					
+					deliveryDTO.setDeliveryProducts(deliveryProducts);
+				}
+				if(delStatus==1 || delStatus==2) {
+					//nevtersen hereglegchiig batlah humuusiig setelj bna 
+					deliveryProducts.parallelStream().forEach(list->{
+						//zusegdeed batalagdaagui list baih yum bol batalgaajuulah /judges/ humuusiig setleh		
+						long currentListId = list.getRelId();
+						String countCheckQuery = " select count(rel_id) from bay_list_user_rel where "
+								+ " done_count>0 and is_confirmed=0 and user_id = ? and del_product_id= ?";
+						long checkCount = coreService.getCountingQueryResult(countCheckQuery,
+								new Object[] {loginedUser.getId(),list.getRelId()});
+						if(checkCount>0) {
+							String unconfirmedDoneCountQuery = " select done_count from bay_list_user_rel where " + 
+																	" is_confirmed=0 and user_id = ? and del_product_id= ?";
+							
+							int myUnconfirmedCount = jdbcTemplate.queryForObject(unconfirmedDoneCountQuery,
+									new Object[] {loginedUser.getId(),list.getRelId()},
+									Integer.class);
+							list.setMyUnconfirmedCount(myUnconfirmedCount);
+							
+							List<ListUserDTO> listUsers = (List<ListUserDTO>)coreService.findAll(myJudgesQuery, 
+									new Object[] {loginedUser.getId(),currentListId}, listUserDTOPath);
+							list.setMyJudges(listUsers);
+						}
+						//nevtersen hereglegchiin batlah humuusiig setelj bna
+						List<ListUserDTO> listUsers = (List<ListUserDTO>)coreService.findAll(myConfirmationsQuery, 
+								new Object[] {loginedUser.getId(),list.getRelId()},listUserDTOPath);
+						list.setMyConfirmations(listUsers);
+					});
+					
+					
+				} 
+				//edgeer ajluudad bugded n nemelt ajiliig n ugch bna 
+				deliveryProducts = workService.setDelproductWorks(deliveryProducts);
 			};
 			// ene heseg dr paraalllel stream ashiglah heregtei
 			orderList.parallelStream().forEach(consumer);
-			
 			GridDataDTO gridData = new GridDataDTO(orderList, recordCount);
 			OrderListDTO orderListDTO = new OrderListDTO(0, 0, 0, gridData);
 			return orderListDTO;
 		}
 		catch(Exception e) {
+			e.printStackTrace();
 			logger.error("ajilchidiin tsonhond listiin jagsaalt avah uyed aldaa garlaa "+e.getMessage());
 			return null;
 		}
 		
+	}	
+	
+	public Map<String,Integer> getDeliveryStatus(long deliveryId) {
+		Map<String , Integer> resultMap=null;
+		try {
+			resultMap = new HashMap<String,Integer>();
+			String productQuery = " select id as delProductId from del_deliveryproduct_rel where delivery_id = ? ";
+			List<Map<String,Object>> delProducts = jdbcTemplate.queryForList(productQuery,new Object[] {deliveryId});
+			
+			
+			
+			List<Map<String,Integer>> results = new ArrayList();
+			
+			for(Map map:delProducts) {
+				long delProductId =Long.valueOf(map.get("delProductId").toString());
+				Map lMap = this.getDeliveryProductStatus(delProductId);
+				results.add(lMap);
+			}
+			
+			
+			int newCount=results.parallelStream().filter(doneMap->doneMap.get("listResult")==0)
+					.collect(Collectors.toList()).size();
+			
+			int inProgressCount=results.parallelStream().filter(doneMap->doneMap.get("listResult")==1)
+									.collect(Collectors.toList()).size();
+			int completedCount=results.parallelStream().filter(doneMap->doneMap.get("listResult")==2)
+					.collect(Collectors.toList()).size();
+			
+			
+				
+			if(newCount==results.size()) {//ter chigeeree shine bga
+				System.out.println("==ter chigeere shine baigaa==");
+				resultMap.put("deliveryStatus",0);
+				return resultMap;
+			}
+			if(inProgressCount==results.size()) {//ter chigeeree hiigdej baigaa bga
+				System.out.println("==ter chigeere hiigdej baigaa==");
+				resultMap.put("deliveryStatus",1);
+				return resultMap;
+			}
+			if(completedCount==results.size()) {//te chigeeree  duussan
+				System.out.println("==ter chigeere duussan==");
+				resultMap.put("deliveryStatus",2);
+				
+				int fullCount = results.parallelStream().filter(doneMap->doneMap.containsKey("fullStatus") &&
+							doneMap.get("fullStatus")==2
+						)
+						.collect(Collectors.toList()).size();
+				if(completedCount==fullCount)
+					resultMap.put("fullStatus", 2);
+				System.out.println( " resultMap " +new Gson().toJson(resultMap));
+				return resultMap;
+			}	
+			//shuud hiugdej baigaa
+			
+			if(inProgressCount>0 || completedCount>0) {//ymar negen bdlaar hiigdej baigaa 
+				resultMap.put("deliveryStatus",1);
+			}
+			//System.out.println( " resultMap " +new Gson().toJson(resultMap));
+			return resultMap;
+			
+		}
+		catch(Exception e) {
+			resultMap = new HashMap<String,Integer>();
+			e.printStackTrace();
+			resultMap.put("deliveryStatus", -1);
+			
+			return resultMap;
+		}
 	}
 	
+	public Map<String,Integer> getDeliveryProductStatus(long delProductId) {
+		Map<String,Integer> mapResult = null;
+		try {
+			
+			mapResult = new HashMap<String,Integer>();
+			String doneAndCountQuery = " select done_count as doneCount , product_count as "
+					+ " productCount from del_deliveryproduct_rel where id = ? ";
+			Map map = jdbcTemplate.queryForMap(doneAndCountQuery, new Object[] {delProductId});
+			Integer doneCount = Integer.valueOf(map.get("doneCount").toString());
+			Integer productCount = Integer.valueOf(map.get("productCount").toString());
+			if(doneCount==0) {
+				mapResult.put("listResult", 0);
+			}
+			if(doneCount>0) {
+				if(doneCount==productCount) {
+					String listWorkQuery = " select work_id as workId from bay_delproduct_rel_work where rel_id = ? ";
+					List<Map<String,Object>> listWorks = jdbcTemplate.queryForList(listWorkQuery,new Object[] {delProductId});
+					for (Map dbMap : listWorks) {
+						long workId = Long.valueOf(dbMap.get("workId").toString());
+						int workResult = this.getListWorkStatus(workId);
+						
+						if(workResult<2) {
+							mapResult.put("workResult",workResult);
+							break;
+						}
+						
+						
+					}
+					// herev ajil ok bol
+					if(!mapResult.containsKey("workResult")) {
+						mapResult.put("workResult",2);
+					}
+					
+					String listDetailQuery = " select id as detailId from bay_delproduct_rel_detail where rel_id = ? ";
+					List<Map<String,Object>> listDetails = jdbcTemplate.queryForList(listDetailQuery,new Object[] {delProductId});
+					
+					for (Map dbMap : listDetails) {
+						long detailId = Long.valueOf(dbMap.get("detailId").toString());
+						int pvhResult = this.getDeliveryListPvhStatus(detailId);
+						if(pvhResult<2) {
+							
+							mapResult.put("pvhResult", pvhResult);
+							break;
+						}
+					}
+					if(!mapResult.containsKey("pvhResult")) {
+						mapResult.put("pvhResult", 2);
+					}
+					
+					if(mapResult.get("workResult")==2) {
+						mapResult.put("listResult", 2);
+					}
+					else{
+						mapResult.put("listResult", 1);
+					}
+					if(mapResult.get("workResult")==2 && mapResult.get("pvhResult")==2) {
+						mapResult.put("fullStatus", 2);
+					}
+					return mapResult;
+				}
+				
+				mapResult.put("listResult", 1);
+				return mapResult;
+			}
+			
+			
+			mapResult.put("listResult", 0);
+			return mapResult;
+		}
+		catch(Exception e) {
+			mapResult = new HashMap<String,Integer>();
+			logger.error("zahialsan listiin statusiig olhod aldaa garlaa "+e.getMessage());
+			e.printStackTrace();
+			System.err.println("LIST status oloh uyed aldaa garlaa");
+			mapResult.put("listResult",-1);
+			return mapResult;
+		}
+		
+	}
+	public int getListWorkStatus(long workId) {
+		try {
+			String doneAndCountQuery = " select work_count as workCount , done_work_count as "
+					+ " doneWorkCount from bay_delproduct_rel_work where work_id = ? ";
+			
+			Map map = jdbcTemplate.queryForMap(doneAndCountQuery, new Object[] {workId});
+			
+			Integer doneWorkCount = Integer.valueOf(map.get("doneWorkCount").toString());
+			Integer workCount = Integer.valueOf(map.get("workCount").toString());
+			if(doneWorkCount==0) {
+				return 0;
+			}
+			if(doneWorkCount>0) {
+				if(doneWorkCount==workCount) {
+					return 2;
+				}
+				return 1;
+			}
+			System.err.println("WORK status oloh uyed aldaa garlaa");
+			return -1;
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			logger.error("zahialgiin listiin hiigdej ajluudiin status oloh uyed aldaa garlaa");
+			return -1;
+		}
+	}
 	
+	public int getDeliveryListPvhStatus(long detailId) {
+		try {
+			String doneAndCountQuery = " select done_count as doneCount , product_count as "
+					+ " productCount from bay_delproduct_rel_detail where id = ? ";
+			Map map = jdbcTemplate.queryForMap(doneAndCountQuery, new Object[] {detailId});
+			
+			Integer doneCount = Integer.valueOf(map.get("doneCount").toString());
+			Integer productCount = Integer.valueOf(map.get("productCount").toString());
+			
+			//System.out.println("pvhDoneCount "+doneCount);
+			//System.out.println("pvhProductCount "+productCount);
+			
+			if(doneCount==0) {
+				return 0;
+			}
+			if(doneCount>0) {
+				if(doneCount==productCount) {
+					return 2;
+				}
+				return 1;
+			}
+			System.err.println("PVH status oloh uyed aldaa garlaa");
+			return -1;
+		}
+		catch(Exception e) {
+			logger.error("zahialsan listiin pvhgiin statusiin oloh uyed aldaa garlaa "+e.getMessage());
+			e.printStackTrace();
+			return -1;
+		}
+	}
 	
+	public boolean mapTeamUsersAsConfirmUsers(long delProductId, long currentListUserRelId , long userId) {
+		try {
+			String otherUsersOfCurrentListQuery = " select \r\n" + 
+					"	rel_id as relId \r\n" + 
+					"	\r\n" + 
+					"	from bay_list_user_rel where del_product_id = ? and rel_id != ?";
+			
+			List<Map<String,Object>> otherTeamMembers = coreService.getNativeList(otherUsersOfCurrentListQuery,
+					new Object[] {delProductId,currentListUserRelId});
+			
+			otherTeamMembers.parallelStream().forEach(map->{
+				long otherListUserId = Long.valueOf(map.get("relId").toString());
+				String checkerQuery = " select count(confirm_id) from bay_list_user_rel_confirm "
+						+ "	where user_id = ? and list_user_rel_id = ?";
+				Object [] params = {userId,otherListUserId};
+				long countResult = coreService.getCountingQueryResult(checkerQuery, params);
+				if(countResult==0) {
+					ListUserRelConfirm newConfirmer= new ListUserRelConfirm();
+					newConfirmer.setUserId(String.valueOf(userId));
+					newConfirmer.setListUserRelId(String.valueOf(otherListUserId));
+					coreService.saveObject(newConfirmer);
+				}
+			});
+			return true;
+			
+
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return false;
+		}
+	}
 	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
+	public boolean setJudgesToUnConfirmed(long listUserRelId , long loginedUserId) {
+		try {
+			String judgesQuery = " 	select user_id as userId from bay_list_user_rel_confirm \r\n" + 
+					"			where list_user_rel_id = ? and user_id != ? and is_confirmed=1 ";
+			
+			List<Map<String,Object>> judges = jdbcTemplate.queryForList(judgesQuery , new Object[] {listUserRelId,loginedUserId});
+			String updateQuery = " update bay_list_user_rel_confirm set is_confirmed=0 where user_id =? ";
+			for(Map map:judges) {
+				long userId = Long.valueOf(map.get("userId").toString());
+				jdbcTemplate.update(updateQuery,new Object[] {userId});
+			}
+			return true;
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return false;
+		}
+	}
+	 /**
+	  * @author Byerikbol
+	  * date 2020 - 03 - 14
+	  * tuhain zusegdsen zuseltiig batalsan bagiin  busad gishuuded hamt zusseneer 
+	  * toogiin oruulah
+	  * @param doneCount zussen too
+	 
+	  * @delProductId tuhain zahialgiin zusegdsen listiin id  
+	  
+	  * @version 1.0
+	  * @exception ymarch turliin exception barih ba shuud false butsaana aldaag hevlene 
+	  * @Return true
+	  * 
+	  * */ 
+	public boolean addDoneCountToConfirmedUsers(int doneCount ,long userId,long delProductId) {
+		try {
+			
+			
+			String memberQuery = " select \r\n" + 
+					"rel_id as listUserId \r\n" + 
+					"from bay_list_user_rel \r\n" + 
+					"	where\r\n" + 
+					"	del_product_id = ?\r\n" + 
+					"	and user_id!=? ";
+			List<Map<String,Object>> members = 
+					jdbcTemplate.queryForList(memberQuery,new Object[] {delProductId,userId});
+			members.parallelStream().forEach(member ->{
+				long listUserRelId = Long.valueOf(member.get("listUserId").toString());
+				String currentConfirmedDoneCountQuery = " select confirmed_done_count from bay_list_user_rel where rel_id = ? ";
+				
+				int currentConfirmedDoneCount = jdbcTemplate.queryForObject(currentConfirmedDoneCountQuery,
+						new Object[] {listUserRelId} ,Integer.class);
+				int updateConfirmedDoneCount = currentConfirmedDoneCount+doneCount;
+				
+				String updateQuery = " update bay_list_user_rel set confirmed_done_count="
+						+ " ? where rel_id = ?";
+				jdbcTemplate.update(updateQuery,new Object[] {updateConfirmedDoneCount,listUserRelId});
+				
+			});
+			
+			return true;
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return false;
+		}
+		
+	}
+	boolean waitingResult=false;		
+	public boolean setOrderToWaitingMode(long deliveryId,int isWait,String waitingReason) {
+		try {
+			long loginedUserId = coreService.getLoginedUser().getId();
+			boolean validate = isWait==1 ?
+					waitingReason==null || waitingReason.isEmpty() ? false : true 
+					: true;
+			
+			if(validate) {
+				transactionTemplate.execute(new TransactionCallbackWithoutResult() {
+					@Override
+					protected void doInTransactionWithoutResult(TransactionStatus status) {
+						try {
+							jdbcTemplate.update("delete from bay_del_waiting where delivery_id=?",new Object[] {deliveryId});
+							
+							String insertLoanOutQuery = "insert into "
+									+ "	bay_del_waiting"
+									+ "(waiting_reason,"
+									+ "delivery_id,"
+									+ "user_id,"
+									+ "is_wait)"
+									
+									+ " values ( "
+										+ ":waitingReason,"
+										+ ":deliveryId,"
+										+ ":userId,"
+										+ ":isWait )";
+							SqlParameterSource sqlParams = new MapSqlParameterSource()
+							.addValue("waitingReason",waitingReason)
+							.addValue("deliveryId",deliveryId)
+							.addValue("userId",loginedUserId)
+							.addValue("isWait",isWait);
+							namedJdbcTemplate.update(insertLoanOutQuery,sqlParams);
+							jdbcTemplate.update("update del_delivery set is_waiting=? where id=?",new Object[] {isWait,deliveryId});
+							waitingResult=true;
+						}
+						catch(Exception e) {
+							e.printStackTrace();
+							status.setRollbackOnly();
+						}
+					}
+				});
+				
+				
+			}
+			return waitingResult;
+			
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return waitingResult;
+		}
+	}	
 }

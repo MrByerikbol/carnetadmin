@@ -21,6 +21,9 @@ public class DelProductWork {
 	private int workCount;
 	private double totalWorkPrice;
 	private double workPrice;
+	private int doneWorkCount ;
+	private int workStatus; 
+	
 	DeliveryProductRel delProduct;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -75,6 +78,20 @@ public class DelProductWork {
 	}
 	public void setWorkPrice(double workPrice) {
 		this.workPrice = workPrice;
+	}
+	@Column(name="done_work_count")
+	public int getDoneWorkCount() {
+		return doneWorkCount;
+	}
+	public void setDoneWorkCount(int doneWorkCount) {
+		this.doneWorkCount = doneWorkCount;
+	}
+	@Column(name="work_status")
+	public int getWorkStatus() {
+		return workStatus;
+	}
+	public void setWorkStatus(int workStatus) {
+		this.workStatus = workStatus;
 	}
 	
 }
