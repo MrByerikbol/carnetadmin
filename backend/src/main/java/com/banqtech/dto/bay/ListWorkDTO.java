@@ -19,8 +19,9 @@ public class ListWorkDTO implements Serializable{
 	private long listWorkPriceId;
 	private int workCount;
 	private double totalWorkPrice;
-	private int workDoneCount ;
+	private int doneWorkCount ;
 	private int workStatus;
+	private String workName;
 	
 	//ene ajliig avsan humuus
 	List<ListUserDTO> listUsers;
@@ -28,8 +29,9 @@ public class ListWorkDTO implements Serializable{
 	List<ListUserDTO> myConfirmations;
 	//nevtersen hereglegchiin uildeliig batlah yostoi humuus
 	List<ListUserDTO> myJudges;
+	private int myUnconfirmedCount ;
 	private static Logger logger = LogManager.getLogger(ListWorkDTO.class);
-	
+	public ListWorkDTO() {}
 	public ListWorkDTO(long workId, long relId, long listWorkPriceId, int workCount, double totalWorkPrice) {
 		super();
 		this.workId = workId;
@@ -80,11 +82,18 @@ public class ListWorkDTO implements Serializable{
 	public void setTotalWorkPrice(double totalWorkPrice) {
 		this.totalWorkPrice = totalWorkPrice;
 	}
-	public int getWorkDoneCount() {
-		return workDoneCount;
+	
+	public int getDoneWorkCount() {
+		return doneWorkCount;
 	}
-	public void setWorkDoneCount(int workDoneCount) {
-		this.workDoneCount = workDoneCount;
+	public void setDoneWorkCount(int doneWorkCount) {
+		this.doneWorkCount = doneWorkCount;
+	}
+	public static Logger getLogger() {
+		return logger;
+	}
+	public static void setLogger(Logger logger) {
+		ListWorkDTO.logger = logger;
 	}
 	public int getWorkStatus() {
 		return workStatus;
@@ -109,6 +118,18 @@ public class ListWorkDTO implements Serializable{
 	}
 	public void setMyJudges(List<ListUserDTO> myJudges) {
 		this.myJudges = myJudges;
+	}
+	public String getWorkName() {
+		return workName;
+	}
+	public void setWorkName(String workName) {
+		this.workName = workName;
+	}
+	public int getMyUnconfirmedCount() {
+		return myUnconfirmedCount;
+	}
+	public void setMyUnconfirmedCount(int myUnconfirmedCount) {
+		this.myUnconfirmedCount = myUnconfirmedCount;
 	}
 	
 	

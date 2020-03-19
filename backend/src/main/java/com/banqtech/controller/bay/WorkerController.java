@@ -32,60 +32,63 @@ public class WorkerController {
 	  * @Return 'success'
 	  * 
 	  * */
-	@RequestMapping(value="/getlist",method=RequestMethod.POST)
+	@RequestMapping(value="/getlistwork",method=RequestMethod.POST)
 	public @ResponseBody String getDelListWorkToLoginedUser(@RequestBody String rJson) {
 		 
 		 try {
 			 User loginedUser =coreService.getLoginedUser();
 			 JSONObject obj = new JSONObject(rJson);
-			 String flag = obj.getString("type");
-			 long itemId = obj.getLong("itemId");
-			 if(flag.equals("one")) {
-				 String mainCheckerQuery =  " select \r\n" + 
-				 		"	count(rel_id) from bay_list_user_rel \r\n" + 
-				 		"where \r\n" + 
-				 		"	rel_id in (\r\n" + 
-				 		"		select list_user_rel_id from bay_list_user_rel_confirm where user_id = "+loginedUser.getId()+" \r\n" + 
-				 		"	)\r\n" + 
-				 		"	and del_product_id = ? \r\n" + 
-				 		"	and is_active=1 \r\n" + 
-				 		"	and is_confirmed = 0 \r\n" + 
-				 		"	and done_count >0 \r\n" + 
-				 		"	and user_id !="+loginedUser.getId()+"  ";
-				 // herev batlah humuus n baival 
-				 long mainCheckCount = coreService.getCountingQueryResult(mainCheckerQuery, new Object[] {itemId});
-				 // uuruu bataluulah shaardlagatai baival bas bagaas garch bolohgui
-				 String haveJudgeQuery = " select \r\n" + 
-				 		"	count(rel_id)\r\n" + 
-				 		"	from\r\n" + 
-				 		"	bay_list_user_rel \r\n" + 
-				 		"	where \r\n" + 
-				 		"		is_confirmed=0 \r\n" + 
-				 		"		and done_count >0 \r\n" + 
-				 		"		and user_id= ?\r\n" + 
-				 		"		and del_product_id=?\r\n";
-				 
-				 long unconfirmedJudgeCount = coreService.getCountingQueryResult(haveJudgeQuery, 
-						 new Object[] {loginedUser.getId(),itemId});
-				 
-				 
-				 
-				 if(mainCheckCount>0 || unconfirmedJudgeCount>0) {
+			
+			 long workId = obj.getLong("workId");
+			
+			 String mainCheckerQuery =  " select \r\n" + 
+			 		"	count(work_user_rel_id) from bay_work_user_rel \r\n" +
 					 
-					 return "error";
-				 }
-				 boolean takingResult=workerService.takeListToUser(loginedUser.getId()
-						 , itemId);
-				 return takingResult ? "success" : "error";
+			 		"where \r\n" + 
+			 		"	work_user_rel_id in (\r\n" + 
+			 		"		select work_user_rel_id from bay_work_user_rel_confirm where user_id = "+loginedUser.getId()+" \r\n" + 
+			 		"	)\r\n" + 
+			 		
+			 		"	and work_id = ? \r\n" + 
+			 		"	and is_active=1 \r\n" + 
+			 		"	and is_confirmed = 0 \r\n" + 
+			 		"	and done_work_count >0 \r\n" +
+			 		
+			 		"	and user_id !="+loginedUser.getId()+"  ";
+			 
+			 // herev batlah humuus n baival 
+			 long mainCheckCount = coreService.getCountingQueryResult(mainCheckerQuery, new Object[] {workId});
+			 
+			 // uuruu bataluulah shaardlagatai baival bas bagaas garch bolohgui
+			 String haveJudgeQuery = " select \r\n" + 
+			 		"	count(work_user_rel_id)\r\n" +
+					 
+			 		"	from\r\n" + 
+			 		"	bay_work_user_rel \r\n" + 
+			 		"	where \r\n" + 
+			 		"		is_confirmed=0 \r\n" + 
+			 		"		and done_work_count >0 \r\n" + 
+			 		"		and user_id= ?\r\n" + 
+			 		"		and work_id=?\r\n";
+			 
+			 long unconfirmedJudgeCount = coreService.getCountingQueryResult(haveJudgeQuery, 
+					 new Object[] {loginedUser.getId(),workId});
+			 
+			 
+			 
+			 if(mainCheckCount>0 || unconfirmedJudgeCount>0) {
+				 
+				 return "error";
 			 }
-
-			 return "mainError";
+			 
+			 boolean takingResult=workerService.takeWorkToUser(loginedUser.getId()
+					 , workId);
+			 return takingResult ? "success" : "error";
 		 }
 		 catch(Exception e) {
 			 e.printStackTrace();
-			 logger.error("list zuseltiin ajliig "
+			 logger.error("list iin nemelt ajliig "
 			 		+ " uurtuu avah uyed aldaa garlaa  "+ e.getMessage());
-			 
 			 return "error";
 		 } 
 	}
@@ -97,11 +100,11 @@ public class WorkerController {
 			 //System.out.println(rJson);
 			 User loginedUser =coreService.getLoginedUser();
 			 JSONObject obj = new JSONObject(rJson);
-			 long delProductId = obj.getLong("delProductId");
-			 int doneCount = obj.getInt("doneCount");
+			 long workId = obj.getLong("workId");
+			 int doneWorkCount = obj.getInt("doneWorkCount");
 			 Long loginedUserId = loginedUser.getId();
 			 
-			 boolean result =workerService.saveDoneCount(delProductId, doneCount,loginedUserId);
+			 boolean result =workerService.saveDoneWorkCount(workId, doneWorkCount,loginedUserId);
 			 return result ? "success" : "error";
 		 }
 		 catch(Exception e) {
@@ -119,9 +122,9 @@ public class WorkerController {
 		 try {
 			 //System.out.println(rJson);
 			 JSONObject obj = new JSONObject(rJson);
-			 long confirmId = obj.getLong("confirmId");
-			 if(confirmId>0) {
-				 boolean result = workerService.confirmDoneAndChargeOff(confirmId);
+			 long workConfirmId = obj.getLong("workConfirmId");
+			 if(workConfirmId>0) {
+				 boolean result = workerService.confirmDoneAndChargeOff(workConfirmId);
 				 //System.out.println("confirm result "+result);
 				 return result ? "success" : "error";
 				 

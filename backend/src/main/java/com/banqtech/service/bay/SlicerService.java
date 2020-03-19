@@ -594,10 +594,13 @@ public class SlicerService {
 								" left join banqtechcore_user u on d.user_id = u.id " +
 								" left join del_deliveryproduct_rel pr on d.id = pr.delivery_id\r\n" + 
 								" left join bay_del_waiting w on d.id = w.delivery_id \r\n" +
-								" left join bay_list_user_rel ur on pr.id = ur.del_product_id "
+								" left join bay_list_user_rel ur on pr.id = ur.del_product_id "+
+								" left join bay_delproduct_rel_work wk on pr.id = wk.rel_id " +
+								" left join bay_work_user_rel wur on wk.work_id = wur.work_id "
+								 
 								+ "where list_status in "+statusString+" ";
 			
-			 
+			
 			
 			String waitinQuery = " and d.is_waiting=0";
 			if(delStatus==-1) {
@@ -608,7 +611,16 @@ public class SlicerService {
 			String userFilter = null;
 			if(delStatus==1 || delStatus==2) {
 				
-				userFilter=" and ur.user_id= "+loginedUser.getId()+"";
+				userFilter=" and (case \r\n" + 
+						"		when \r\n" + 
+						"		 (select count(rel_id) from bay_list_user_rel where user_id="+loginedUser.getId()+") > 0 \r\n" + 
+						"			then\r\n" + 
+						"				\r\n" + 
+						"				ur.user_id = "+loginedUser.getId()+"\r\n" + 
+						"			\r\n" + 
+						"			else \r\n" + 
+						"				wur.user_id = "+loginedUser.getId()+"\r\n" + 
+						"	end) ";
 			}
 			if(userFilter!=null) {
 				query = query+userFilter;
@@ -666,7 +678,6 @@ public class SlicerService {
 			if(delStatus!=0) {
 				params = new Object[]{beginPage,perPage};
 			}
-		
 			List<DeliveryDTO> orderList =
 					(List<DeliveryDTO>)coreService.findAll(recordQuery, params, rowMapperClassPath);
 			
@@ -697,26 +708,9 @@ public class SlicerService {
 					list.setListUsers(listUsers);
 					
 				});
+				//edgeer ajluudad bugded n nemelt ajiliig n ugch bna 
+				deliveryProducts = workService.setDelproductWorks(deliveryProducts,delStatus);
 				
-				//zahialgiin list g setelj baigaa heseg
-				if(delStatus>0) {
-					List<DeliveryProductDTO> filteredProducts = new ArrayList<DeliveryProductDTO>();
-					deliveryProducts.stream().forEach(p->{
-						
-						p.getListUsers().stream().forEach(u->{
-							if(u.getUserId()==loginedUser.getId()) {
-								filteredProducts.add(p);
-							}
-						});
-					});
-					deliveryDTO.setDeliveryProducts(filteredProducts);
-					
-					
-				}
-				else {
-					
-					deliveryDTO.setDeliveryProducts(deliveryProducts);
-				}
 				if(delStatus==1 || delStatus==2) {
 					//nevtersen hereglegchiig batlah humuusiig setelj bna 
 					deliveryProducts.parallelStream().forEach(list->{
@@ -747,8 +741,40 @@ public class SlicerService {
 					
 					
 				} 
-				//edgeer ajluudad bugded n nemelt ajiliig n ugch bna 
-				deliveryProducts = workService.setDelproductWorks(deliveryProducts);
+				//zahialgiin list g setelj baigaa heseg
+				if(delStatus>0) {
+					List<DeliveryProductDTO> filteredProducts = new ArrayList<DeliveryProductDTO>();
+					deliveryProducts.stream().forEach(p->{
+						
+						p.getListUsers().stream().forEach(u->{
+							if(u.getUserId()==loginedUser.getId()) {
+								filteredProducts.add(p);
+							}
+						});
+						//herev ene listiig avaagui zuer listend hiigdsen ajliig avsan baij bolno
+					
+						p.getListWorks().stream().forEach(work->{
+							work.getListUsers().stream().forEach(workUser->{
+								if(workUser.getUserId()==loginedUser.getId()) {
+									int checkCount=filteredProducts.stream().filter(addedList->addedList.getRelId()==work.getRelId())
+									.collect(Collectors.toList()).size();
+									//System.out.println(checkCount);
+									if(checkCount==0) {
+										filteredProducts.add(p);
+									}
+								}
+							});
+						});
+					});
+					deliveryDTO.setDeliveryProducts(filteredProducts);
+					
+					
+				}
+				else {
+					
+					deliveryDTO.setDeliveryProducts(deliveryProducts);
+				}
+				
 			};
 			// ene heseg dr paraalllel stream ashiglah heregtei
 			orderList.parallelStream().forEach(consumer);
@@ -763,6 +789,7 @@ public class SlicerService {
 		}
 		
 	}	
+	
 	
 	public Map<String,Integer> getDeliveryStatus(long deliveryId) {
 		Map<String , Integer> resultMap=null;
@@ -1112,11 +1139,8 @@ public class SlicerService {
 						}
 					}
 				});
-				
-				
 			}
 			return waitingResult;
-			
 		}
 		catch(Exception e) {
 			e.printStackTrace();

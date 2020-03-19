@@ -1,9 +1,15 @@
 package com.banqtech.query.bay;
 
 public class BackendMainQuery {
-	public static final String workersQuery = " select\r\n" + 
+	public static final String workersQuery = " select\r\n" +
+			"	is_active as isActive, \r\n" +
+			"	confirmed_done_work_count as confirmedDoneCount, \r\n" +
+			"	u.id as userId, \r\n" +
+			
 			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo \r\n" + 
-			"	from bay_work_user_rel where work_id = ? ";
+			"	from bay_work_user_rel r"+
+			"	left join banqtechcore_user u on u.id = r.user_id  "
+			+ " where work_id = ? ";
 	public static final String myWorkJudgesQuery = "  select  \r\n" + 
 			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo  \r\n" + 
 			"	from  \r\n" + 
@@ -18,14 +24,15 @@ public class BackendMainQuery {
 	public static final String myWorkConfirmationsQuery = " 	select \r\n" + 
 			"			CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo,\r\n" + 
 			"			r.work_user_rel_id as workUserRelId ,\r\n" + 
-			"			r.work_done_count as workDoneCount, \r\n" + 
-			"			c.work_confirm_id as workConfirmId \r\n" + 
+			"			r.done_work_count as doneCount, \r\n" +
+			
+			"			c.work_confirm_id as confirmId \r\n" + 
 			"			from \r\n" + 
-			"				bay_work_user_rel_confirm \r\n" + 
+			"				bay_work_user_rel_confirm c \r\n" + 
 			"				left join bay_work_user_rel r on c.work_user_rel_id=r.work_user_rel_id \r\n" + 
 			"				left join banqtechcore_user u on r.user_id=u.id  \r\n" + 
 			"				where  \r\n" + 
-			"					r.work_done_count>0\r\n" + 
+			"					r.done_work_count>0\r\n" + 
 			"					\r\n" + 
 			"					and  r.user_id !=?\r\n" + 
 			"					\r\n" + 
@@ -56,6 +63,7 @@ public class BackendMainQuery {
 			"		left join bay_product_measure m on p.measure_id=m.id\r\n" + 
 			"		left join bay_product_category c on p.cat_id = c.id\r\n" + 
 			"		left join del_warehouse w on w.id = r.warehouse_id\r\n" + 
+			
 			"			where r.delivery_id = ? group by r.id  ";
 	
 	private static final String delListUserQuery = " select \r\n" +

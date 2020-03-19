@@ -85,7 +85,7 @@ public class ListAdditionalWorkService {
 						long USERID = Long.valueOf(relMap.get("userId").toString());
 						long workId = Long.valueOf(relMap.get("workId").toString());
 						//tuhain hereglegch maanni idevhtei zusegch uu gdegiig bas shalgah heregtei shde 
-						String isActiveQuery =" select is_active from bay_work_user_rel where rel_id = ? ";
+						String isActiveQuery =" select is_active from bay_work_user_rel where work_user_rel_id = ? ";
 						int isActive= jdbcTemplate.queryForObject(isActiveQuery,new Object[] {workUserRelId},Integer.class);
 						
 						if(workUserRelId>0 && isActive==1) {
@@ -96,24 +96,24 @@ public class ListAdditionalWorkService {
 								// ene tohioldold tuhain ajil uuruu batlagdnaa 
 								
 								String lastConfirmQuery = " update bay_work_user_rel set "
-										+ "confirmed_done_count=(confirmed_done_count+done_count) ,  is_confirmed =  1  where rel_id = ?";
+										+ "confirmed_done_work_count=(confirmed_done_work_count+done_work_count) ,  is_confirmed =  1  where work_user_rel_id = ?";
 								jdbcTemplate.update(lastConfirmQuery, new Object[] {workUserRelId});
 								
-								String currentDoneCountQuery = " select done_count from bay_work_user_rel where work_user_rel_id = ? ";
-								int currentDoingCount = jdbcTemplate.queryForObject(currentDoneCountQuery,new Object[] {workUserRelId},
+								String currentDoneWorkCountQuery = " select done_work_count from bay_work_user_rel where work_user_rel_id = ? ";
+								int currentDoingWorkCount = jdbcTemplate.queryForObject(currentDoneWorkCountQuery,new Object[] {workUserRelId},
 										
 										Integer.class);
 								
 								String lastDoneCountQuery = "update bay_work_user_rel set "
-										+ "done_count=0,is_confirmed =  1  where rel_id = ?";
+										+ "done_work_count=0,is_confirmed =  1  where work_user_rel_id = ?";
 								jdbcTemplate.update(lastDoneCountQuery, new Object[] {workUserRelId});
 								
 								
 								
 								String delProductWorkDetailQuery = "select \r\n" + 
 										" r.delivery_id as deliveryId, \r\n" +
-										" w.workCount as workCount, \r\n" +
-										" w.doneWorkCount as doneWorkCount \r\n" +
+										" w.work_count as workCount, \r\n" +
+										" w.done_work_count as doneWorkCount \r\n" +
 										
 										" from \r\n" + 
 										" del_deliveryproduct_rel r \r\n" + 
@@ -128,16 +128,16 @@ public class ListAdditionalWorkService {
 								
 								
 								int workCount = Integer.valueOf(map.get("workCount").toString());
-								int workDoneCount = Integer.valueOf(map.get("workDoneCount").toString());
+								int doneWorkCount = Integer.valueOf(map.get("doneWorkCount").toString());
 								long deliveryId = Long.valueOf(map.get("deliveryId").toString());
 								
 								//int doingCount = Integer.valueOf(map.get("doingCount").toString());
 								
-								int updatedWorkDoneCount=workDoneCount+currentDoingCount;
+								int updatedDoneWorkCount=doneWorkCount+currentDoingWorkCount;
 								
-								if(updatedWorkDoneCount>0) {
-									int workStatus = workCount==updatedWorkDoneCount ? 2 :
-										workCount>=updatedWorkDoneCount ? 1 : -1;
+								if(updatedDoneWorkCount>0) {
+									int workStatus = workCount==updatedDoneWorkCount ? 2 :
+										workCount>=updatedDoneWorkCount ? 1 : -1;
 										
 									if(workStatus==-1) {
 										//System.out.println("endl ireed bna lda ");
@@ -145,8 +145,8 @@ public class ListAdditionalWorkService {
 										confirmResult=false;
 									}
 									else {
-										String mainUpdateQuery = " update bay_delproduct_rel_work set work_done_count = ?,work_status=? where work_id = ? ";
-										jdbcTemplate.update(mainUpdateQuery,new Object[] {updatedWorkDoneCount,workStatus,workId});
+										String mainUpdateQuery = " update bay_delproduct_rel_work set done_work_count = ?,work_status=? where work_id = ? ";
+										jdbcTemplate.update(mainUpdateQuery,new Object[] {updatedDoneWorkCount,workStatus,workId});
 										
 										Map<String,Integer> statusMap = slicerService.getDeliveryStatus(deliveryId);
 										//zusegch nariin huvid 
@@ -177,7 +177,7 @@ public class ListAdditionalWorkService {
 										
 										
 										//busad bagiin zusegch nart mon adil zusseneer bichegdene
-										boolean memberResult = addDoneCountToConfirmedUsers(currentDoingCount,USERID,workId);
+										boolean memberResult = addDoneCountToConfirmedUsers(currentDoingWorkCount,USERID,workId);
 										if(!memberResult) {
 											System.err.println("batalsan bagiin gishuuded "
 													+ " batalsan toogn nemeh uyed aldaa garlaa");
@@ -224,15 +224,15 @@ public class ListAdditionalWorkService {
 	 * @throws any type of exception    
 	 */
 	boolean saveAndDoneResult=true;
-	public boolean saveDoneCount(long workId,
+	public boolean saveDoneWorkCount(long workId,
 			
-				int doneCount,long loginedUserId) {
+				int doneWorkCount,long loginedUserId) {
 		try {
 			transactionTemplate.execute(new TransactionCallbackWithoutResult() {
 				@Override
 				protected void doInTransactionWithoutResult(TransactionStatus status) {
 					try {
-						String relDoneAndWorkUserIdQuery = " select confirmed_work_done_count, work_user_rel_id as workUserRelId"
+						String relDoneAndWorkUserIdQuery = " select confirmed_done_work_count, work_user_rel_id as workUserRelId"
 								+ " from bay_work_user_rel  "
 								+ " where work_id = ? and user_id = ?";
 						
@@ -249,19 +249,20 @@ public class ListAdditionalWorkService {
 								String workCountQuery = " select work_count from bay_delproduct_rel_work  where work_id= ? ";
 								int currentWorkCount = jdbcTemplate.queryForObject(workCountQuery, new Object[] {workId},Integer.class);
 								
-								String doneWorkQuery = " select done_work_count from del_deliveryproduct_rel where id = ? ";
-								int currentWorkDoneCount = jdbcTemplate.queryForObject(doneWorkQuery, new Object[] {workId},Integer.class);
-								int updatedWorkDoneCount = currentWorkDoneCount+doneCount;
+								String doneWorkQuery = " select done_work_count from bay_delproduct_rel_work where work_id = ? ";
+								int currentDoneWorkCount = jdbcTemplate.queryForObject(doneWorkQuery, new Object[] {workId},Integer.class);
+								int updatedDoneWorkCount = currentDoneWorkCount+doneWorkCount;
 								// hiih yostoi ajliin too hiigdsen ajliin too bolon odoo
 								//hiih toonii niilberees hezeech ers ih baij bolohgui
 								
-								if(currentWorkCount>=updatedWorkDoneCount) {
+								if(currentWorkCount>=updatedDoneWorkCount) {
 									
-									int relConfirmedWorkDoneCount = Integer.valueOf(relMap.get("confirmed_work_done_count").toString());
-									int relUpdatedWorkDoneCount = relConfirmedWorkDoneCount+doneCount;
+									int relConfirmedDoneWorkCount = Integer.valueOf(relMap.get("confirmed_done_work_count").toString());
+									int relUpdatedDoneWorkCount = relConfirmedDoneWorkCount+doneWorkCount;
 									
-									if(currentWorkCount>= relUpdatedWorkDoneCount) {
-										String finalUpdateQuery = " update work_list_user_rel set done_count = ? ,is_confirmed=0 where rel_id=?";
+									if(currentWorkCount>= relUpdatedDoneWorkCount) {
+										String finalUpdateQuery = " update bay_work_user_rel"
+												+ " set done_work_count = ? ,is_confirmed=0 where work_user_rel_id=?";
 										
 										
 										
@@ -294,20 +295,20 @@ public class ListAdditionalWorkService {
 										}
 										if(checkCount==0 || (checkCount>0 && !allActive)) { // shuugch baihgui esvel bsanch bugd idevhigui bval 
 											//tuahin zusegchiin hiisen ajliin toog hadaglah
-											String updateQuery = " update bay_work_user_rel set confirmed_work_done_count="
-													+ " ? , done_count = 0 , is_confirmed=1 where work_user_rel_id=? ";
-											coreService.updateRecord(updateQuery, new Object[] {relUpdatedWorkDoneCount,workUserRelId});
+											String updateQuery = " update bay_work_user_rel set confirmed_done_work_count="
+													+ " ? , done_work_count = 0 , is_confirmed=1 where work_user_rel_id=? ";
+											coreService.updateRecord(updateQuery, new Object[] {relUpdatedDoneWorkCount,workUserRelId});
 											//tuhain zusegchiin zussen toog tuhain ajild hadgalah
-											String productDelvieryUpdateQuery = " update del_deliveryproduct_rel_work set work_done_count = ?  where work_id=? ";
+											String productDelvieryUpdateQuery = " update bay_delproduct_rel_work set done_work_count = ?  where work_id=? ";
 											coreService.updateRecord(productDelvieryUpdateQuery,
-													new Object[] {updatedWorkDoneCount,workId});
+													new Object[] {updatedDoneWorkCount,workId});
 											//tuhain hiigdej baigaa ajliin status uurchluh
 											//tuhain zahialgiin zuseltiin status uurchluh
 											//tuhain zahialgiin status uurchluh
 											String delProductWorkDetailQuery = "select \r\n" + 
 													" r.delivery_id as deliveryId, \r\n" +
-													" w.workCount as workCount, \r\n" +
-													" w.doneWorkCount as doneWorkCount \r\n" +
+													" w.work_count as workCount, \r\n" +
+													" w.done_work_count as doneWorkCount \r\n" +
 													" from \r\n" + 
 													" del_deliveryproduct_rel r \r\n" + 
 													" left JOIN\r\n" + 
@@ -320,9 +321,9 @@ public class ListAdditionalWorkService {
 														new Object[]{workUserRelId});
 											int workCount = Integer.valueOf(map.get("workCount").toString());
 											long deliveryId = Long.valueOf(map.get("deliveryId").toString());
-											if(updatedWorkDoneCount>0) {
-												int workStatus = workCount==updatedWorkDoneCount ? 2 :
-													workCount>=updatedWorkDoneCount ? 1 : -1;
+											if(updatedDoneWorkCount>0) {
+												int workStatus = workCount==relUpdatedDoneWorkCount ? 2 :
+													workCount>=relUpdatedDoneWorkCount ? 1 : -1;
 													
 												if(workStatus==-1) {
 													//System.out.println("endl ireed bna lda ");
@@ -330,8 +331,8 @@ public class ListAdditionalWorkService {
 													saveAndDoneResult=false;
 												}
 												else {
-													String mainUpdateQuery = " update bay_delproduct_rel_work set work_done_count = ?,work_status=? where work_id = ? ";
-													jdbcTemplate.update(mainUpdateQuery,new Object[] {updatedWorkDoneCount,workStatus,workId});
+													String mainUpdateQuery = " update bay_delproduct_rel_work set done_work_count = ?,work_status=? where work_id = ? ";
+													jdbcTemplate.update(mainUpdateQuery,new Object[] {relUpdatedDoneWorkCount,workStatus,workId});
 													
 													Map<String,Integer> statusMap = slicerService.getDeliveryStatus(deliveryId);
 													//zusegch nariin huvid 
@@ -363,7 +364,7 @@ public class ListAdditionalWorkService {
 											}
 										}
 										else {
-											jdbcTemplate.update(finalUpdateQuery,new Object[] {doneCount,workUserRelId});
+											jdbcTemplate.update(finalUpdateQuery,new Object[] {doneWorkCount,workUserRelId});
 											//ene zusegchiig batlah humuusiin umnu ene zusegchiin hiisen ajliig batalsan bsang batalaagui bolgoj zasah heregtei
 											setJudgesToUnConfirmed(workUserRelId, loginedUserId);
 										}
@@ -392,7 +393,7 @@ public class ListAdditionalWorkService {
 	//umnu ni zussen humuusiin zuseltiig batalgaajuulsan esehiig shalgah function
 	public boolean existUnconfirmed(long workUserRelId) {
 		try {
-			String doingCountQuery = "select done_count from bay_work_user_rel where work_user_rel_id =?  ";
+			String doingCountQuery = "select done_work_count from bay_work_user_rel where work_user_rel_id =?  ";
 			int doingCount = jdbcTemplate.queryForObject(doingCountQuery,
 					new Object[] {workUserRelId},Integer.class);
 			
@@ -429,10 +430,10 @@ public class ListAdditionalWorkService {
 	 * @throws any type of exception    
 	 */
 	boolean result = true;
-	public boolean  takeListToUser(long userId,long workId) {
+	public boolean  takeWorkToUser(long userId,long workId) {
 		try {
 			//umnu ene hun ene ajliig avsan esehiig shalgaj bna 
-			String checkCountQuery = " select count(rel_id) from work_list_user_rel where "
+			String checkCountQuery = " select count(work_user_rel_id) from bay_work_user_rel where "
 					+ " user_id = ? and work_id = ?";
 			long count = coreService.getCountingQueryResult(checkCountQuery, new Object[] {userId,workId});
 			
@@ -445,7 +446,7 @@ public class ListAdditionalWorkService {
 							//bagiin busad gishuudiin medeelel avch bna
 							String confirmQuery = " select  "
 														+ " user_id as userId   "
-														+ " from work_list_user_rel where work_id = ? "
+														+ " from bay_work_user_rel where work_id = ? "
 														
 														+ " and user_id != ? and is_active = 1";
 							
@@ -454,6 +455,7 @@ public class ListAdditionalWorkService {
 							
 							newDelProductWorkUserRel.setUserId(String.valueOf(userId));
 							newDelProductWorkUserRel.setWorkId(String.valueOf(workId));
+							newDelProductWorkUserRel.setIsActive(1);
 							em.persist(newDelProductWorkUserRel);
 							
 							List confirmUsers = jdbcTemplate.queryForList(confirmQuery,
@@ -469,8 +471,8 @@ public class ListAdditionalWorkService {
 									if(cUserId!=null && !cUserId.isEmpty()) {
 										
 										//ireeduid ene hereglegch list zuseh bol edgeer zusegchid batlah yostoi
-										String checkerQuery = " select count(confirm_id) from work_list_user_rel_confirm "
-												+ "	where user_id = ? and list_user_rel_id = ?";
+										String checkerQuery = " select count(work_confirm_id) from bay_work_user_rel_confirm "
+												+ "	where user_id = ? and work_user_rel_id = ?";
 										
 										Object [] params = {cUserId,newDelProductWorkUserRel.getWorkId()};
 										int countResult = jdbcTemplate.queryForObject(checkerQuery, params,Integer.class);
@@ -508,28 +510,28 @@ public class ListAdditionalWorkService {
 						+ " work_user_rel_id as workUserRelId ,"
 						
 						+ " is_active as isActive ,"
-						+ " confirmed_done_count as confirmedDoneCount from bay_work_user_rel where user_id=? and work_id = ? ";
+						+ " confirmed_done_work_count as confirmedDoneWorkCount from bay_work_user_rel where user_id=? and work_id = ? ";
 				
 				Map map = jdbcTemplate.queryForMap(checkerQuery, new Object[] {userId,workId});
 				
-				int confirmedDoneCount = Integer.valueOf(map.get("confirmedDoneCount").toString());
+				int confirmedDoneWorkCount = Integer.valueOf(map.get("confirmedDoneWorkCount").toString());
 				//int isConfirmed = Integer.valueOf(map.get("isConfirmed").toString());
 				long workUserRelId = Long.valueOf(map.get("workUserRelId").toString());
 				
 				//System.out.println("ene heseg dr l ajilahgu bna isConfirmed : "+isConfirmed+" confirmedDoneCount : "+confirmedDoneCount+" " );
 				// herev ene zusegch umnu zuselt hiisen ba tern busad zusegchideer batalgaajij
 				// aguulahaas hasalt hiisen bol zuer idevhigui bolno
-				if(confirmedDoneCount > 0) {
+				if(confirmedDoneWorkCount > 0) {
 					int isActive = Integer.valueOf(map.get("isActive").toString());
 					int settingActive = isActive==1 ? 0 : 1;
-					String updateQuery = " update bay_work__user_rel set is_active = ? where work_user_rel_id = ? ";
+					String updateQuery = " update bay_work_user_rel set is_active = ? where work_user_rel_id = ? ";
 					coreService.updateRecord(updateQuery, new Object[] {settingActive,workUserRelId});
 					return result;
 				}
 				
 				//long userId,long delProductId
 				// ene ajliig hiih busad ajilchidiig shuuh buyu confirm hiih bolomjuud n hasagdah heregtei 
-				String conditionalDeleteQuery = " delete from bay_list_user_rel_confirm where work_user_rel_id in \r\n" + 
+				String conditionalDeleteQuery = " delete from bay_work_user_rel_confirm where work_user_rel_id in \r\n" + 
 						" ( select work_user_rel_id from bay_work_user_rel where work_id = "+workId+" ) and user_id = ?";
 				
 				
@@ -556,7 +558,7 @@ public class ListAdditionalWorkService {
 			String otherUsersOfCurrentListQuery = " select \r\n" + 
 					"	work_user_rel_id as workUserRelId \r\n" + 
 					"	\r\n" + 
-					"	from bay_work_user_rel where work_id = ? and rel_id != ?";
+					"	from bay_work_user_rel where work_id = ? and work_user_rel_id != ?";
 			
 			List<Map<String,Object>> otherTeamMembers = coreService.getNativeList(otherUsersOfCurrentListQuery,
 					new Object[] {delProductWorkId,currentWorkUserRelId});
@@ -564,8 +566,8 @@ public class ListAdditionalWorkService {
 			otherTeamMembers.parallelStream().forEach(map->{
 				long otherWorkUserRelId = Long.valueOf(map.get("workUserRelId").toString());
 				
-				String checkerQuery = " select count(confirm_id) from bay_work_user_rel_confirm "
-						+ "	where user_id = ? and list_user_rel_id = ?";
+				String checkerQuery = " select count(work_confirm_id) from bay_work_user_rel_confirm "
+						+ "	where user_id = ? and work_user_rel_id = ?";
 				Object [] params = {userId,otherWorkUserRelId};
 				long countResult = coreService.getCountingQueryResult(checkerQuery, params);
 				// ene shineer ajil avch baigaa hereglegch umnu ni ene bagt bgaa busad zusegch 
@@ -588,13 +590,13 @@ public class ListAdditionalWorkService {
 	
 	public boolean setJudgesToUnConfirmed(long workUserRelId , long loginedUserId) {
 		try {
-			String judgesQuery = " 	select user_id as userId from work_list_user_rel_confirm \r\n" + 
+			String judgesQuery = " 	select user_id as userId from bay_work_user_rel_confirm \r\n" + 
 					"			where work_user_rel_id = ? and user_id != ? and is_confirmed=1 ";
 			
 			
 			List<Map<String,Object>> judges = jdbcTemplate.queryForList(judgesQuery , new Object[] {workUserRelId,loginedUserId});
 			
-			String updateQuery = " update work_list_user_rel_confirm set is_confirmed=0 where user_id =? ";
+			String updateQuery = " update bay_work_user_rel_confirm set is_confirmed=0 where user_id =? ";
 			for(Map map:judges) {
 				long userId = Long.valueOf(map.get("userId").toString());
 				jdbcTemplate.update(updateQuery,new Object[] {userId});
@@ -611,7 +613,7 @@ public class ListAdditionalWorkService {
 	  * date 2020 - 03 - 14
 	  * tuhain hiigdsen ajliig batalsan bagiin  busad gishuuded hamt hiiseneer 
 	  * toogiin oruulah
-	  * @param workDoneCount zussen too
+	  * @param doneWorkCount zussen too
 	 
 	  * @workId tuhain zahialgiin hiigdsen ajliin id  
 	  
@@ -620,7 +622,7 @@ public class ListAdditionalWorkService {
 	  * @Return true
 	  * 
 	  * */ 
-	public boolean addDoneCountToConfirmedUsers(int workDoneCount ,long userId,long workId) {
+	public boolean addDoneCountToConfirmedUsers(int doneWorkCount ,long userId,long workId) {
 		try {
 			
 			
@@ -639,18 +641,18 @@ public class ListAdditionalWorkService {
 			members.parallelStream().forEach(member ->{
 				long workUserRelId = Long.valueOf(member.get("workUserRelId").toString());
 				
-				String currentConfirmedWorkDoneCountQuery = " select confirmed_work_done_count from bay_work_user_rel where work_user_rel_id = ? ";
+				String currentConfirmedDoneWorkCountQuery = " select confirmed_done_work_count from bay_work_user_rel where work_user_rel_id = ? ";
 				
-				int currentConfirmedWorkDoneCount = jdbcTemplate.queryForObject(currentConfirmedWorkDoneCountQuery,
+				int currentConfirmedDoneWorkCount = jdbcTemplate.queryForObject(currentConfirmedDoneWorkCountQuery,
 						new Object[] {workUserRelId} ,Integer.class);
 				
-				int updateConfirmedWorkDoneCount = currentConfirmedWorkDoneCount+workDoneCount;
+				int updateConfirmedDoneWorkCount = currentConfirmedDoneWorkCount+doneWorkCount;
 				
-				String updateQuery = " update bay_work_user_rel set confirmed_work_done_count="
+				String updateQuery = " update bay_work_user_rel set confirmed_done_work_count="
 						+ " ? where work_user_rel_id = ?";
 				
 				
-				jdbcTemplate.update(updateQuery,new Object[] {updateConfirmedWorkDoneCount,workUserRelId});
+				jdbcTemplate.update(updateQuery,new Object[] {updateConfirmedDoneWorkCount,workUserRelId});
 			});
 			
 			return true;
@@ -671,17 +673,28 @@ public class ListAdditionalWorkService {
 	  * 
 	  * */ 
 	
-	public List<DeliveryProductDTO> setDelproductWorks(List<DeliveryProductDTO> takenDelProducts){
+	public List<DeliveryProductDTO> setDelproductWorks(List<DeliveryProductDTO> takenDelProducts,int delStatus){
 		try {
+			
 			String workQuery = " select \r\n" + 
-					"	work_id as workId , \r\n" + 
-					"	rel_id as relId , \r\n" + 
-					"	list_work_price_id as listWorkPriceId , \r\n" + 
-					"	work_count as workCount ,\r\n" + 
-					"	total_work_price as totalWorkPrice ,\r\n" + 
-					"	done_work_count as doneWorkCount ,\r\n" + 
-					"	work_status as workStatus\r\n" + 
-					"from bay_delproduct_rel_work where rel_id = ? ";
+					"	w.work_id as workId , \r\n" +
+					"	wp.work_name as workName , \r\n" +
+					"	w.rel_id as relId , \r\n" + 
+					"	w.list_work_price_id as listWorkPriceId , \r\n" + 
+					
+					"	w.work_count as workCount ,\r\n" + 
+					"	w.total_work_price as totalWorkPrice ,\r\n" + 
+					"	w.done_work_count as doneWorkCount ,\r\n" + 
+					"	w.work_status as workStatus\r\n" + 
+					
+					"from bay_delproduct_rel_work w"
+					+ " left join bay_list_work_price wp on wp.id=w.list_work_price_id "
+					+ " left join bay_work_user_rel wur on w.work_id=wur.work_id "
+						+ " where w.rel_id = ? ";
+			final String filter = " and wur.user_id = "+coreService.getLoginedUser().getId()+" ";;
+			
+			
+			
 			String listWorkDTOPath = "com.banqtech.dto.bay.ListWorkDTO";
 	        final String workersQuery =BackendMainQuery.workersQuery;
 			final String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
@@ -690,10 +703,16 @@ public class ListAdditionalWorkService {
 			User loginedUser = coreService.getLoginedUser();
 			takenDelProducts.parallelStream().forEach(product->{
 				//found list works from db
-				List<ListWorkDTO> listWorks = (List<ListWorkDTO>)coreService.findAll(workQuery,
+				List<ListWorkDTO> listWorks = (List<ListWorkDTO>)coreService.findAll(delStatus==1 || delStatus==2 ?
+							workQuery+filter+ " group by w.work_id " : workQuery + " group by w.work_id ",
+							
 							new Object[] {product.getRelId()}, listWorkDTOPath);
 				
+				String unconfirmedDoneCountCheckQuery = " select count(work_user_rel_id) from bay_work_user_rel where " + 
+						" is_confirmed=0 and user_id = ? and done_work_count>0 and work_id= ?";
 				
+				String unconfirmedDoneCountQuery = " select done_work_count from bay_work_user_rel where " + 
+						" is_confirmed=0 and user_id = ? and work_id= ?";
 				listWorks.parallelStream().forEach(work->{
 					//ene ajliig hiih humuusiig oloh
 					List<ListUserDTO> worksers = (List<ListUserDTO>)coreService.findAll(workersQuery,
@@ -701,13 +720,29 @@ public class ListAdditionalWorkService {
 					//ene ajliig hiih olson humuusiig hiiheer setleh
 					work.setListUsers(worksers);
 					
-					//ene ajliih hiih nevtersen hereglegchiig shuugchidiig db gees olj bna 
-					List<ListUserDTO> judges = (List<ListUserDTO>)coreService.findAll(myWorkJudgesQuery,
-							new Object[] {work.getWorkId(),loginedUser.getId()},listUserDTOPath);
-					//ene ajliin shuugchidiig setelj bgaa heseg
-					work.setMyJudges(judges);
+					int checkCount=jdbcTemplate.queryForObject(unconfirmedDoneCountCheckQuery,new Object[] {
+							loginedUser.getId(),work.getWorkId()
+					},Integer.class);
+					if(checkCount>0) {
+						int myUnconfirmedCount = jdbcTemplate.queryForObject(unconfirmedDoneCountQuery,
+								new Object[] {loginedUser.getId(),work.getWorkId()},
+								Integer.class);
+								
+						work.setMyUnconfirmedCount(myUnconfirmedCount);
+						//ene ajliih hiih nevtersen hereglegchiig shuugchidiig db gees olj bna 
+						
+						List<ListUserDTO> judges = (List<ListUserDTO>)coreService.findAll(myWorkJudgesQuery,
+								new Object[] {loginedUser.getId(),work.getWorkId()},listUserDTOPath);
+						//ene ajliin shuugchidiig setelj bgaa heseg
+						work.setMyJudges(judges);
+					}
 					
-					//ene ajliih hiih nevtersen hereglegchiig shuuh humuusiig db gees olj bna 
+					
+					
+					
+					
+					//ene ajliig hiisen batlagdaagui baigaa humuusiig ene nevtersen hereglegch batlah heregtei 
+					// ter humuusiig db gees shuuj avch bna 
 					List<ListUserDTO> confirmations = (List<ListUserDTO>)coreService.findAll(myWorkConfirmationsQuery,
 							new Object[] {loginedUser.getId(),work.getWorkId()},listUserDTOPath);
 					//ene hunii shuuh humuusiig setelj bgaa heseg

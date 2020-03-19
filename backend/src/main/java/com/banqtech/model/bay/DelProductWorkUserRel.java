@@ -31,8 +31,8 @@ public class DelProductWorkUserRel {
 	private Date modiDate ;
 	private int isConfirmed;
 	private int isActive;
-	private int workDoneCount;
-	private int confirmedWorkDoneCount;
+	private int doneWorkCount;
+	private int confirmedDoneWorkCount;
 	private String workId ;
 	private DelProductWork delProductWork;
 	private List<DelProductWorkUserRelConfirm> confirms;
@@ -86,27 +86,31 @@ public class DelProductWorkUserRel {
 	}
 	
 	
-	@Column(name="work_done_count")
-	public int getWorkDoneCount() {
-		return workDoneCount;
+	@Column(name="done_work_count")
+	public int getDoneWorkCount() {
+		return doneWorkCount;
 	}
 
-	public void setWorkDoneCount(int workDoneCount) {
-		this.workDoneCount = workDoneCount;
-	}
-	@Column(name="confirmed_work_done_count")
-	public int getConfirmedWorkDoneCount() {
-		return confirmedWorkDoneCount;
+	public void setDoneWorkCount(int doneWorkCount) {
+		this.doneWorkCount = doneWorkCount;
 	}
 
-	public void setConfirmedWorkDoneCount(int confirmedWorkDoneCount) {
-		this.confirmedWorkDoneCount = confirmedWorkDoneCount;
+	@Column(name="confirmed_done_work_count")
+	public int getConfirmedDoneWorkCount() {
+		return confirmedDoneWorkCount;
 	}
 
+	public void setConfirmedDoneWorkCount(int confirmedDoneWorkCount) {
+		this.confirmedDoneWorkCount = confirmedDoneWorkCount;
+	}
+
+	@Column(name="is_active")
 	public int getIsActive() {
 		return isActive;
 	}
-
+	public void setIsActive(int isActive) {
+		this.isActive = isActive;
+	}
 	@Column(name="is_confirmed")
 	public int getIsConfirmed() {
 		return isConfirmed;
@@ -117,9 +121,7 @@ public class DelProductWorkUserRel {
 	}
 	
 
-	public void setIsActive(int isActive) {
-		this.isActive = isActive;
-	}
+	
 	@OneToMany(fetch=FetchType.LAZY, mappedBy="workUserRel", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
 	@OrderBy("work_confirm_id asc")
 	public List<DelProductWorkUserRelConfirm> getConfirms() {
