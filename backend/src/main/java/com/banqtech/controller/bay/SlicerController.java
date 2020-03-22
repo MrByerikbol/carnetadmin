@@ -41,7 +41,7 @@ public class SlicerController {
 	  * */
 	@RequestMapping(value="/newworklist",method=RequestMethod.POST)
 	public @ResponseBody OrderListDTO getDeliveryForm(@RequestBody String ctx) {
-		 PvhKusokDTO pvhKusok=null;
+		
 		 try {
 			 
 			 return slicerService.getOrderList(ctx);
@@ -164,7 +164,7 @@ public class SlicerController {
 			 long confirmId = obj.getLong("confirmId");
 			 if(confirmId>0) {
 				 boolean result = slicerService.confirmDoneAndChargeOff(confirmId);
-				 //System.out.println("confirm result "+result);
+				 System.out.println("confirm result "+result);
 				 
 				 return result ? "success" : "error";
 			 }

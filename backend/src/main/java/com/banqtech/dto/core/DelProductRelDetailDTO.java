@@ -1,10 +1,12 @@
 package com.banqtech.dto.core;
 
 import java.io.Serializable;
+import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.banqtech.dto.bay.ListUserDTO;
 import com.banqtech.model.bay.DelProductDetail;
 
 public class DelProductRelDetailDTO implements Serializable{
@@ -31,6 +33,15 @@ public class DelProductRelDetailDTO implements Serializable{
 	long pvhKusokId;
 	int doingCount ;
 	String workName ;
+	
+	//ene ajliig avsan humuus
+	List<ListUserDTO> listUsers;
+	//nevtersen hereglegchiin batlah shaardlagatai humuus
+	List<ListUserDTO> myConfirmations;
+	//nevtersen hereglegchiin uildeliig batlah yostoi humuus
+	List<ListUserDTO> myJudges;
+	private int myUnconfirmedCount ;
+	
 	private static Logger logger = LogManager.getLogger(DelProductRelDetailDTO.class);
 	//listiin naaltiin undsen baiguulagch
 	public DelProductRelDetailDTO() {}
@@ -266,6 +277,38 @@ public class DelProductRelDetailDTO implements Serializable{
 
 	public void setWorkName(String workName) {
 		this.workName = workName;
+	}
+
+	public List<ListUserDTO> getListUsers() {
+		return listUsers;
+	}
+
+	public void setListUsers(List<ListUserDTO> listUsers) {
+		this.listUsers = listUsers;
+	}
+
+	public List<ListUserDTO> getMyConfirmations() {
+		return myConfirmations;
+	}
+
+	public void setMyConfirmations(List<ListUserDTO> myConfirmations) {
+		this.myConfirmations = myConfirmations;
+	}
+
+	public List<ListUserDTO> getMyJudges() {
+		return myJudges;
+	}
+
+	public void setMyJudges(List<ListUserDTO> myJudges) {
+		this.myJudges = myJudges;
+	}
+
+	public int getMyUnconfirmedCount() {
+		return myUnconfirmedCount;
+	}
+
+	public void setMyUnconfirmedCount(int myUnconfirmedCount) {
+		this.myUnconfirmedCount = myUnconfirmedCount;
 	}
 	
 	

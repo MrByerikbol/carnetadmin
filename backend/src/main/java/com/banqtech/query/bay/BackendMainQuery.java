@@ -1,6 +1,50 @@
 package com.banqtech.query.bay;
 
 public class BackendMainQuery {
+	public static final String pvhWorkersQuery = " select\r\n" +
+
+			"	is_active as isActive, \r\n" +
+			"	confirmed_done_pvh_count as confirmedDoneCount, \r\n" +
+			"	u.id as userId, \r\n" +
+			
+			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo \r\n" + 
+			"	from bay_pvh_user_rel r"+
+			"	left join banqtechcore_user u on u.id = r.user_id  "
+			+ " where r.detail_id = ? ";
+	
+	public static final String myPvhJudgesQuery = "  select  \r\n" + 
+			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo  \r\n" + 
+			"	from  \r\n" + 
+			"			bay_pvh_user_rel_confirm c\r\n" + 
+			"			left join bay_pvh_user_rel r on c.pvh_user_rel_id=r.pvh_user_rel_id \r\n" + 
+			"			left join banqtechcore_user u on r.user_id=u.id\r\n" + 
+			"			where  \r\n" + 
+			"				r.user_id !=? \r\n" + 
+			"				and r.detail_id=? \r\n" + 
+			"				and r.is_active =1 \r\n" +
+			
+			"					group by c.user_id  ";
+	public static final String myPvhConfirmationsQuery = " 	select \r\n" + 
+			"			CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo,\r\n" + 
+			"			r.pvh_user_rel_id as pvhUserRelId ,\r\n" + 
+			"			r.done_pvh_count as doneCount, \r\n" +
+			
+			"			c.pvh_confirm_id as confirmId \r\n" + 
+			"			from \r\n" + 
+			"				bay_pvh_user_rel_confirm c \r\n" + 
+			"				left join bay_pvh_user_rel r on c.pvh_user_rel_id=r.pvh_user_rel_id \r\n" + 
+			"				left join banqtechcore_user u on r.user_id=u.id  \r\n" + 
+			"				where  \r\n" + 
+			"					r.done_pvh_count>0\r\n" + 
+			"					\r\n" + 
+			"					and  r.user_id !=?\r\n" + 
+			"					\r\n" + 
+			"					and c.is_confirmed=0 \r\n" + 
+			"					and r.is_confirmed=0\r\n" + 
+			"					and r.is_active=1\r\n" + 
+			"					and r.detail_id=?\r\n" + 
+			"						group by c.user_id   ";
+	
 	public static final String workersQuery = " select\r\n" +
 			"	is_active as isActive, \r\n" +
 			"	confirmed_done_work_count as confirmedDoneCount, \r\n" +
@@ -65,6 +109,33 @@ public class BackendMainQuery {
 			"		left join del_warehouse w on w.id = r.warehouse_id\r\n" + 
 			
 			"			where r.delivery_id = ? group by r.id  ";
+	
+	private static final String delListQueryForPVH = "  SELECT\r\n" + 
+			"		r.product_id as deliveryProductId , \r\n" + 
+			"		r.delivery_id as deliveryId , \r\n" + 
+			"		r.product_price as productPrice , \r\n" + 
+			"		r.product_count as productCount,\r\n" + 
+			"		r.total_price as totalPrice , \r\n" +
+			"		r.done_count as doneCount , \r\n" +
+			"		r.id as relId ,\r\n" + 
+			"		r.is_done as isDone ,\r\n" + 
+			"		m.measure_name as measureName,\r\n" + 
+			"		cl.color_name as colorName,\r\n" + 
+			"		c.cat_name as catName ,\r\n" + 
+			"		w.warehouse_name as wareHouseName ,\r\n" +
+			"		r.warehouse_id as wareHouseId\r\n" +
+			
+			"		from del_deliveryproduct_rel r\r\n" + 
+			"		left join del_delivery_product p on p.id=r.product_id\r\n" + 
+			"		left join bay_product_color cl on p.color_id = cl.id\r\n" + 
+			"		left join bay_product_measure m on p.measure_id=m.id\r\n" + 
+			"		left join bay_product_category c on p.cat_id = c.id\r\n" + 
+			"		left join del_warehouse w on w.id = r.warehouse_id\r\n" + 
+			
+			"			where r.done_count=r.product_count"
+			+ "             and (select count(id) from bay_delproduct_rel_detail where rel_id = r.id)>0  "
+			
+			+ "             and r.delivery_id = ? group by r.id  ";
 	
 	private static final String delListUserQuery = " select \r\n" +
 			

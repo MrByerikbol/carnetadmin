@@ -51,6 +51,8 @@ public class SlicerService {
 	public NamedParameterJdbcTemplate namedJdbcTemplate;
 	@Autowired
 	ListAdditionalWorkService workService;
+	@Autowired
+	PvhService pvhService;
 	private static Logger logger = LogManager.getLogger(SlicerService.class);
 	/**
 	 * tuhain zuseltiin ajliig  
@@ -185,6 +187,7 @@ public class SlicerService {
 										long deliveryId = jdbcTemplate.queryForObject(deliveryIdQuery, new Object[] {relId} ,Long.class);
 										
 										Map<String,Integer> statusMap = getDeliveryStatus(deliveryId);
+										
 										//zusegch nariin huvid 
 										int listStatus = statusMap.get("deliveryStatus");
 										if(listStatus==-1) {
@@ -210,6 +213,14 @@ public class SlicerService {
 											}
 											
 										}
+										// zahialgiin pvh status oloh
+										boolean isChangedPvhResult = pvhService.changeOrderPvhStatus(deliveryId);
+										if(!isChangedPvhResult) {
+											System.err.println("pvhStatus uurchluh uyed aldaa garlaa");
+											status.setRollbackOnly();
+											confirmResult=false;
+										}
+										
 										//busad bagiin zusegch nart mon adil zusseneer bichegdene
 										
 										boolean memberResult = addDoneCountToConfirmedUsers(currentDoingCount,USERID,relId);
@@ -376,6 +387,13 @@ public class SlicerService {
 									String deliveryFullStatusQuery = " update del_delivery set del_status=? where id = ? ";
 									jdbcTemplate.update(deliveryFullStatusQuery,new Object[] {1,deliveryId});
 									
+								}
+								
+								// zahialgiin pvh status oloh
+								boolean isChangedPvhResult = pvhService.changeOrderPvhStatus(deliveryId);
+								if(!isChangedPvhResult) {
+									System.err.println("pvh status uurchluh uyed aldaa garalaa ");
+									return false;
 								}
 								
 								return true;
@@ -581,7 +599,9 @@ public class SlicerService {
 					"	d.id as deliveryId , \r\n" + 
 					
 					"	d.user_id as userId ,\r\n" + 
-					"	d.del_status as delStatus ,\r\n" + 
+					"	d.del_status as delStatus ,\r\n" +
+					"	d.list_status as listStatus ,\r\n" +
+					"	d.pvh_status as pvhStatus ,\r\n" +
 					"   d.total_cost as totalProductPrice , \r\n" + 
 					"   d.order_number as orderNumber , \r\n" + 
 					"   date_format(d.created_date,'%Y-%m-%d %H:%i') as orderDate , \r\n" + 
@@ -651,9 +671,10 @@ public class SlicerService {
 								"and date(d.created_date) >='"+beginDate+"' and  date(d.created_date) <= '"+endDate+"'";
 				}
 				else {
+					
 					dateRange = endDate.isEmpty() ?
-							" where date(d.created_date) ='"+beginDate+"'" :
-							" where date(d.created_date) >='"+beginDate+"' and  date(d.created_date) <= '"+endDate+"'";
+							" and date(d.created_date) ='"+beginDate+"'" :
+							" and date(d.created_date) >='"+beginDate+"' and  date(d.created_date) <= '"+endDate+"'";
 				}
 				dateQuery = dateRange;
 			}
@@ -797,9 +818,6 @@ public class SlicerService {
 			resultMap = new HashMap<String,Integer>();
 			String productQuery = " select id as delProductId from del_deliveryproduct_rel where delivery_id = ? ";
 			List<Map<String,Object>> delProducts = jdbcTemplate.queryForList(productQuery,new Object[] {deliveryId});
-			
-			
-			
 			List<Map<String,Integer>> results = new ArrayList();
 			
 			for(Map map:delProducts) {
@@ -807,49 +825,52 @@ public class SlicerService {
 				Map lMap = this.getDeliveryProductStatus(delProductId);
 				results.add(lMap);
 			}
-			
-			
 			int newCount=results.parallelStream().filter(doneMap->doneMap.get("listResult")==0)
 					.collect(Collectors.toList()).size();
-			
 			int inProgressCount=results.parallelStream().filter(doneMap->doneMap.get("listResult")==1)
 									.collect(Collectors.toList()).size();
 			int completedCount=results.parallelStream().filter(doneMap->doneMap.get("listResult")==2)
 					.collect(Collectors.toList()).size();
+			int inProgressPvhCount=results.parallelStream().filter(doneMap->doneMap.get("pvhResult")==1)
+									.collect(Collectors.toList()).size();
+			int completedPvhCount=results.parallelStream().filter(doneMap->doneMap.get("pvhResult")==2)
+					.collect(Collectors.toList()).size();
 			
-			
-				
+			if(completedPvhCount==results.size()) { // pvh ter chigeere naagaagui dussan
+				resultMap.put("pvhStatus", 2);
+			}
+			else {
+				if(inProgressPvhCount>0) {// ymar negen baidlaar naagdaj baigaa naagdaj baigaa
+					resultMap.put("pvhStatus", 1);
+				}
+				else { // ter chigeere naagdaagui bgaa
+					System.out.println("iishee zaaval oroh heregtei bizde");
+					resultMap.put("pvhStatus",0);
+				}
+			}
 			if(newCount==results.size()) {//ter chigeeree shine bga
-				System.out.println("==ter chigeere shine baigaa==");
+				
 				resultMap.put("deliveryStatus",0);
 				return resultMap;
 			}
 			if(inProgressCount==results.size()) {//ter chigeeree hiigdej baigaa bga
-				System.out.println("==ter chigeere hiigdej baigaa==");
-				resultMap.put("deliveryStatus",1);
 				return resultMap;
 			}
 			if(completedCount==results.size()) {//te chigeeree  duussan
-				System.out.println("==ter chigeere duussan==");
 				resultMap.put("deliveryStatus",2);
-				
 				int fullCount = results.parallelStream().filter(doneMap->doneMap.containsKey("fullStatus") &&
 							doneMap.get("fullStatus")==2
 						)
 						.collect(Collectors.toList()).size();
 				if(completedCount==fullCount)
 					resultMap.put("fullStatus", 2);
-				System.out.println( " resultMap " +new Gson().toJson(resultMap));
 				return resultMap;
 			}	
 			//shuud hiugdej baigaa
-			
 			if(inProgressCount>0 || completedCount>0) {//ymar negen bdlaar hiigdej baigaa 
 				resultMap.put("deliveryStatus",1);
 			}
-			//System.out.println( " resultMap " +new Gson().toJson(resultMap));
 			return resultMap;
-			
 		}
 		catch(Exception e) {
 			resultMap = new HashMap<String,Integer>();
@@ -885,8 +906,6 @@ public class SlicerService {
 							mapResult.put("workResult",workResult);
 							break;
 						}
-						
-						
 					}
 					// herev ajil ok bol
 					if(!mapResult.containsKey("workResult")) {
@@ -896,19 +915,27 @@ public class SlicerService {
 					String listDetailQuery = " select id as detailId from bay_delproduct_rel_detail where rel_id = ? ";
 					List<Map<String,Object>> listDetails = jdbcTemplate.queryForList(listDetailQuery,new Object[] {delProductId});
 					
+					List<Integer> pvhResults = new ArrayList<Integer>();
+					
 					for (Map dbMap : listDetails) {
 						long detailId = Long.valueOf(dbMap.get("detailId").toString());
 						int pvhResult = this.getDeliveryListPvhStatus(detailId);
-						if(pvhResult<2) {
-							
-							mapResult.put("pvhResult", pvhResult);
-							break;
-						}
+						pvhResults.add(pvhResult);
 					}
-					if(!mapResult.containsKey("pvhResult")) {
+					int donePvhCount = pvhResults.stream().filter(r->r==2).collect(Collectors.toList()).size();
+					int inProgress = pvhResults.stream().filter(r->r==2).collect(Collectors.toList()).size();
+					
+					if(donePvhCount==listDetails.size()) {// ene listiin buh pvh naagdaj dussan
 						mapResult.put("pvhResult", 2);
 					}
-					
+					else {
+						if(inProgress>0) {
+							mapResult.put("pvhResult", 1);
+						}
+						else {
+							mapResult.put("pvhResult", 0);
+						}
+					}
 					if(mapResult.get("workResult")==2) {
 						mapResult.put("listResult", 2);
 					}
@@ -922,6 +949,7 @@ public class SlicerService {
 				}
 				
 				mapResult.put("listResult", 1);
+				
 				return mapResult;
 			}
 			

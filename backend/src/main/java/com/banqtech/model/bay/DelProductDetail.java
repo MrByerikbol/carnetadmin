@@ -2,6 +2,7 @@ package com.banqtech.model.bay;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -11,6 +12,8 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
+import javax.persistence.OrderBy;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
@@ -44,6 +47,7 @@ public class DelProductDetail implements Serializable{
 	private int isKusok;
 	private int dStatus;
 	private int doneCount ;
+	private List<DelProductDetailUserRel> vUsers ;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	public long getId() {
@@ -200,6 +204,14 @@ public class DelProductDetail implements Serializable{
 	}
 	public void setDoneCount(int doneCount) {
 		this.doneCount = doneCount;
+	}
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="productDetail", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("pvh_user_rel_id asc")
+	public List<DelProductDetailUserRel> getvUsers() {
+		return vUsers;
+	}
+	public void setvUsers(List<DelProductDetailUserRel> vUsers) {
+		this.vUsers = vUsers;
 	}
 	
 	

@@ -19,6 +19,8 @@ public class DeliveryDTO implements Serializable{
 	double pvhCount ;
 	String orderDate ;
 	int delStatus;
+	int listStatus;
+	int pvhStatus;
 	String waitingReason;
 	
 	
@@ -56,7 +58,8 @@ public class DeliveryDTO implements Serializable{
 		this.totalProductPrice=delivery.getTotalPrice();
 		this.totalCash=delivery.getTotalCash();
 		this.orderNumber=delivery.getOrderNumber();
-		
+		this.listStatus=delivery.getListStatus();
+		this.pvhStatus=delivery.getPvhStatus();
 		if(delivery.getvProducts().size()>0) {
 			this.deliveryProducts=new ArrayList();
 			for(DeliveryProductRel vproduct : delivery.getvProducts()) {
@@ -139,6 +142,18 @@ public class DeliveryDTO implements Serializable{
 	}
 	public void setWaitingReason(String waitingReason) {
 		this.waitingReason = waitingReason;
+	}
+	public int getListStatus() {
+		return listStatus;
+	}
+	public void setListStatus(int listStatus) {
+		this.listStatus = listStatus;
+	}
+	public int getPvhStatus() {
+		return pvhStatus;
+	}
+	public void setPvhStatus(int pvhStatus) {
+		this.pvhStatus = pvhStatus;
 	}
 	
 	

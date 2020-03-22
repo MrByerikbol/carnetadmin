@@ -56,6 +56,7 @@ public class SDelivery {
 	private double totalCash;
 	private int isWaiting;
 	private int listStatus;
+	private int pvhStatus;
 	public SDelivery() {
 		
 		
@@ -283,5 +284,13 @@ public class SDelivery {
 	public void setListStatus(int listStatus) {
 		this.listStatus = listStatus;
 	}
+	@Column(name="pvh_status")
+	public int getPvhStatus() {
+		return pvhStatus;
+	}
+	public void setPvhStatus(int pvhStatus) {
+		this.pvhStatus = pvhStatus;
+	}
+	
 	
 }

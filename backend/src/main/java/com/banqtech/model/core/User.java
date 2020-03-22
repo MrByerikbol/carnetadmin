@@ -19,6 +19,8 @@ import javax.persistence.Transient;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.banqtech.model.bay.DelProductDetailUserRel;
+import com.banqtech.model.bay.DelProductDetailUserRelConfirm;
 import com.banqtech.model.bay.DelProductWorkUserRel;
 import com.banqtech.model.bay.DelProductWorkUserRelConfirm;
 import com.banqtech.model.bay.DeliveryWaiting;
@@ -65,6 +67,8 @@ public class User {
     private List<ListUserRel> vLists;
     private List<DelProductWorkUserRel> vWorks;
     private List<DelProductWorkUserRelConfirm> vWorkConfirmers;
+    private List<DelProductDetailUserRel> vProductDetails;
+    private List<DelProductDetailUserRelConfirm> vProductDetailConfirmers;
     
     @Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -275,6 +279,23 @@ public class User {
 	}
 	public void setvWorks(List<DelProductWorkUserRel> vWorks) {
 		this.vWorks = vWorks;
+	}
+	
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("pvh_user_rel_id asc")
+	public List<DelProductDetailUserRel> getvProductDetails() {
+		return vProductDetails;
+	}
+	public void setvProductDetails(List<DelProductDetailUserRel> vProductDetails) {
+		this.vProductDetails = vProductDetails;
+	}
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("pvh_confirm_id asc")
+	public List<DelProductDetailUserRelConfirm> getvProductDetailConfirmers() {
+		return vProductDetailConfirmers;
+	}
+	public void setvProductDetailConfirmers(List<DelProductDetailUserRelConfirm> vProductDetailConfirmers) {
+		this.vProductDetailConfirmers = vProductDetailConfirmers;
 	}
 	@Column(name="loan_limit")
 	public double getLoanLimit() {
