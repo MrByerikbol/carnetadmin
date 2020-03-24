@@ -899,17 +899,27 @@ public class PvhService {
 	/**
 	  * @author Byerikbol
 	  * date 2020 - 03 - 21 Baybesik
-	  * zusegdeh listuudiin nemelt ajluudiig n settleh 
+	  * zusegdeh listuudiin pvhnuudiig a settleh 
 	  * @param List<DelProductDTO> zusegdeh ajluud 
 	  * @version 1.0
 	  * @exception ymarch turliin exception barih ba shuud null butsaana  
 	  * @Return List<DelProductDTO> 
 	  * 
 	  * */ 
+	String listDetailDTOPath = "com.banqtech.dto.core.DelProductRelDetailDTO";
+    final String pvhWorkersQuery =BackendMainQuery.pvhWorkersQuery;
+	final String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
+	final String myPvhJudgesQuery = BackendMainQuery.myPvhJudgesQuery;
+	final String myPvhConfirmationsQuery=BackendMainQuery.myPvhConfirmationsQuery;
+	String unconfirmedDoneCountCheckQuery = " select count(pvh_user_rel_id) from bay_pvh_user_rel where " + 
+			" is_confirmed=0 and user_id = ? and done_pvh_count>0 and detail_id= ?";
+	
+	String unconfirmedDoneCountQuery = " select done_pvh_count from bay_pvh_user_rel where " + 
+			" is_confirmed=0 and user_id = ? and done_pvh_count>0 and detail_id= ?";
 	
 	public List<DeliveryProductDTO> setDelproductDetails(List<DeliveryProductDTO> takenDelProducts,int delStatus){
 		try {
-			
+			User loginedUser = coreService.getLoginedUser();
 			String pvhQuery = " select \r\n" + 
 					"	d.id as detailId , \r\n" +
 					"	pc.color_name as colorName , \r\n" +
@@ -928,66 +938,15 @@ public class PvhService {
 			
 			final String filter = " and pur.user_id = "+coreService.getLoginedUser().getId()+" ";;
 			
-			String listDetailDTOPath = "com.banqtech.dto.core.DelProductRelDetailDTO";
 			
-	        final String pvhWorkersQuery =BackendMainQuery.pvhWorkersQuery;
-			final String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
-			final String myPvhJudgesQuery = BackendMainQuery.myPvhJudgesQuery;
-			final String myPvhConfirmationsQuery=BackendMainQuery.myPvhConfirmationsQuery;
-			User loginedUser = coreService.getLoginedUser();
+			
 			takenDelProducts.parallelStream().forEach(product->{
 				//found pvh from db
 				@SuppressWarnings("unchecked")
 				List<DelProductRelDetailDTO> listDetails = (List<DelProductRelDetailDTO>)coreService.findAll(delStatus==1 || delStatus==2 ?
 							pvhQuery+filter+ " group by d.id " : pvhQuery + " group by d.id ",
 							new Object[] {product.getRelId()}, listDetailDTOPath);
-				
-				String unconfirmedDoneCountCheckQuery = " select count(pvh_user_rel_id) from bay_pvh_user_rel where " + 
-						" is_confirmed=0 and user_id = ? and done_pvh_count>0 and detail_id= ?";
-				
-				String unconfirmedDoneCountQuery = " select done_pvh_count from bay_pvh_user_rel where " + 
-						" is_confirmed=0 and user_id = ? and done_pvh_count>0 and detail_id= ?";
-				
-				listDetails.parallelStream().forEach(pvh->{
-					//ene ajliig hiih humuusiig oloh
-					List<ListUserDTO> pvhWorkers = (List<ListUserDTO>)coreService.findAll(pvhWorkersQuery,
-							new Object[] {pvh.getDetailId()},listUserDTOPath);
-					//ene ajliig hiih olson humuusiig hiiheer setleh
-					pvh.setListUsers(pvhWorkers);
-					
-					int checkCount=jdbcTemplate.queryForObject(unconfirmedDoneCountCheckQuery,new Object[] {
-							loginedUser.getId(),pvh.getDetailId()
-					},Integer.class);
-					
-					if(checkCount>0) {
-						int myUnconfirmedCount = jdbcTemplate.queryForObject(unconfirmedDoneCountQuery,
-								new Object[] {loginedUser.getId(),pvh.getDetailId()},
-								Integer.class);
-								
-						pvh.setMyUnconfirmedCount(myUnconfirmedCount);
-						//ene ajliih hiih nevtersen hereglegchiig shuugchidiig db gees olj bna 
-						
-						List<ListUserDTO> judges = (List<ListUserDTO>)coreService.findAll(myPvhJudgesQuery,
-								new Object[] {loginedUser.getId(),pvh.getDetailId()},listUserDTOPath);
-						//ene ajliin shuugchidiig setelj bgaa heseg
-						pvh.setMyJudges(judges);
-					}
-					
-					
-					
-					
-					
-					//ene ajliig hiisen batlagdaagui baigaa humuusiig ene nevtersen hereglegch batlah heregtei 
-					// ter humuusiig db gees shuuj avch bna 
-					List<ListUserDTO> confirmations = (List<ListUserDTO>)coreService.findAll(myPvhConfirmationsQuery,
-							new Object[] {loginedUser.getId(),pvh.getDetailId()},listUserDTOPath);
-					//ene hunii shuuh humuusiig setelj bgaa heseg
-					pvh.setMyConfirmations(confirmations);
-					
-					
-				});
-				
-				
+				listDetails.parallelStream().forEach(pvhConsumer);
 				//setting found pvhs  to product 
 				product.setRelDetails(listDetails);
 				
@@ -1001,6 +960,38 @@ public class PvhService {
 		}
 	}
 	
+	Consumer<DelProductRelDetailDTO> pvhConsumer = pvh->{
+		User loginedUser = coreService.getLoginedUser();
+		//ene ajliig hiih humuusiig oloh
+		List<ListUserDTO> pvhWorkers = (List<ListUserDTO>)coreService.findAll(pvhWorkersQuery,
+				new Object[] {pvh.getDetailId()},listUserDTOPath);
+		//ene ajliig hiih olson humuusiig hiiheer setleh
+		pvh.setListUsers(pvhWorkers);
+		
+		int checkCount=jdbcTemplate.queryForObject(unconfirmedDoneCountCheckQuery,new Object[] {
+				loginedUser.getId(),pvh.getDetailId()
+		},Integer.class);
+		
+		if(checkCount>0) {
+			int myUnconfirmedCount = jdbcTemplate.queryForObject(unconfirmedDoneCountQuery,
+					new Object[] {loginedUser.getId(),pvh.getDetailId()},
+					Integer.class);
+					
+			pvh.setMyUnconfirmedCount(myUnconfirmedCount);
+			//ene ajliih hiih nevtersen hereglegchiig shuugchidiig db gees olj bna 
+			
+			List<ListUserDTO> judges = (List<ListUserDTO>)coreService.findAll(myPvhJudgesQuery,
+					new Object[] {loginedUser.getId(),pvh.getDetailId()},listUserDTOPath);
+			//ene ajliin shuugchidiig setelj bgaa heseg
+			pvh.setMyJudges(judges);
+		}
+		//ene ajliig hiisen batlagdaagui baigaa humuusiig ene nevtersen hereglegch batlah heregtei 
+		// ter humuusiig db gees shuuj avch bna 
+		List<ListUserDTO> confirmations = (List<ListUserDTO>)coreService.findAll(myPvhConfirmationsQuery,
+				new Object[] {loginedUser.getId(),pvh.getDetailId()},listUserDTOPath);
+		//ene hunii shuuh humuusiig setelj bgaa heseg
+		pvh.setMyConfirmations(confirmations);
+	};
 	// change order pvh status 
 	public boolean changeOrderPvhStatus(long deliveryId) {
 		try {

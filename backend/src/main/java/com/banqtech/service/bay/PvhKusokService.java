@@ -134,7 +134,7 @@ public class PvhKusokService {
 	 * date  :  2019-02-27 Baybesik
 	 * @param vuejs grid ctx json object  
 	 * @return PvhKusokListDTO  
-	 * 
+	 * @version 1.0
 	 * ymar negen aldaa garval shuud null    
 	 */
 	public PvhKusokListDTO getPvhKusokListDTO(String ctx) {

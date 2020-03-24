@@ -72,9 +72,6 @@ public class BackendKusokPvhController {
 	public @ResponseBody String postPvhKusokDTO(@RequestBody PvhKusokDTO pvhKusokDTO) {
 		 
 		 try {
-			 
-			 System.out.println("the request for pvhKusok "+new Gson().toJson(pvhKusokDTO));	
-			 
 			 kusokService.saveOrUpdateKusokPvh(pvhKusokDTO);
 			 return "success";
 		 }
@@ -101,14 +98,13 @@ public class BackendKusokPvhController {
 		 
 		 try {
 			 
-			 System.out.println("the request for pvhKusok " +ctx);
+			 
 			 
 			 return kusokService.getPvhKusokListDTO(ctx);
 		 }
 		 catch(Exception e) {
 			 //e.printStackTrace();
 			 logger.error("an error occured when posting pvhKusok form  "+ e.getMessage());
-			 
 			 return null;
 		 }
 		 
