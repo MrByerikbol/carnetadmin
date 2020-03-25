@@ -23,7 +23,7 @@ public class ResourceServerConfig extends ResourceServerConfigurerAdapter {
         http.
                 anonymous().disable()
                 .authorizeRequests()
-                .antMatchers("/admin/**").access("hasRole('ADMIN') or hasRole('DELIVERY') or hasRole('MANAGER') or hasRole('OPERATOR')")
+                .antMatchers("/admin/**").access("hasRole('ADMIN') or hasRole('GLUER') or hasRole('MANAGER') or hasRole('SLICER')")
 
                 .and().exceptionHandling().accessDeniedHandler(new OAuth2AccessDeniedHandler());
     }

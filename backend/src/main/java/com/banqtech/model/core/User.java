@@ -27,6 +27,7 @@ import com.banqtech.model.bay.DeliveryWaiting;
 import com.banqtech.model.bay.ListUserRel;
 import com.banqtech.model.bay.PvhKusok;
 import com.banqtech.model.bay.UserLoan;
+import com.banqtech.model.bay.UserSalaryCalculation;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
@@ -69,6 +70,8 @@ public class User {
     private List<DelProductWorkUserRelConfirm> vWorkConfirmers;
     private List<DelProductDetailUserRel> vProductDetails;
     private List<DelProductDetailUserRelConfirm> vProductDetailConfirmers;
+    
+    private List<UserSalaryCalculation> salaries;
     
     @Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -280,7 +283,14 @@ public class User {
 	public void setvWorks(List<DelProductWorkUserRel> vWorks) {
 		this.vWorks = vWorks;
 	}
-	
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("calculation_id asc")
+	public List<UserSalaryCalculation> getSalaries() {
+		return salaries;
+	}
+	public void setSalaries(List<UserSalaryCalculation> salaries) {
+		this.salaries = salaries;
+	}
 	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
     @OrderBy("pvh_user_rel_id asc")
 	public List<DelProductDetailUserRel> getvProductDetails() {

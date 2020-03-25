@@ -35,6 +35,7 @@ public class ListUserRel {
 	private int doneCount ;
 	private int isConfirmed;
 	private List<ListUserRelConfirm> confirms ;
+	private double calculatedSalary;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	@Column(name="rel_id")
@@ -113,6 +114,13 @@ public class ListUserRel {
 	}
 	public void setConfirms(List<ListUserRelConfirm> confirms) {
 		this.confirms = confirms;
+	}
+	@Column(name="calculated_salary")
+	public double getCalculatedSalary() {
+		return calculatedSalary;
+	}
+	public void setCalculatedSalary(double calculatedSalary) {
+		this.calculatedSalary = calculatedSalary;
 	}
 	
 	

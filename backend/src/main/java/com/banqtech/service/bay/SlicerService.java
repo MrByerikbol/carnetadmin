@@ -730,7 +730,7 @@ public class SlicerService {
 					
 				});
 				//edgeer ajluudad bugded n nemelt ajiliig n ugch bna 
-				deliveryProducts = workService.setDelproductWorks(deliveryProducts,delStatus);
+				deliveryProducts = workService.setDelproductWorks(deliveryProducts,delStatus,loginedUser.getId());
 				
 				if(delStatus==1 || delStatus==2) {
 					//nevtersen hereglegchiig batlah humuusiig setelj bna 
@@ -831,6 +831,7 @@ public class SlicerService {
 									.collect(Collectors.toList()).size();
 			int completedCount=results.parallelStream().filter(doneMap->doneMap.get("listResult")==2)
 					.collect(Collectors.toList()).size();
+			
 			int inProgressPvhCount=results.parallelStream().filter(doneMap->doneMap.get("pvhResult")==1)
 									.collect(Collectors.toList()).size();
 			int completedPvhCount=results.parallelStream().filter(doneMap->doneMap.get("pvhResult")==2)
@@ -893,6 +894,7 @@ public class SlicerService {
 			Integer productCount = Integer.valueOf(map.get("productCount").toString());
 			if(doneCount==0) {
 				mapResult.put("listResult", 0);
+				mapResult.put("pvhResult", 0);
 			}
 			if(doneCount>0) {
 				if(doneCount==productCount) {
@@ -936,6 +938,10 @@ public class SlicerService {
 							mapResult.put("pvhResult", 0);
 						}
 					}
+					if(!mapResult.containsKey("pvhResult")) {
+						mapResult.put("pvhResult", 0);
+					}
+					
 					if(mapResult.get("workResult")==2) {
 						mapResult.put("listResult", 2);
 					}
@@ -948,12 +954,13 @@ public class SlicerService {
 					return mapResult;
 				}
 				
+				mapResult.put("pvhResult", 0);
 				mapResult.put("listResult", 1);
 				
 				return mapResult;
 			}
 			
-			
+			mapResult.put("pvhResult", 0);
 			mapResult.put("listResult", 0);
 			return mapResult;
 		}

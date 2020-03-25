@@ -51,6 +51,8 @@ public class PvhService {
 	SlicerService slicerService;
 	@Autowired
 	ListAdditionalWorkService workService;
+	@Autowired 
+	PvhKusokService pvhKusokService;
 	/**
 	 * busad humuusiin pvh naasan ajliig batlah 
 	 * tuhain ajliig naah humuus bugd batalsanaar pvhgiin naah metrees hasagdana  
@@ -119,20 +121,33 @@ public class PvhService {
 										+ "done_pvh_count=0,is_confirmed =  1  where pvh_user_rel_id = ?";
 								jdbcTemplate.update(lastDoneCountQuery, new Object[] {pvhUserRelId});
 								
+								String isKusokQuery = " select is_kusok from bay_delproduct_rel_detail where id= ? ";
+								int isKusok = jdbcTemplate.queryForObject(isKusokQuery, new Object[] {detailId},Integer.class);
 								
-								
-								String delProductDetailQuery = "select \r\n" + 
-										" r.delivery_id as deliveryId, \r\n" +
-										" pvh.product_count as productCount, \r\n" +
-										" pvh.done_count as doneCount \r\n" +
-										
-										" from \r\n" + 
-										" del_deliveryproduct_rel r \r\n" + 
-										" left JOIN\r\n" + 
-										" bay_delproduct_rel_detail pvh on r.id=pvh.rel_id\r\n" +
-										
-										" left join bay_pvh_user_rel pur on pvh.id = pur.detail_id\r\n" + 
-										" where pur.pvh_user_rel_id = ?"; 
+								String delProductDetailQuery = null ;
+								if(isKusok==0) {
+									delProductDetailQuery="select \r\n" + 
+												" r.delivery_id as deliveryId, \r\n" +
+												" pvh.product_count as productCount, \r\n" +
+												" pvh.done_count as doneCount \r\n" +
+												
+												" from \r\n" + 
+												" del_deliveryproduct_rel r \r\n" + 
+												" left JOIN\r\n" + 
+												" bay_delproduct_rel_detail pvh on r.id=pvh.rel_id\r\n" +
+												
+												" left join bay_pvh_user_rel pur on pvh.id = pur.detail_id\r\n" + 
+												" where pur.pvh_user_rel_id = ?"; 
+								}
+								else {
+									delProductDetailQuery="select \r\n" + 
+											" pvh.product_count as productCount, \r\n" +
+											" pvh.done_count as doneCount \r\n" +
+											" from \r\n" + 
+											" bay_delproduct_rel_detail pvh \r\n" +
+											" left join bay_pvh_user_rel pur on pvh.id = pur.detail_id\r\n" + 
+											" where pur.pvh_user_rel_id = ?"; 
+								}
 								
 								//System.out.println(delProductIdAndDoneCountQuery+ " " +listUserRelId);
 								Map<String,Object> map = jdbcTemplate.queryForMap(delProductDetailQuery,
@@ -141,7 +156,7 @@ public class PvhService {
 								
 								int productCount = Integer.valueOf(map.get("productCount").toString());
 								int doneCount = Integer.valueOf(map.get("doneCount").toString());
-								long deliveryId = Long.valueOf(map.get("deliveryId").toString());
+								long deliveryId = isKusok==0 ? Long.valueOf(map.get("deliveryId").toString()) : 0;
 								
 								//int doingCount = Integer.valueOf(map.get("doingCount").toString());
 								
@@ -159,55 +174,79 @@ public class PvhService {
 									else {
 										String mainUpdateQuery = " update bay_delproduct_rel_detail set done_count = ?,is_done=? where id = ? ";
 										jdbcTemplate.update(mainUpdateQuery,new Object[] {updatedDoneCount,pvhStatus,detailId});
-										
-										Map<String,Integer> statusMap = slicerService.getDeliveryStatus(deliveryId);
-										//zusegch nariin huvid 
-										int listStatus = statusMap.get("deliveryStatus");
-										
-										if(listStatus==-1) {
-											System.err.println("aldaa uusch zaaval rollback hiih shaardlagatai");
-											status.setRollbackOnly();
+										if(isKusok==0) {
+											Map<String,Integer> statusMap = slicerService.getDeliveryStatus(deliveryId);
+											//zusegch nariin huvid 
+											int listStatus = statusMap.get("deliveryStatus");
 											
-											confirmResult=false;
+											if(listStatus==-1) {
+												System.err.println("aldaa uusch zaaval rollback hiih shaardlagatai");
+												status.setRollbackOnly();
+												
+												confirmResult=false;
+											}
+											else {
+												String deliveryUpdateQuery = " update del_delivery set del_status = ? where id = ? ";
+												// end undsen zahialgiin status uurchilj bna 
+												if(statusMap.containsKey("fullStatus")) {
+													int delStatus = statusMap.get("fullStatus");
+													if(delStatus==2) {// zahialga ter chigeere duusna 
+														jdbcTemplate.update(deliveryUpdateQuery,new Object[] {2,deliveryId});
+														
+													}
+												}	
+												else {
+													jdbcTemplate.update(deliveryUpdateQuery,new Object[] {1,deliveryId});
+												}
+												
+											}
 										}
 										else {
-											String deliveryUpdateQuery = " update del_delivery set del_status = ? where id = ? ";
-											// end undsen zahialgiin status uurchilj bna 
-											if(statusMap.containsKey("fullStatus")) {
-												int delStatus = statusMap.get("fullStatus");
-												if(delStatus==2) {// zahialga ter chigeere duusna 
-													jdbcTemplate.update(deliveryUpdateQuery,new Object[] {2,deliveryId});
-													
+											String kusokIdQuery = " select pvh_kusok_id from bay_delproduct_rel_detail where id = ? ";
+											long kusokId =jdbcTemplate.queryForObject(kusokIdQuery,new Object[] {detailId},Long.class);
+											int kusokStatus = pvhKusokService.getPvhKusokStatus(kusokId);
+											if(kusokStatus==-1) {
+												System.err.println("kusok pvh giin status oloh uyed aldaa garlaa");
+												status.setRollbackOnly();
+												confirmResult=false;
+											}
+											else {//change the kusok status 
+												String kusokStatusQuery = "update bay_pvh_kusok set kusok_status = ? where kusok_id = ?";
+												jdbcTemplate.update(kusokStatusQuery,new Object[] {kusokStatus,kusokId});
+												//busad bagiin naag nart mon 
+												//adil naasnaar bichelt hiigdene
+												boolean memberResult = addDoneCountToConfirmedUsers(currentDoingPvhCount,USERID,detailId);
+												if(memberResult) {
+													//client ruu medeelel ochih heseg service call
 												}
-											}	
-											else {
-												jdbcTemplate.update(deliveryUpdateQuery,new Object[] {1,deliveryId});
 											}
 											
-										}
-										
-										boolean isChangedPvhResult = changeOrderPvhStatus(deliveryId);
-										if(!isChangedPvhResult) {
-											System.err.println("pvhStatus uurchluh uyed aldaa garlaa");
-											status.setRollbackOnly();
-											confirmResult=false;
-										}
-										
-										//busad bagiin naag nart mon 
-										//adil naasnaar bichelt hiigdene
-										boolean memberResult = addDoneCountToConfirmedUsers(currentDoingPvhCount,USERID,detailId);
-										if(!memberResult) {
-											System.err.println("batalsan bagiin gishuuded "
-													+ " batalsan toogn nemeh uyed aldaa garlaa");
-											status.setRollbackOnly();
 											
-											confirmResult=false;
 										}
-										//client ruu medeelel ochih heseg service call
+										if(isKusok==0) {
+											boolean isChangedPvhResult = changeOrderPvhStatus(deliveryId);
+											if(!isChangedPvhResult) {
+												System.err.println("pvhStatus uurchluh uyed aldaa garlaa");
+												status.setRollbackOnly();
+												confirmResult=false;
+											}
+											
+											//busad bagiin naag nart mon 
+											//adil naasnaar bichelt hiigdene
+											boolean memberResult = addDoneCountToConfirmedUsers(currentDoingPvhCount,USERID,detailId);
+											if(memberResult) {
+												//client ruu medeelel ochih heseg service call
+											}
+											if(!memberResult) {
+												System.err.println("batalsan bagiin gishuuded "
+														+ " batalsan toogn nemeh uyed aldaa garlaa");
+												status.setRollbackOnly();
+												
+												confirmResult=false;
+											}
+										}
 									}
-
 								}
-								
 							}
 						}
 							
@@ -249,9 +288,12 @@ public class PvhService {
 				@Override
 				protected void doInTransactionWithoutResult(TransactionStatus status) {
 					try {
-						String relDoneAndPvhUserIdQuery = " select confirmed_done_pvh_count, pvh_user_rel_id as pvhUserRelId"
+						String relDoneAndPvhUserIdQuery = 
+								" select "
+								+ " confirmed_done_pvh_count, "
+								+ " pvh_user_rel_id as pvhUserRelId"
 								+ " from bay_pvh_user_rel  "
-								+ " where detail_id = ? and user_id = ?";
+									+ " where detail_id = ? and user_id = ?";
 						
 						Map<String,Object> relMap = jdbcTemplate.queryForMap(relDoneAndPvhUserIdQuery,new Object[] {detailId,loginedUserId});
 						long pvhUserRelId = Long.valueOf(relMap.get("pvhUserRelId").toString());
@@ -321,26 +363,42 @@ public class PvhService {
 											coreService.updateRecord(productDelvieryUpdateQuery,
 													new Object[] {updatedDoneCount,detailId});
 											
+											String isKusokQuery = " select is_kusok from bay_delproduct_rel_detail where id = ? ";
+											int isKusok =jdbcTemplate.queryForObject(isKusokQuery,new Object[] {detailId},Integer.class);
+											
 											//tuhain hiigdej baigaa ajliin status uurchluh
 											//tuhain zahialgiin zuseltiin status uurchluh
 											//tuhain zahialgiin status uurchluh
-											String delProductDetailQuery = "select \r\n" + 
-													" r.delivery_id as deliveryId, \r\n" +
-													" d.product_count as productCount, \r\n" +
-													" d.done_count as doneCount \r\n" +
-													" from \r\n" + 
-													" del_deliveryproduct_rel r \r\n" + 
-													" left JOIN\r\n" + 
-													" bay_delproduct_rel_detail d on r.id=d.rel_id\r\n" + 
-													" left join bay_pvh_user_rel pur on d.id = pur.detail_id\r\n" + 
-													" where pur.pvh_user_rel_id = ?"; 
-											
+											String delProductDetailQuery = null;
+											if(isKusok==0) {
+												delProductDetailQuery="select \r\n" + 
+														" r.delivery_id as deliveryId, \r\n" +
+														" d.product_count as productCount, \r\n" +
+														" d.done_count as doneCount \r\n" +
+														" from \r\n" + 
+														" del_deliveryproduct_rel r \r\n" + 
+														" left JOIN\r\n" + 
+														" bay_delproduct_rel_detail d on r.id=d.rel_id\r\n" + 
+														" left join bay_pvh_user_rel pur on d.id = pur.detail_id\r\n" + 
+														" where d.id = ?"; 
+											}
+											else {
+												delProductDetailQuery="select \r\n" + 
+														
+														" d.product_count as productCount, \r\n" +
+														" d.done_count as doneCount \r\n" +
+														" from \r\n" + 
+														 
+														" bay_delproduct_rel_detail d \r\n" + 
+														" left join bay_pvh_user_rel pur on d.id = pur.detail_id\r\n" + 
+														" where d.id = ?"; 
+											}
 											//System.out.println(delProductIdAndDoneCountQuery+ " " +listUserRelId);
 											Map<String,Object> map = jdbcTemplate.queryForMap(delProductDetailQuery,
-														new Object[]{pvhUserRelId});
+														new Object[]{detailId});
 											
 											int productCount = Integer.valueOf(map.get("productCount").toString());
-											long deliveryId = Long.valueOf(map.get("deliveryId").toString());
+											long deliveryId = isKusok==0 ? Long.valueOf(map.get("deliveryId").toString()) : 0; 
 											
 											if(updatedDoneCount>0) {
 												int pvhStatus = productCount==relUpdatedDonePvhCount ? 2 :
@@ -353,39 +411,54 @@ public class PvhService {
 												}
 												else {
 													String mainUpdateQuery = " update bay_delproduct_rel_detail set done_count = ?,is_done=? where id = ? ";
-													
 													jdbcTemplate.update(mainUpdateQuery,new Object[] {relUpdatedDonePvhCount,pvhStatus,detailId});
 													
-													Map<String,Integer> statusMap = slicerService.getDeliveryStatus(deliveryId);
-													//zusegch nariin huvid 
-													int listStatus = statusMap.get("deliveryStatus");
-													if(listStatus==-1) {
-														System.err.println("aldaa uusch zaaval rollback hiih shaardlagatai");
-														status.setRollbackOnly();
-														saveAndDoneResult=false;
-													}
-													else {
-														String deliveryUpdateQuery = " update del_delivery set del_status = ? where id = ? ";
-														
-														if(statusMap.containsKey("fullStatus")) {
-															int delStatus = statusMap.get("fullStatus");
-															if(delStatus==2) {// zahialga ter chigeere duusna 
-																jdbcTemplate.update(deliveryUpdateQuery,new Object[] {2,deliveryId});
-																
-															}
-														}	
+													if(isKusok==0) {
+														Map<String,Integer> statusMap = slicerService.getDeliveryStatus(deliveryId);
+														//zusegch nariin huvid 
+														int listStatus = statusMap.get("deliveryStatus");
+														if(listStatus==-1) {
+															System.err.println("aldaa uusch zaaval rollback hiih shaardlagatai");
+															status.setRollbackOnly();
+															saveAndDoneResult=false;
+														}
 														else {
-															jdbcTemplate.update(deliveryUpdateQuery,new Object[] {1,deliveryId});
+															String deliveryUpdateQuery = " update del_delivery set del_status = ? where id = ? ";
+															
+															if(statusMap.containsKey("fullStatus")) {
+																int delStatus = statusMap.get("fullStatus");
+																if(delStatus==2) {// zahialga ter chigeere duusna 
+																	jdbcTemplate.update(deliveryUpdateQuery,new Object[] {2,deliveryId});
+																	
+																}
+															}	
+															else {
+																jdbcTemplate.update(deliveryUpdateQuery,new Object[] {1,deliveryId});
+															}
+															
 														}
 														
+														
+														boolean isChangedPvhResult = changeOrderPvhStatus(deliveryId);
+														if(!isChangedPvhResult) {
+															System.err.println("pvhStatus uurchluh uyed aldaa garlaa");
+															status.setRollbackOnly();
+															saveAndDoneResult=false;
+														}
 													}
-													
-													
-													boolean isChangedPvhResult = changeOrderPvhStatus(deliveryId);
-													if(!isChangedPvhResult) {
-														System.err.println("pvhStatus uurchluh uyed aldaa garlaa");
-														status.setRollbackOnly();
-														saveAndDoneResult=false;
+													else {
+														String kusokIdQuery = " select pvh_kusok_id from bay_delproduct_rel_detail where id = ? ";
+														long kusokId =jdbcTemplate.queryForObject(kusokIdQuery,new Object[] {detailId},Long.class);
+														int kusokStatus = pvhKusokService.getPvhKusokStatus(kusokId);
+														if(kusokStatus==-1) {
+															System.err.println("kusok pvh giin status oloh uyed aldaa garlaa");
+															status.setRollbackOnly();
+															saveAndDoneResult=false;
+														}
+														else {//change the kusok status 
+															String kusokStatusQuery = "update bay_pvh_kusok set kusok_status = ? where kusok_id = ?";
+															jdbcTemplate.update(kusokStatusQuery,new Object[] {kusokStatus,kusokId});
+														}
 													}
 												}
 											}
@@ -863,7 +936,7 @@ public class PvhService {
 					
 				});
 				//listuudiin nemelt ajiliin setleh 
-				deliveryProducts = workService.setDelproductWorks(deliveryProducts,0);
+				deliveryProducts = workService.setDelproductWorks(deliveryProducts,0,loginedUser.getId());
 				//listduudiin pvh g setleh
 				deliveryProducts=setDelproductDetails(deliveryProducts, delStatus);
 				//zusegdeh listiin setelsen

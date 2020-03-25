@@ -1,0 +1,128 @@
+package com.banqtech.model.bay;
+
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import com.banqtech.model.core.User;
+@Entity
+@Table(name = "bay_user_salary_calculation")
+public class UserSalaryCalculation {
+
+	private long calculationId ;
+	private String userId ;
+	private User user ;
+	private Date createdDate;
+	private Date modiDate;
+	private Date calculationDate;
+	private int isConfirmed;
+	private double totalIncome;
+	private double salary;
+	private double bonus ;
+	private double byCash;
+	private double byCard;
+	@Id
+    @GeneratedValue(strategy= GenerationType.AUTO)
+	@Column(name="calculation_id")
+	public long getCalculationId() {
+		return calculationId;
+	}
+	public void setCalculationId(long calculationId) {
+		this.calculationId = calculationId;
+	}
+	@Column(name="user_id")
+	public String getUserId() {
+		return userId;
+	}
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+	@ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="user_id", referencedColumnName="id", nullable=false, insertable=false, updatable=false)
+	public User getUser() {
+		return user;
+	}
+	public void setUser(User user) {
+		this.user = user;
+	}
+	@CreationTimestamp
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="created_date")
+	public Date getCreatedDate() {
+		return createdDate;
+	}
+	public void setCreatedDate(Date createdDate) {
+		this.createdDate = createdDate;
+	}
+	@UpdateTimestamp
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="modi_date")
+	public Date getModiDate() {
+		return modiDate;
+	}
+	public void setModiDate(Date modiDate) {
+		this.modiDate = modiDate;
+	}
+	@Column(name="calculation_date")
+	public Date getCalculationDate() {
+		return calculationDate;
+	}
+	public void setCalculationDate(Date calculationDate) {
+		this.calculationDate = calculationDate;
+	}
+	@Column(name="is_confirmed")
+	public int getIsConfirmed() {
+		return isConfirmed;
+	}
+	public void setIsConfirmed(int isConfirmed) {
+		this.isConfirmed = isConfirmed;
+	}
+	@Column(name="total_income")
+	public double getTotalIncome() {
+		return totalIncome;
+	}
+	public void setTotalIncome(double totalIncome) {
+		this.totalIncome = totalIncome;
+	}
+	@Column(name="salary")
+	public double getSalary() {
+		return salary;
+	}
+	public void setSalary(double salary) {
+		this.salary = salary;
+	}
+	@Column(name="bonus")
+	public double getBonus() {
+		return bonus;
+	}
+	public void setBonus(double bonus) {
+		this.bonus = bonus;
+	}
+	@Column(name="by_cash")
+	public double getByCash() {
+		return byCash;
+	}
+	public void setByCash(double byCash) {
+		this.byCash = byCash;
+	}
+	@Column(name="by_card")
+	public double getByCard() {
+		return byCard;
+	}
+	public void setByCard(double byCard) {
+		this.byCard = byCard;
+	}
+}

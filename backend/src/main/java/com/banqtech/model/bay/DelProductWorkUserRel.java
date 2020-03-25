@@ -36,6 +36,7 @@ public class DelProductWorkUserRel {
 	private String workId ;
 	private DelProductWork delProductWork;
 	private List<DelProductWorkUserRelConfirm> confirms;
+	private double calculatedSalary;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	@Column(name="work_user_rel_id")
@@ -150,6 +151,14 @@ public class DelProductWorkUserRel {
 
 	public void setDelProductWork(DelProductWork delProductWork) {
 		this.delProductWork = delProductWork;
+	}
+	@Column(name="calculated_salary")
+	public double getCalculatedSalary() {
+		return calculatedSalary;
+	}
+
+	public void setCalculatedSalary(double calculatedSalary) {
+		this.calculatedSalary = calculatedSalary;
 	}
 	
 

@@ -673,7 +673,7 @@ public class ListAdditionalWorkService {
 	  * 
 	  * */ 
 	
-	public List<DeliveryProductDTO> setDelproductWorks(List<DeliveryProductDTO> takenDelProducts,int delStatus){
+	public List<DeliveryProductDTO> setDelproductWorks(List<DeliveryProductDTO> takenDelProducts,int delStatus,long userId){
 		try {
 			
 			String workQuery = " select \r\n" + 
@@ -691,16 +691,13 @@ public class ListAdditionalWorkService {
 					+ " left join bay_list_work_price wp on wp.id=w.list_work_price_id "
 					+ " left join bay_work_user_rel wur on w.work_id=wur.work_id "
 						+ " where w.rel_id = ? ";
-			final String filter = " and wur.user_id = "+coreService.getLoginedUser().getId()+" ";;
-			
-			
-			
+			final String filter = " and wur.user_id = "+userId+" ";;
 			String listWorkDTOPath = "com.banqtech.dto.bay.ListWorkDTO";
 	        final String workersQuery =BackendMainQuery.workersQuery;
 			final String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
 			final String myWorkJudgesQuery = BackendMainQuery.myWorkJudgesQuery;
 			final String myWorkConfirmationsQuery=BackendMainQuery.myWorkConfirmationsQuery;
-			User loginedUser = coreService.getLoginedUser();
+			
 			takenDelProducts.parallelStream().forEach(product->{
 				//found list works from db
 				List<ListWorkDTO> listWorks = (List<ListWorkDTO>)coreService.findAll(delStatus==1 || delStatus==2 ?
@@ -721,30 +718,25 @@ public class ListAdditionalWorkService {
 					work.setListUsers(worksers);
 					
 					int checkCount=jdbcTemplate.queryForObject(unconfirmedDoneCountCheckQuery,new Object[] {
-							loginedUser.getId(),work.getWorkId()
+							userId,work.getWorkId()
 					},Integer.class);
 					if(checkCount>0) {
 						int myUnconfirmedCount = jdbcTemplate.queryForObject(unconfirmedDoneCountQuery,
-								new Object[] {loginedUser.getId(),work.getWorkId()},
+								new Object[] {userId,work.getWorkId()},
 								Integer.class);
 								
 						work.setMyUnconfirmedCount(myUnconfirmedCount);
 						//ene ajliih hiih nevtersen hereglegchiig shuugchidiig db gees olj bna 
 						
 						List<ListUserDTO> judges = (List<ListUserDTO>)coreService.findAll(myWorkJudgesQuery,
-								new Object[] {loginedUser.getId(),work.getWorkId()},listUserDTOPath);
+								new Object[] {userId,work.getWorkId()},listUserDTOPath);
 						//ene ajliin shuugchidiig setelj bgaa heseg
 						work.setMyJudges(judges);
 					}
-					
-					
-					
-					
-					
 					//ene ajliig hiisen batlagdaagui baigaa humuusiig ene nevtersen hereglegch batlah heregtei 
 					// ter humuusiig db gees shuuj avch bna 
 					List<ListUserDTO> confirmations = (List<ListUserDTO>)coreService.findAll(myWorkConfirmationsQuery,
-							new Object[] {loginedUser.getId(),work.getWorkId()},listUserDTOPath);
+							new Object[] {userId,work.getWorkId()},listUserDTOPath);
 					//ene hunii shuuh humuusiig setelj bgaa heseg
 					work.setMyConfirmations(confirmations);
 					

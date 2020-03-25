@@ -3,6 +3,7 @@ package com.banqtech.service.bay;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import org.apache.logging.log4j.LogManager;
@@ -414,12 +415,52 @@ public class PvhKusokService {
 		String countQuery = " select \r\n" + 
 				"	count(kusok_id) from \r\n" + 
 				"	bay_pvh_kusok k left join bay_delproduct_rel_detail d on k.kusok_id=d.pvh_kusok_id\r\n" + 
-				"where kusok_id=? and d.is_done < 2 ";
+				" where kusok_id=? and d.is_done < 2 ";
 		long countResult = coreService.getCountingQueryResult(countQuery, new Object[] {kusokId});
 		return countResult;
 	}
 	
-	
+	//kusok status oloh
+	public int getPvhKusokStatus(long kusokId ) {
+		try {
+			String kusokQuery = " select product_count , done_count from bay_delproduct_rel_detail where pvh_kusok_id = ? ";
+			List<Map<String,Object>> kusoks = jdbcTemplate.queryForList(kusokQuery,new Object[] {kusokId});
+			boolean inProgress = false;
+			boolean isDone = true ;
+			for (Map map : kusoks) {
+				int productCount = Integer.valueOf(map.get("product_count").toString());
+				int doneCount = Integer.valueOf(map.get("done_count").toString());
+				if(doneCount>0) { // hiigdej baigaa n oilgomjtoi
+					inProgress=true;
+					
+				}
+				if(doneCount>0 && doneCount != productCount) {
+					isDone = false;
+				}
+				if(doneCount==0) {
+					isDone=false;
+				}
+			}
+			if(!inProgress && !isDone) { // zuerl bugd shine
+				return 0;
+			}
+			if(inProgress && !isDone) {
+				return 1;
+			}
+			if(inProgress || isDone) {
+				return 2;
+			}
+			if(isDone) {
+				return 2;
+			}
+			return -1;
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return -1;
+		}
+		
+	}
 	
 	
 

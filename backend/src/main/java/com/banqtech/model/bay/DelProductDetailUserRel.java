@@ -36,6 +36,7 @@ public class DelProductDetailUserRel {
 	private int confirmedDonePvhCount;
 	private int isActive ;
 	private List<DelProductDetailUserRelConfirm> confirms;
+	private double calculatedSalary;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	@Column(name="pvh_user_rel_id")
@@ -128,6 +129,13 @@ public class DelProductDetailUserRel {
 	}
 	public void setConfirms(List<DelProductDetailUserRelConfirm> confirms) {
 		this.confirms = confirms;
+	}
+	@Column(name="calculated_salary")
+	public double getCalculatedSalary() {
+		return calculatedSalary;
+	}
+	public void setCalculatedSalary(double calculatedSalary) {
+		this.calculatedSalary = calculatedSalary;
 	}
 	
 	
