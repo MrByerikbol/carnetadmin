@@ -98,7 +98,7 @@ public class SalaryCalculationService {
 			}
 			
 			
-			String groupQuery = " group by d.id ";
+			String groupQuery = " group by d.id";
 			String orderQuery = "  order by d.order_number ";
 			
 			query =selectQuery+ query+ groupQuery + orderQuery;

@@ -1,0 +1,130 @@
+package com.banqtech.model.bay;
+
+import java.util.Date;
+import java.util.List;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
+import javax.persistence.OrderBy;
+import javax.persistence.Table;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+@Entity
+@Table(name = "bay_anywork_confirm")
+public class AnyWorkConfirm {
+	private long anyId ;
+	private Date createdDate;
+	private Date modiDate;
+	private int confirmedCount ;
+	private String listId;
+	private ListUserRel listWork;
+	private String pvhId ;
+	private DelProductDetailUserRel pvhWork;
+	private String workId;
+	private DelProductWorkUserRel workWork;
+	private List<AnyWorkPeriod> anyWorkPeriods ;
+	@Id
+    @GeneratedValue(strategy= GenerationType.AUTO)
+	@Column(name="any_id")
+	public long getAnyId() {
+		return anyId;
+	}
+	public void setAnyId(long anyId) {
+		this.anyId = anyId;
+	}
+	@CreationTimestamp
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="created_date")
+	public Date getCreatedDate() {
+		return createdDate;
+	}
+	public void setCreatedDate(Date createdDate) {
+		this.createdDate = createdDate;
+	}
+	@UpdateTimestamp
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="modi_date")
+	public Date getModiDate() {
+		return modiDate;
+	}
+	public void setModiDate(Date modiDate) {
+		this.modiDate = modiDate;
+	}
+	@Column(name="confirmed_count")
+	public int getConfirmedCount() {
+		return confirmedCount;
+	}
+	public void setConfirmedCount(int confirmedCount) {
+		this.confirmedCount = confirmedCount;
+	}
+	@Column(name="list_id")
+	public String getListId() {
+		return listId;
+	}
+	public void setListId(String listId) {
+		this.listId = listId;
+	}
+	@ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="list_id", referencedColumnName="rel_id", nullable=false, insertable=false, updatable=false)
+	public ListUserRel getListWork() {
+		return listWork;
+	}
+	public void setListWork(ListUserRel listWork) {
+		this.listWork = listWork;
+	}
+	
+	
+	@Column(name="pvh_id")
+	public String getPvhId() {
+		return pvhId;
+	}
+	
+	public void setPvhId(String pvhId) {
+		this.pvhId = pvhId;
+	}
+	@ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="pvh_id", referencedColumnName="pvh_user_rel_id", nullable=false, insertable=false, updatable=false)
+	public DelProductDetailUserRel getPvhWork() {
+		return pvhWork;
+	}
+	public void setPvhWork(DelProductDetailUserRel pvhWork) {
+		this.pvhWork = pvhWork;
+	}
+	@Column(name="work_id")
+	public String getWorkId() {
+		return workId;
+	}
+	public void setWorkId(String workId) {
+		this.workId = workId;
+	}
+	
+	@ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="work_id", referencedColumnName="work_id", nullable=false, insertable=false, updatable=false)
+	public DelProductWorkUserRel getWorkWork() {
+		return workWork;
+	}
+	public void setWorkWork(DelProductWorkUserRel workWork) {
+		this.workWork = workWork;
+	}
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="anyWorkConfirm", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("any_work_period_id asc")
+	public List<AnyWorkPeriod> getAnyWorkPeriods() {
+		return anyWorkPeriods;
+	}
+	public void setAnyWorkPeriods(List<AnyWorkPeriod> anyWorkPeriods) {
+		this.anyWorkPeriods = anyWorkPeriods;
+	}
+	
+	
+	
+}

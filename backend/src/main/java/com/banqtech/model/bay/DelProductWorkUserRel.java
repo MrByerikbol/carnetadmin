@@ -37,6 +37,7 @@ public class DelProductWorkUserRel {
 	private DelProductWork delProductWork;
 	private List<DelProductWorkUserRelConfirm> confirms;
 	private double calculatedSalary;
+	private List<AnyWorkConfirm> anyConfirms;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	@Column(name="work_user_rel_id")
@@ -148,10 +149,21 @@ public class DelProductWorkUserRel {
 	public DelProductWork getDelProductWork() {
 		return delProductWork;
 	}
-
+	
 	public void setDelProductWork(DelProductWork delProductWork) {
 		this.delProductWork = delProductWork;
 	}
+	
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="workWork", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OrderBy("any_id asc")
+	public List<AnyWorkConfirm> getAnyConfirms() {
+		return anyConfirms;
+	}
+
+	public void setAnyConfirms(List<AnyWorkConfirm> anyConfirms) {
+		this.anyConfirms = anyConfirms;
+	}
+
 	@Column(name="calculated_salary")
 	public double getCalculatedSalary() {
 		return calculatedSalary;

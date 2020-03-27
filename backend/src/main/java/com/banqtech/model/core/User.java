@@ -19,6 +19,7 @@ import javax.persistence.Transient;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.banqtech.model.bay.AnyWorkPeriod;
 import com.banqtech.model.bay.DelProductDetailUserRel;
 import com.banqtech.model.bay.DelProductDetailUserRelConfirm;
 import com.banqtech.model.bay.DelProductWorkUserRel;
@@ -70,6 +71,7 @@ public class User {
     private List<DelProductWorkUserRelConfirm> vWorkConfirmers;
     private List<DelProductDetailUserRel> vProductDetails;
     private List<DelProductDetailUserRelConfirm> vProductDetailConfirmers;
+    private List<AnyWorkPeriod> anyWorkPeriods;
     
     private List<UserSalaryCalculation> salaries;
     
@@ -282,6 +284,16 @@ public class User {
 	}
 	public void setvWorks(List<DelProductWorkUserRel> vWorks) {
 		this.vWorks = vWorks;
+	}
+	
+	
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("rel_id asc")
+	public List<AnyWorkPeriod> getAnyWorkPeriods() {
+		return anyWorkPeriods;
+	}
+	public void setAnyWorkPeriods(List<AnyWorkPeriod> anyWorkPeriods) {
+		this.anyWorkPeriods = anyWorkPeriods;
 	}
 	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
     @OrderBy("calculation_id asc")

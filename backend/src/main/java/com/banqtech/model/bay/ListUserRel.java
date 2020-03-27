@@ -2,6 +2,7 @@ package com.banqtech.model.bay;
 
 import java.util.Date;
 import java.util.List;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -35,6 +36,7 @@ public class ListUserRel {
 	private int doneCount ;
 	private int isConfirmed;
 	private List<ListUserRelConfirm> confirms ;
+	private List<AnyWorkConfirm> anyConfirms ;
 	private double calculatedSalary;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -114,6 +116,14 @@ public class ListUserRel {
 	}
 	public void setConfirms(List<ListUserRelConfirm> confirms) {
 		this.confirms = confirms;
+	}
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="listWork", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OrderBy("any_id asc")
+	public List<AnyWorkConfirm> getAnyConfirms() {
+		return anyConfirms;
+	}
+	public void setAnyConfirms(List<AnyWorkConfirm> anyConfirms) {
+		this.anyConfirms = anyConfirms;
 	}
 	@Column(name="calculated_salary")
 	public double getCalculatedSalary() {

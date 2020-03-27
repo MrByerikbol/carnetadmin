@@ -36,6 +36,7 @@ public class DelProductDetailUserRel {
 	private int confirmedDonePvhCount;
 	private int isActive ;
 	private List<DelProductDetailUserRelConfirm> confirms;
+	private List<AnyWorkConfirm> anyConfirms;
 	private double calculatedSalary;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -129,6 +130,14 @@ public class DelProductDetailUserRel {
 	}
 	public void setConfirms(List<DelProductDetailUserRelConfirm> confirms) {
 		this.confirms = confirms;
+	}
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="pvhWork", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OrderBy("any_id asc")
+	public List<AnyWorkConfirm> getAnyConfirms() {
+		return anyConfirms;
+	}
+	public void setAnyConfirms(List<AnyWorkConfirm> anyConfirms) {
+		this.anyConfirms = anyConfirms;
 	}
 	@Column(name="calculated_salary")
 	public double getCalculatedSalary() {
