@@ -109,7 +109,7 @@ public class AnyWorkConfirm {
 	}
 	
 	@ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="work_id", referencedColumnName="work_id", nullable=false, insertable=false, updatable=false)
+    @JoinColumn(name="work_id", referencedColumnName="work_user_rel_id", nullable=false, insertable=false, updatable=false)
 	public DelProductWorkUserRel getWorkWork() {
 		return workWork;
 	}

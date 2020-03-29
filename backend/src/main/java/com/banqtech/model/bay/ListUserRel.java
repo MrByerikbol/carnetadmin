@@ -38,6 +38,8 @@ public class ListUserRel {
 	private List<ListUserRelConfirm> confirms ;
 	private List<AnyWorkConfirm> anyConfirms ;
 	private double calculatedSalary;
+	private int isCalculationConfirmed;
+	private double unitCalculationCost;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	@Column(name="rel_id")
@@ -132,6 +134,18 @@ public class ListUserRel {
 	public void setCalculatedSalary(double calculatedSalary) {
 		this.calculatedSalary = calculatedSalary;
 	}
-	
-	
+	@Column(name="is_calculation_confirmed")
+	public int getIsCalculationConfirmed() {
+		return isCalculationConfirmed;
+	}
+	public void setIsCalculationConfirmed(int isCalculationConfirmed) {
+		this.isCalculationConfirmed = isCalculationConfirmed;
+	}
+	@Column(name="unit_calculation_cost")
+	public double getUnitCalculationCost() {
+		return unitCalculationCost;
+	}
+	public void setUnitCalculationCost(double unitCalculationCost) {
+		this.unitCalculationCost = unitCalculationCost;
+	}
 }

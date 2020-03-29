@@ -2,6 +2,8 @@ package com.banqtech.service.bay;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -13,12 +15,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import com.banqtech.config.core.BanqtechClassLoader;
+import com.banqtech.dto.bay.AnyWorkConfirmDTO;
+import com.banqtech.dto.bay.AnyWorkPeriodDTO;
 import com.banqtech.dto.bay.ListUserDTO;
+import com.banqtech.dto.bay.ListWorkDTO;
 import com.banqtech.dto.bay.OrderListDTO;
+import com.banqtech.dto.core.DelProductRelDetailDTO;
 import com.banqtech.dto.core.DeliveryDTO;
 import com.banqtech.dto.core.DeliveryProductDTO;
 import com.banqtech.dto.core.GridDataDTO;
-import com.banqtech.model.core.User;
 import com.banqtech.service.core.BanqtechCoreService;
 
 @Service
@@ -31,6 +36,78 @@ public class SalaryCalculationService {
 	@Autowired
 	ListAdditionalWorkService workService;
 	
+	Consumer<AnyWorkPeriodDTO> anyWorkPeriodConsumer=anyWorkPeriod->{
+		String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
+		String periodUserQuery =" select CONCAT_WS('-',firstname,phonenumber) as relUserInfo \r\n" + 
+			"	from banqtechcore_user where id = ?  ";
+		ListUserDTO periodUser = (ListUserDTO)coreService.getSingleObjectById(periodUserQuery, 
+				new Object[] {anyWorkPeriod.getUserId()}, listUserDTOPath);
+		anyWorkPeriod.setPeriodUser(periodUser);
+	};
+	
+	@SuppressWarnings("unchecked")
+	Consumer<AnyWorkConfirmDTO> anyWorkConfirmConsumer=anyWorkConfirm->{
+		String anyWorkPeriodQuery = " select any_work_period_id ,user_id from bay_anywork_period where any_work_id = ?  ";
+		String anyWorkPeriodDTOPath = "com.banqtech.dto.bay.AnyWorkPeriodDTO";
+		List<AnyWorkPeriodDTO> anyWorkPeriods = (List<AnyWorkPeriodDTO>)coreService.findAll(anyWorkPeriodQuery,
+				new Object[] {anyWorkConfirm.getAnyId()}, anyWorkPeriodDTOPath);
+		
+		anyWorkPeriods.parallelStream().forEach(anyWorkPeriodConsumer);
+		anyWorkConfirm.setWorkPeriods( anyWorkPeriods );
+		
+	};
+	
+	Consumer<ListUserDTO> listUserCalculationConsumer=listUserRel->{
+		String anyWorkQuery
+			= 
+			"  select any_id as anyId ," +
+			"  date_format(created_date,'%Y-%m-%d %H:%i:%s') as createdDate , \r\n" +
+			"  confirmed_count as confirmedCount \r\n" +
+				" from bay_anywork_confirm where list_id = ?  ";
+		
+		if(listUserRel.getIsCalculationConfirmed()==0) {
+			String slicerSalaryQuery = " select const_price from bay_const_salary where const_price_name = 'slicer_salary' ";
+			double unitCalculationCost = jdbcTemplate.queryForObject(slicerSalaryQuery,null, Double.class);
+			listUserRel.setUnitCalculationCost(unitCalculationCost);
+		}
+		
+		
+		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
+		List<AnyWorkConfirmDTO> anyWorkConfirms = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
+				new Object[] {listUserRel.getRelId()}, anyWorkConfirmDTOPath);
+		anyWorkConfirms.parallelStream().forEach(anyWorkConfirmConsumer);
+		
+		listUserRel.setAnyWorkConfirms(anyWorkConfirms);
+	};
+	Consumer<DelProductRelDetailDTO> pvhCalculationConsumer=pvh->{
+		String anyWorkQuery
+			= 
+			" any_id as anyId ," +
+			"  date_format(created_date,'%Y-%m-%d %H:%i') as createdDate , \r\n" +
+			"  done_count as doneCount , \r\n" +
+			
+				" from bay_anywork_period where pvh_id = ?  ";
+		
+		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
+		List<AnyWorkConfirmDTO> anyWorkPeriods = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
+				new Object[] {pvh.getDetailId()}, anyWorkConfirmDTOPath);
+		anyWorkPeriods.parallelStream().forEach(anyWorkConfirmConsumer);
+	};
+	Consumer<ListWorkDTO> workCalculationConsumer=work->{
+		String anyWorkQuery
+			= 
+			" any_id as anyId ," +
+			"  date_format(created_date,'%Y-%m-%d %H:%i') as createdDate , \r\n" +
+			"  done_count as doneCount , \r\n" +
+			
+				" from bay_anywork_period where work_id = ?  ";
+		
+		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
+		List<AnyWorkConfirmDTO> anyWorkPeriods = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
+				new Object[] {work.getWorkId()}, anyWorkConfirmDTOPath);
+		anyWorkPeriods.parallelStream().forEach(anyWorkConfirmConsumer);
+	};
+	
 	/**
 	 * zusegchidiin tsaling bodoh , hiisen ajluudiinhan jagsaaltiig avah 
 	 * @author Byerikbol Timur 
@@ -42,7 +119,6 @@ public class SalaryCalculationService {
 	 */
 	public OrderListDTO getOrderList(String ctx) {
 		try {
-			
 			JSONObject ctxObj = new JSONObject(ctx);
 			int perPage = ctxObj.getInt("perPage");
 			int currentPage = ctxObj.getInt("currentPage");
@@ -50,12 +126,7 @@ public class SalaryCalculationService {
 			long userId = ctxObj.getLong("userId");
 			String beginDate = ctxObj.getString("beginDate");
 			String endDate = ctxObj.getString("endDate");
-			
-			
 			String statusString="(1,2)";
-			
-			
-			
 			//System.out.println(beginPage + " " +perPage);
 			String selectQuery = 
 					"   select \r\n" + 
@@ -79,25 +150,26 @@ public class SalaryCalculationService {
 								" left join bay_delproduct_rel_work wk on pr.id = wk.rel_id " +
 								" left join bay_work_user_rel wur on wk.work_id = wur.work_id "
 								 
-								+ "where list_status in "+statusString+" "
-										+ "and date(ur.created_date) >= '"+beginDate+"' and date(ur.created_date)<='"+endDate+"'";
+								+ "where d.del_status in "+statusString+" ";
 			String userFilter = null;	
 			userFilter=" and (case \r\n" + 
 					"		when \r\n" + 
-					"		 (select count(rel_id) from bay_list_user_rel where user_id="+userId+") > 0 \r\n" + 
+					"		 (select count(rel_id) from bay_list_user_rel where user_id="+userId+" and rel_id=ur.rel_id) > 0 \r\n" + 
 					"			then\r\n" + 
 					"				\r\n" + 
-					"				ur.user_id = "+userId+"\r\n" + 
+					"				ur.user_id = "+userId+"\r\n and ur.confirmed_done_count>0  \r\n" + 
+					"					and date(ur.created_date) >= '"+beginDate+"' and date(ur.created_date)<='"+endDate+"'"+
 					"			\r\n" + 
 					"			else \r\n" + 
-					"				wur.user_id = "+userId+"\r\n" + 
+					"				wur.user_id = "+userId+"\r\n and wur.confirmed_done_work_count>0 \r\n" +
+					
+					"					and date(wur.created_date) >= '"+beginDate+"' and date(wur.created_date)<='"+endDate+"'"+
+					
 					"	end) ";
 			
 			if(userFilter!=null) {
 				query = query+userFilter;
 			}
-			
-			
 			String groupQuery = " group by d.id";
 			String orderQuery = "  order by d.order_number ";
 			
@@ -106,10 +178,7 @@ public class SalaryCalculationService {
 		
 			long recordCount = coreService.getCountingQueryResult(countQuery, null);
 			
-			String recordQuery = query+" limit ? , ?"; 
-		
-			//System.out.println(recordQuery);
-			
+			String recordQuery = query+" limit ? , ?"; 	
 			//System.out.println(recordQuery);
 			String rowMapperClassPath = "com.banqtech.dto.core.DeliveryDTO";
 			Object [] params = {beginPage,perPage};
@@ -136,6 +205,9 @@ public class SalaryCalculationService {
 				deliveryProducts.parallelStream().forEach(list->{
 					List<ListUserDTO> listUsers = (List<ListUserDTO>)coreService.findAll(delListUserQuery, 
 							new Object[] {list.getRelId()}, listUserDTOPath);
+					
+					listUsers.parallelStream().forEach(listUserCalculationConsumer);
+					
 					list.setListUsers(listUsers);
 					
 				});
@@ -164,6 +236,7 @@ public class SalaryCalculationService {
 						});
 					});
 				});
+			
 				deliveryDTO.setDeliveryProducts(filteredProducts);
 			};
 			// ene heseg dr paraalllel stream ashiglah heregtei

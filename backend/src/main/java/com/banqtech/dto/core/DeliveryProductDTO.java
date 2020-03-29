@@ -4,8 +4,10 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.banqtech.dto.bay.AnyWorkConfirmDTO;
 import com.banqtech.dto.bay.ListUserDTO;
 import com.banqtech.dto.bay.ListWorkDTO;
+import com.banqtech.model.bay.AnyWorkConfirm;
 import com.banqtech.model.bay.DelProductDetail;
 import com.banqtech.model.core.DeliveryProduct;
 import com.banqtech.model.core.DeliveryProductRel;
@@ -41,6 +43,8 @@ public class DeliveryProductDTO implements Serializable {
 	List<ListUserDTO> myJudges;
 	
 	int myUnconfirmedCount ;
+	
+	
 	
 	public String getMeasureName() {
 		return measureName;
@@ -260,6 +264,6 @@ public class DeliveryProductDTO implements Serializable {
 	public void setMyUnconfirmedCount(int myUnconfirmedCount) {
 		this.myUnconfirmedCount = myUnconfirmedCount;
 	}
-	
+
 	
 }

@@ -142,6 +142,9 @@ public class BackendMainQuery {
 			"ur.rel_id as relId , \r\n" + 
 			"ur.user_id as userId , \r\n" +
 			"ur.is_active as isActive , \r\n" +
+			"ur.is_calculation_confirmed as isCalculationConfirmed , \r\n" +
+			"ur.calculated_salary as calculatedSalary , \r\n" +
+			"ur.unit_calculation_cost as unitCalculationCost , \r\n" +
 			"ur.confirmed_done_count as confirmedDoneCount , \r\n" +
 			
 			"CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo\r\n" + 

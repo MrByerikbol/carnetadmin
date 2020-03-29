@@ -653,7 +653,7 @@ public class SlicerService {
 				
 				userFilter=" and (case \r\n" + 
 						"		when \r\n" + 
-						"		 (select count(rel_id) from bay_list_user_rel where user_id="+loginedUser.getId()+") > 0 \r\n" + 
+						"		 (select count(rel_id) from bay_list_user_rel where user_id="+loginedUser.getId()+" and rel_id=ur.rel_id) > 0 \r\n" + 
 						"			then\r\n" + 
 						"				\r\n" + 
 						"				ur.user_id = "+loginedUser.getId()+"\r\n" + 
@@ -710,10 +710,7 @@ public class SlicerService {
 			long recordCount = delStatus> 0 ? coreService.getCountingQueryResult(countQuery, null) : 1;
 			
 			String recordQuery = delStatus==0  ? query+" limit 1" :query+" limit ? , ?"; 
-		
-			//System.out.println(recordQuery);
 			
-			//System.out.println(recordQuery);
 			String rowMapperClassPath = "com.banqtech.dto.core.DeliveryDTO";
 			Object [] params = null;
 			if(delStatus!=0) {

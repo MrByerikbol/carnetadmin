@@ -63,12 +63,12 @@ public class AnyWorkService {
 							anyWorkConfirm.setWorkId(String.valueOf(itemId));
 							
 							lastUserAsJudgeDateQuery
-							= " select created_date from bay_work_user_rel_confirm where user_id = ? and work_user_rel_id=? ";
+							= " select modi_date from bay_work_user_rel where  work_user_rel_id=? ";
 						}
 						if(workType.equals("pvh")) {
 							anyWorkConfirm.setPvhId(String.valueOf(itemId));
 							lastUserAsJudgeDateQuery
-							= " select created_date from bay_pvh_user_rel_confirm where user_id = ? and pvh_user_rel_id=? ";
+							= " select modi_date from bay_pvh_user_rel where  pvh_user_rel_id=? ";
 						}
 						//hiisen ajliin batlagdsan toog batlagdsan hugatsaatain hadgalav
 						em.persist(anyWorkConfirm);

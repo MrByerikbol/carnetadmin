@@ -53,6 +53,8 @@ public class PvhService {
 	ListAdditionalWorkService workService;
 	@Autowired 
 	PvhKusokService pvhKusokService;
+	@Autowired 
+	AnyWorkService anyWorkService;
 	/**
 	 * busad humuusiin pvh naasan ajliig batlah 
 	 * tuhain ajliig naah humuus bugd batalsanaar pvhgiin naah metrees hasagdana  
@@ -107,6 +109,17 @@ public class PvhService {
 							//uuriinhen status oloh
 							if(!checkConfirm) {
 								// ene tohioldold tuhain naalt uuruu batlagdnaa 
+								//for the salary calculation
+								String currentDoneCountQuery = " select done_pvh_count from bay_pvh_user_rel where pvh_user_rel_id = ? ";
+								int currentDoingCount = jdbcTemplate.queryForObject(currentDoneCountQuery,new Object[] {pvhUserRelId},
+										Integer.class);
+								boolean anyWorkResult = anyWorkService
+										.createAnyWorkSalaryCalculationStuff(currentDoingCount, pvhUserRelId, "pvh");
+								if(!anyWorkResult) {
+									System.err.println("naalt batlah uyed tsalingiin paramiin asuudal garlaa");
+									confirmResult=false;
+									status.setRollbackOnly();
+								}
 								
 								String lastConfirmQuery = " update bay_pvh_user_rel set "
 										+ "confirmed_done_pvh_count=(confirmed_done_pvh_count+done_pvh_count) ,  is_confirmed =  1"
@@ -357,6 +370,15 @@ public class PvhService {
 													+ " ? , done_pvh_count = 0 , is_confirmed=1 where pvh_user_rel_id=? ";
 											
 											jdbcTemplate.update(updateQuery, new Object[] {relUpdatedDonePvhCount,pvhUserRelId});
+											boolean anyWorkResult = anyWorkService
+													.createAnyWorkSalaryCalculationStuff(donePvhCount, pvhUserRelId, "pvh");
+										
+											if(!anyWorkResult) {
+												System.err.println("naagchiin tsalingiin paramiin uyed aldaa garlaa");
+												saveAndDoneResult=false;
+												status.setRollbackOnly();
+												
+											}
 											
 											//tuhain zusegchiin zussen toog tuhain ajild hadgalah
 											String productDelvieryUpdateQuery = " update bay_delproduct_rel_detail set done_count = ?  where id=? ";
@@ -725,41 +747,61 @@ public class PvhService {
 	  * @Return true
 	  * 
 	  * */ 
+	
+	boolean confirmedUsersResult=true;
 	public boolean addDoneCountToConfirmedUsers(int doneCount ,long userId,long detailId) {
 		try {
-			
-			
-			String memberQuery = " select \r\n" + 
-					"pvh_user_rel_id as pvhUserRelId \r\n" +
-					
-					"from bay_pvh_user_rel \r\n" + 
-					"	where\r\n" + 
-					"	detail_id = ?\r\n" + 
-					"	and user_id!=? ";
-			
-			List<Map<String,Object>> members = 
-					jdbcTemplate.queryForList(memberQuery,new Object[] {detailId,userId});
-			
-			
-			members.parallelStream().forEach(member ->{
-				long pvhUserRelId = Long.valueOf(member.get("pvhUserRelId").toString());
+			transactionTemplate.execute(new TransactionCallbackWithoutResult() {
 				
-				String currentConfirmedDonePvhCountQuery = " select confirmed_done_pvh_count "
-						+ "	from bay_pvh_user_rel where pvh_user_rel_id = ? ";
-				
-				int currentConfirmedDonepPvhCount = jdbcTemplate.queryForObject(currentConfirmedDonePvhCountQuery,
-						new Object[] {pvhUserRelId} ,Integer.class);
-				
-				int updatedConfirmedDonePvhCount = currentConfirmedDonepPvhCount+doneCount;
-				
-				String updateQuery = " update bay_pvh_user_rel set confirmed_done_pvh_count="
-						+ " ? where pvh_user_rel_id = ?";
-				
-				
-				jdbcTemplate.update(updateQuery,new Object[] {updatedConfirmedDonePvhCount,pvhUserRelId});
+				@Override
+				protected void doInTransactionWithoutResult(TransactionStatus status) {
+					try {
+						String memberQuery = " select \r\n" + 
+								"pvh_user_rel_id as pvhUserRelId \r\n" +
+								
+								"from bay_pvh_user_rel \r\n" + 
+								"	where\r\n" + 
+								"	detail_id = ?\r\n" + 
+								"	and user_id!=? ";
+						
+						List<Map<String,Object>> members = 
+								jdbcTemplate.queryForList(memberQuery,new Object[] {detailId,userId});
+						
+						
+						members.parallelStream().forEach(member ->{
+							long pvhUserRelId = Long.valueOf(member.get("pvhUserRelId").toString());
+							
+							String currentConfirmedDonePvhCountQuery = " select confirmed_done_pvh_count "
+									+ "	from bay_pvh_user_rel where pvh_user_rel_id = ? ";
+							
+							int currentConfirmedDonepPvhCount = jdbcTemplate.queryForObject(currentConfirmedDonePvhCountQuery,
+									new Object[] {pvhUserRelId} ,Integer.class);
+							
+							int updatedConfirmedDonePvhCount = currentConfirmedDonepPvhCount+doneCount;
+							
+							String updateQuery = " update bay_pvh_user_rel set confirmed_done_pvh_count="
+									+ " ? where pvh_user_rel_id = ?";
+							
+							
+							jdbcTemplate.update(updateQuery,new Object[] {updatedConfirmedDonePvhCount,pvhUserRelId});
+							boolean calcResult= anyWorkService.createAnyWorkSalaryCalculationStuff(doneCount, pvhUserRelId, "pvh");
+							if(!calcResult) {
+								confirmedUsersResult=false;
+								status.setRollbackOnly();
+							}
+						});
+					}
+					catch (Exception e) {
+						e.printStackTrace();
+						confirmedUsersResult=false;
+						status.setRollbackOnly();
+					}
+				}
 			});
 			
-			return true;
+			
+			
+			return confirmedUsersResult;
 		}
 		catch(Exception e) {
 			e.printStackTrace();
