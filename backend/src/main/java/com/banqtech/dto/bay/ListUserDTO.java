@@ -4,6 +4,13 @@ import java.util.List;
 
 public class ListUserDTO {
 	private long relId ;
+	private long workId ;
+	//list zusegch hoyoriin holbogson objectiin id
+	private long listUserRelId;
+	//nemelt ajil zusegch hoyoriin holbogson objectiin id
+	private long workUserRelId ;
+	//pvh naagch hoyoriin holbogson objectiin id
+	private long pvhUserRelId;
 	private String relUserInfo;
 	private long userId;
 	private int doneCount ;
@@ -89,6 +96,31 @@ public class ListUserDTO {
 	}
 	public void setUnitCalculationCost(double unitCalculationCost) {
 		this.unitCalculationCost = unitCalculationCost;
+	}
+	
+	public long getWorkUserRelId() {
+		return workUserRelId;
+	}
+	public void setWorkUserRelId(long workUserRelId) {
+		this.workUserRelId = workUserRelId;
+	}
+	public long getPvhUserRelId() {
+		return pvhUserRelId;
+	}
+	public void setPvhUserRelId(long pvhUserRelId) {
+		this.pvhUserRelId = pvhUserRelId;
+	}
+	public long getListUserRelId() {
+		return listUserRelId;
+	}
+	public void setListUserRelId(long listUserRelId) {
+		this.listUserRelId = listUserRelId;
+	}
+	public long getWorkId() {
+		return workId;
+	}
+	public void setWorkId(long workId) {
+		this.workId = workId;
 	}
 	
 	

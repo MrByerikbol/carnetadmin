@@ -22,6 +22,7 @@ public class DeliveryDTO implements Serializable{
 	int listStatus;
 	int pvhStatus;
 	String waitingReason;
+	int isWaiting ;
 	
 	
 	public void setUserInfo(String userInfo) {
@@ -154,6 +155,12 @@ public class DeliveryDTO implements Serializable{
 	}
 	public void setPvhStatus(int pvhStatus) {
 		this.pvhStatus = pvhStatus;
+	}
+	public int getIsWaiting() {
+		return isWaiting;
+	}
+	public void setIsWaiting(int isWaiting) {
+		this.isWaiting = isWaiting;
 	}
 	
 	

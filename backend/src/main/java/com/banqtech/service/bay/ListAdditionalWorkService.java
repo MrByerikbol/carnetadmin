@@ -23,7 +23,6 @@ import com.banqtech.dto.bay.ListWorkDTO;
 import com.banqtech.dto.core.DeliveryProductDTO;
 import com.banqtech.model.bay.DelProductWorkUserRel;
 import com.banqtech.model.bay.DelProductWorkUserRelConfirm;
-import com.banqtech.model.core.User;
 import com.banqtech.query.bay.BackendMainQuery;
 import com.banqtech.service.core.BanqtechCoreService;
 
@@ -38,8 +37,7 @@ public class ListAdditionalWorkService {
 	TransactionTemplate transactionTemplate;
 	@PersistenceContext
     EntityManager em ;
-	@Autowired
-	WareHouseService wareHouseService;
+	
 	@Autowired
 	public NamedParameterJdbcTemplate namedJdbcTemplate;
 	private static Logger logger = LogManager.getLogger(ListAdditionalWorkService.class);
@@ -47,6 +45,8 @@ public class ListAdditionalWorkService {
 	SlicerService slicerService;
 	@Autowired 
 	AnyWorkService anyWorkService;
+	@Autowired
+	SalaryCalculationService salaryService;
 	/**
 	 * busad humuus listiin nemelt ajliig batlah 
 	 * tuhain ajliig avsan humuus bugd batalsanaar aguulahaas hasalt hiigdene  
@@ -714,7 +714,7 @@ public class ListAdditionalWorkService {
 	  * @Return List<DelProductDTO> 
 	  * 
 	  * */ 
-	
+	@SuppressWarnings("unchecked")
 	public List<DeliveryProductDTO> setDelproductWorks(List<DeliveryProductDTO> takenDelProducts,int delStatus,long userId){
 		try {
 			
@@ -753,9 +753,13 @@ public class ListAdditionalWorkService {
 				String unconfirmedDoneCountQuery = " select done_work_count from bay_work_user_rel where " + 
 						" is_confirmed=0 and user_id = ? and work_id= ?";
 				listWorks.parallelStream().forEach(work->{
+					
 					//ene ajliig hiih humuusiig oloh
 					List<ListUserDTO> worksers = (List<ListUserDTO>)coreService.findAll(workersQuery,
 							new Object[] {work.getWorkId()},listUserDTOPath);
+					// ene ajliin hiisen humuusiin ajil hiisen bdaliig tsag hugatsaagaarn hiisen ajliinhan toogoor olj bna 
+					worksers.parallelStream().forEach(salaryService.workUserCalculationConsumer);
+					
 					//ene ajliig hiih olson humuusiig hiiheer setleh
 					work.setListUsers(worksers);
 					

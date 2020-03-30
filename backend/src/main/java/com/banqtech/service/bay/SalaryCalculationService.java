@@ -57,6 +57,7 @@ public class SalaryCalculationService {
 		
 	};
 	
+	@SuppressWarnings("unchecked")
 	Consumer<ListUserDTO> listUserCalculationConsumer=listUserRel->{
 		String anyWorkQuery
 			= 
@@ -66,8 +67,15 @@ public class SalaryCalculationService {
 				" from bay_anywork_confirm where list_id = ?  ";
 		
 		if(listUserRel.getIsCalculationConfirmed()==0) {
-			String slicerSalaryQuery = " select const_price from bay_const_salary where const_price_name = 'slicer_salary' ";
+			String slicerSalaryQuery = " select const_price from bay_const_salary \r\n" + 
+					"	where product_cat_id in (select cat_id from del_delivery_product \r\n" + 
+					"		where id \r\n" + 
+					"			in (select \r\n" + 
+					"				product_id \r\n" + 
+					"					from del_deliveryproduct_rel where id = "+listUserRel.getListUserRelId()+")) ";
+			
 			double unitCalculationCost = jdbcTemplate.queryForObject(slicerSalaryQuery,null, Double.class);
+			
 			listUserRel.setUnitCalculationCost(unitCalculationCost);
 		}
 		
@@ -79,6 +87,41 @@ public class SalaryCalculationService {
 		
 		listUserRel.setAnyWorkConfirms(anyWorkConfirms);
 	};
+	
+	@SuppressWarnings("unchecked")
+	Consumer<ListUserDTO> workUserCalculationConsumer=workUserRel->{
+		String anyWorkQuery
+		= 
+		"  select any_id as anyId ," +
+		"  date_format(created_date,'%Y-%m-%d %H:%i:%s') as createdDate , \r\n" +
+		"  confirmed_count as confirmedCount \r\n" +
+			" from bay_anywork_confirm where work_id = ?  ";
+		
+		if(workUserRel.getIsCalculationConfirmed()==0) {
+			String slicerSalaryQuery = " select \r\n" + 
+					"	worker_price  \r\n" + 
+					"	from bay_list_work_price\r\n" + 
+					"		where id in (\r\n" + 
+					"			select list_work_price_id "
+					+ "  from bay_delproduct_rel_work where work_id = "+workUserRel.getWorkId()+" \r\n" + 
+					"		) ";
+			
+			double unitCalculationCost = jdbcTemplate.queryForObject(slicerSalaryQuery,null, Double.class);
+			
+			workUserRel.setUnitCalculationCost(unitCalculationCost);
+		}
+		
+		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
+		
+		List<AnyWorkConfirmDTO> anyWorkConfirms = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
+				new Object[] {workUserRel.getWorkUserRelId()}, anyWorkConfirmDTOPath);
+		anyWorkConfirms.parallelStream().forEach(anyWorkConfirmConsumer);
+		
+		workUserRel.setAnyWorkConfirms(anyWorkConfirms);
+	};
+	
+	// zunduu zasvar heregtei
+	@SuppressWarnings("unchecked")
 	Consumer<DelProductRelDetailDTO> pvhCalculationConsumer=pvh->{
 		String anyWorkQuery
 			= 
@@ -93,20 +136,7 @@ public class SalaryCalculationService {
 				new Object[] {pvh.getDetailId()}, anyWorkConfirmDTOPath);
 		anyWorkPeriods.parallelStream().forEach(anyWorkConfirmConsumer);
 	};
-	Consumer<ListWorkDTO> workCalculationConsumer=work->{
-		String anyWorkQuery
-			= 
-			" any_id as anyId ," +
-			"  date_format(created_date,'%Y-%m-%d %H:%i') as createdDate , \r\n" +
-			"  done_count as doneCount , \r\n" +
-			
-				" from bay_anywork_period where work_id = ?  ";
-		
-		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
-		List<AnyWorkConfirmDTO> anyWorkPeriods = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
-				new Object[] {work.getWorkId()}, anyWorkConfirmDTOPath);
-		anyWorkPeriods.parallelStream().forEach(anyWorkConfirmConsumer);
-	};
+	
 	
 	/**
 	 * zusegchidiin tsaling bodoh , hiisen ajluudiinhan jagsaaltiig avah 
@@ -135,6 +165,8 @@ public class SalaryCalculationService {
 					"	d.user_id as userId ,\r\n" + 
 					"	d.del_status as delStatus ,\r\n" +
 					"	d.list_status as listStatus ,\r\n" +
+					"	d.is_waiting as isWaiting ,\r\n" +
+					"	w.waiting_reason as waitingReason ,\r\n" +
 					"	d.pvh_status as pvhStatus ,\r\n" +
 					"   d.total_cost as totalProductPrice , \r\n" + 
 					"   d.order_number as orderNumber , \r\n" + 
@@ -145,6 +177,7 @@ public class SalaryCalculationService {
 			String query = " from del_delivery d \r\n" + 
 								" left join banqtechcore_user u on d.user_id = u.id " +
 								" left join del_deliveryproduct_rel pr on d.id = pr.delivery_id\r\n" + 
+								" left join bay_del_waiting w on w.delivery_id = d.id\r\n" +
 								
 								" left join bay_list_user_rel ur on pr.id = ur.del_product_id "+
 								" left join bay_delproduct_rel_work wk on pr.id = wk.rel_id " +

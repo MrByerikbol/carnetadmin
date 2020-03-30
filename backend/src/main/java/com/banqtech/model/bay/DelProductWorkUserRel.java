@@ -36,6 +36,8 @@ public class DelProductWorkUserRel {
 	private String workId ;
 	private DelProductWork delProductWork;
 	private List<DelProductWorkUserRelConfirm> confirms;
+	private int isCalculationConfirmed;
+	private double unitCalculationCost;
 	private double calculatedSalary;
 	private List<AnyWorkConfirm> anyConfirms;
 	@Id
@@ -171,6 +173,22 @@ public class DelProductWorkUserRel {
 
 	public void setCalculatedSalary(double calculatedSalary) {
 		this.calculatedSalary = calculatedSalary;
+	}
+	@Column(name="is_calculation_confirmed")
+	public int getIsCalculationConfirmed() {
+		return isCalculationConfirmed;
+	}
+
+	public void setIsCalculationConfirmed(int isCalculationConfirmed) {
+		this.isCalculationConfirmed = isCalculationConfirmed;
+	}
+	@Column(name="unit_calculation_cost")
+	public double getUnitCalculationCost() {
+		return unitCalculationCost;
+	}
+
+	public void setUnitCalculationCost(double unitCalculationCost) {
+		this.unitCalculationCost = unitCalculationCost;
 	}
 	
 

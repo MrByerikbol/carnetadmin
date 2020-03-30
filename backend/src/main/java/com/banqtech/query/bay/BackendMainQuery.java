@@ -49,6 +49,10 @@ public class BackendMainQuery {
 			"	is_active as isActive, \r\n" +
 			"	confirmed_done_work_count as confirmedDoneCount, \r\n" +
 			"	u.id as userId, \r\n" +
+			"	r.work_id as workId, \r\n" +
+			"	r.work_user_rel_id as workUserRelId, \r\n" +
+			"	r.is_calculation_confirmed as isCalculationConfirmed, \r\n" +
+			"	r.unit_calculation_cost as unitCalculationCost, \r\n" +
 			
 			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo \r\n" + 
 			"	from bay_work_user_rel r"+
@@ -141,6 +145,7 @@ public class BackendMainQuery {
 			
 			"ur.rel_id as relId , \r\n" + 
 			"ur.user_id as userId , \r\n" +
+			"ur.del_product_id as listUserRelId , \r\n" +
 			"ur.is_active as isActive , \r\n" +
 			"ur.is_calculation_confirmed as isCalculationConfirmed , \r\n" +
 			"ur.calculated_salary as calculatedSalary , \r\n" +
