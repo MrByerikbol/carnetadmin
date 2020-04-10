@@ -2,6 +2,7 @@ package com.banqtech.service.bay;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
@@ -55,6 +56,8 @@ public class PvhService {
 	PvhKusokService pvhKusokService;
 	@Autowired 
 	AnyWorkService anyWorkService;
+	@Autowired 
+	SalaryCalculationService salaryCalculationService;
 	/**
 	 * busad humuusiin pvh naasan ajliig batlah 
 	 * tuhain ajliig naah humuus bugd batalsanaar pvhgiin naah metrees hasagdana  
@@ -979,8 +982,9 @@ public class PvhService {
 				});
 				//listuudiin nemelt ajiliin setleh 
 				deliveryProducts = workService.setDelproductWorks(deliveryProducts,0,loginedUser.getId());
+				
 				//listduudiin pvh g setleh
-				deliveryProducts=setDelproductDetails(deliveryProducts, delStatus);
+				deliveryProducts=setDelproductDetails(deliveryProducts, delStatus,loginedUser.getId());
 				//zusegdeh listiin setelsen
 				
 				deliveryDTO.setDeliveryProducts(deliveryProducts);
@@ -1032,9 +1036,9 @@ public class PvhService {
 	String unconfirmedDoneCountQuery = " select done_pvh_count from bay_pvh_user_rel where " + 
 			" is_confirmed=0 and user_id = ? and done_pvh_count>0 and detail_id= ?";
 	
-	public List<DeliveryProductDTO> setDelproductDetails(List<DeliveryProductDTO> takenDelProducts,int delStatus){
+	public List<DeliveryProductDTO> setDelproductDetails(List<DeliveryProductDTO> takenDelProducts,int delStatus,long userId){
 		try {
-			User loginedUser = coreService.getLoginedUser();
+			
 			String pvhQuery = " select \r\n" + 
 					"	d.id as detailId , \r\n" +
 					"	pc.color_name as colorName , \r\n" +
@@ -1051,7 +1055,7 @@ public class PvhService {
 					+ " left join bay_pvh_user_rel pur on d.id=pur.detail_id "
 						+ " where d.rel_id = ? ";
 			
-			final String filter = " and pur.user_id = "+coreService.getLoginedUser().getId()+" ";;
+			final String filter = " and pur.user_id = "+userId+" ";;
 			
 			
 			
@@ -1061,7 +1065,10 @@ public class PvhService {
 				List<DelProductRelDetailDTO> listDetails = (List<DelProductRelDetailDTO>)coreService.findAll(delStatus==1 || delStatus==2 ?
 							pvhQuery+filter+ " group by d.id " : pvhQuery + " group by d.id ",
 							new Object[] {product.getRelId()}, listDetailDTOPath);
-				listDetails.parallelStream().forEach(pvhConsumer);
+				
+				listDetails.forEach(l->pvhConsumer.accept(l, userId));
+				
+				
 				//setting found pvhs  to product 
 				product.setRelDetails(listDetails);
 				
@@ -1075,35 +1082,40 @@ public class PvhService {
 		}
 	}
 	
-	Consumer<DelProductRelDetailDTO> pvhConsumer = pvh->{
-		User loginedUser = coreService.getLoginedUser();
+	@SuppressWarnings("unchecked")
+	BiConsumer<DelProductRelDetailDTO,Long> pvhConsumer = (pvh,userId)->{
+		
 		//ene ajliig hiih humuusiig oloh
 		List<ListUserDTO> pvhWorkers = (List<ListUserDTO>)coreService.findAll(pvhWorkersQuery,
 				new Object[] {pvh.getDetailId()},listUserDTOPath);
+		
+		// ene ajilchid herev naalt hiisen bol naasan bdlaiig n confirm hiisen humuusiig hiih heregtei
+		pvhWorkers.parallelStream().forEach(salaryCalculationService.pvhCalculationConsumer);
+		
 		//ene ajliig hiih olson humuusiig hiiheer setleh
 		pvh.setListUsers(pvhWorkers);
 		
 		int checkCount=jdbcTemplate.queryForObject(unconfirmedDoneCountCheckQuery,new Object[] {
-				loginedUser.getId(),pvh.getDetailId()
+				userId,pvh.getDetailId()
 		},Integer.class);
 		
 		if(checkCount>0) {
 			int myUnconfirmedCount = jdbcTemplate.queryForObject(unconfirmedDoneCountQuery,
-					new Object[] {loginedUser.getId(),pvh.getDetailId()},
+					new Object[] {userId,pvh.getDetailId()},
 					Integer.class);
 					
 			pvh.setMyUnconfirmedCount(myUnconfirmedCount);
 			//ene ajliih hiih nevtersen hereglegchiig shuugchidiig db gees olj bna 
 			
 			List<ListUserDTO> judges = (List<ListUserDTO>)coreService.findAll(myPvhJudgesQuery,
-					new Object[] {loginedUser.getId(),pvh.getDetailId()},listUserDTOPath);
+					new Object[] {userId,pvh.getDetailId()},listUserDTOPath);
 			//ene ajliin shuugchidiig setelj bgaa heseg
 			pvh.setMyJudges(judges);
 		}
 		//ene ajliig hiisen batlagdaagui baigaa humuusiig ene nevtersen hereglegch batlah heregtei 
 		// ter humuusiig db gees shuuj avch bna 
 		List<ListUserDTO> confirmations = (List<ListUserDTO>)coreService.findAll(myPvhConfirmationsQuery,
-				new Object[] {loginedUser.getId(),pvh.getDetailId()},listUserDTOPath);
+				new Object[] {userId,pvh.getDetailId()},listUserDTOPath);
 		//ene hunii shuuh humuusiig setelj bgaa heseg
 		pvh.setMyConfirmations(confirmations);
 	};

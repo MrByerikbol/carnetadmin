@@ -83,6 +83,8 @@ public class AnyWorkService {
 							String judgeUsersQuery=null;
 							
 							if(workType.equals("list")) {
+								// imactive bolson uduruur n tootsoodl boloh yum bna 
+								
 								judgeUsersQuery="select"
 										+ " c.user_id as userId from bay_list_user_rel_confirm c"
 										+ "	left join bay_list_user_rel r on r.rel_id = c.list_user_rel_id "

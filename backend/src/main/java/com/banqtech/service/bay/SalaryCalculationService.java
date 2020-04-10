@@ -35,6 +35,8 @@ public class SalaryCalculationService {
 	public JdbcTemplate jdbcTemplate;
 	@Autowired
 	ListAdditionalWorkService workService;
+	@Autowired
+	PvhService pvhService;
 	
 	Consumer<AnyWorkPeriodDTO> anyWorkPeriodConsumer=anyWorkPeriod->{
 		String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
@@ -59,13 +61,7 @@ public class SalaryCalculationService {
 	
 	@SuppressWarnings("unchecked")
 	Consumer<ListUserDTO> listUserCalculationConsumer=listUserRel->{
-		String anyWorkQuery
-			= 
-			"  select any_id as anyId ," +
-			"  date_format(created_date,'%Y-%m-%d %H:%i:%s') as createdDate , \r\n" +
-			"  confirmed_count as confirmedCount \r\n" +
-				" from bay_anywork_confirm where list_id = ?  ";
-		
+		//for the unit calculation cost
 		if(listUserRel.getIsCalculationConfirmed()==0) {
 			String slicerSalaryQuery = " select const_price from bay_const_salary \r\n" + 
 					"	where product_cat_id in (select cat_id from del_delivery_product \r\n" + 
@@ -75,11 +71,21 @@ public class SalaryCalculationService {
 					"					from del_deliveryproduct_rel where id = "+listUserRel.getListUserRelId()+")) ";
 			
 			double unitCalculationCost = jdbcTemplate.queryForObject(slicerSalaryQuery,null, Double.class);
-			
 			listUserRel.setUnitCalculationCost(unitCalculationCost);
 		}
+		//end of unut calculation cost
+		
+		//for the isCalulationConfirmed for current user
+			//end dr martalgui yumnuud hiigdene 
+		//end the isCalculationConfirmed for current user 
 		
 		
+		String anyWorkQuery
+			= 
+			"  select any_id as anyId ," +
+			"  date_format(created_date,'%Y-%m-%d %H:%i:%s') as createdDate , \r\n" +
+			"  confirmed_count as confirmedCount \r\n" +
+				" from bay_anywork_confirm where list_id = ?  ";
 		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
 		List<AnyWorkConfirmDTO> anyWorkConfirms = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
 				new Object[] {listUserRel.getRelId()}, anyWorkConfirmDTOPath);
@@ -122,20 +128,152 @@ public class SalaryCalculationService {
 	
 	// zunduu zasvar heregtei
 	@SuppressWarnings("unchecked")
-	Consumer<DelProductRelDetailDTO> pvhCalculationConsumer=pvh->{
+	Consumer<ListUserDTO> pvhCalculationConsumer=pvhUserRel->{
 		String anyWorkQuery
-			= 
-			" any_id as anyId ," +
-			"  date_format(created_date,'%Y-%m-%d %H:%i') as createdDate , \r\n" +
-			"  done_count as doneCount , \r\n" +
+		= 
+		"  select any_id as anyId ," +
+		"  date_format(created_date,'%Y-%m-%d %H:%i:%s') as createdDate , \r\n" +
+		"  confirmed_count as confirmedCount \r\n" +
+			" from bay_anywork_confirm where pvh_id = ?  ";
+		
+		if(pvhUserRel.getIsCalculationConfirmed()==0) {
+			String slicerSalaryQuery = " select const_price from bay_const_salary \r\n" + 
+					"	where product_cat_id in (select cat_id from del_delivery_product \r\n" + 
+					"		where id \r\n" + 
+					"			in (select \r\n" + 
+					"				product_id \r\n" + 
+					"					from del_deliveryproduct_rel where id in"
+					+ "	 (select rel_id from bay_delproduct_rel_detail where id= "+pvhUserRel.getDetailId()+" ))) ";
 			
-				" from bay_anywork_period where pvh_id = ?  ";
+			double unitCalculationCost = jdbcTemplate.queryForObject(slicerSalaryQuery,null, Double.class);
+			pvhUserRel.setUnitCalculationCost(unitCalculationCost);
+		}
+		
 		
 		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
-		List<AnyWorkConfirmDTO> anyWorkPeriods = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
-				new Object[] {pvh.getDetailId()}, anyWorkConfirmDTOPath);
-		anyWorkPeriods.parallelStream().forEach(anyWorkConfirmConsumer);
+		List<AnyWorkConfirmDTO> anyWorkConfirms = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
+				new Object[] {pvhUserRel.getPvhUserRelId()}, anyWorkConfirmDTOPath);
+		anyWorkConfirms.parallelStream().forEach(anyWorkConfirmConsumer);
+		
+		pvhUserRel.setAnyWorkConfirms(anyWorkConfirms);
 	};
+	
+	
+	
+	/**
+	 * naagch nariin tsaling bodoh , hiisen ajluudiinhan jagsaaltiig avah 
+	 * @author Byerikbol Timur 
+	 * date  :  2019-04-5 Baybesik
+	 * @param ctx  bootstrap vue jsiin grid component json object  
+	 * @return OrderListDTO  
+	 * 
+	 * ymar negen aldaa garval shuud null    
+	 */
+	public OrderListDTO getGluerWorkList(String ctx) {
+		try {
+			JSONObject ctxObj = new JSONObject(ctx);
+			int perPage = ctxObj.getInt("perPage");
+			int currentPage = ctxObj.getInt("currentPage");
+			int beginPage = (currentPage-1)*perPage;
+			long userId = ctxObj.getLong("userId");
+			String beginDate = ctxObj.getString("beginDate");
+			String endDate = ctxObj.getString("endDate");
+			String statusString="(1,2)";
+			//System.out.println(beginPage + " " +perPage);
+			String selectQuery = 
+					"   select \r\n" + 
+					"	d.id as deliveryId , \r\n" + 
+					
+					"	d.user_id as userId ,\r\n" + 
+					"	d.del_status as delStatus ,\r\n" +
+					"	d.list_status as listStatus ,\r\n" +
+					"	d.is_waiting as isWaiting ,\r\n" +
+					"	w.waiting_reason as waitingReason ,\r\n" +
+					"	d.pvh_status as pvhStatus ,\r\n" +
+					"   d.total_cost as totalProductPrice , \r\n" + 
+					"   d.order_number as orderNumber , \r\n" + 
+					"   date_format(d.created_date,'%Y-%m-%d %H:%i') as orderDate , \r\n" +  
+					"	(select count(*) from del_deliveryproduct_rel where delivery_id=d.id) as listCount,\r\n" + 	
+					"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
+			 
+			String query = " from del_delivery d \r\n" + 
+								" left join banqtechcore_user u on d.user_id = u.id " +
+								" left join del_deliveryproduct_rel pr on d.id = pr.delivery_id\r\n" + 
+								" left join bay_del_waiting w on w.delivery_id = d.id\r\n" +
+								
+								" left join bay_list_user_rel ur on pr.id = ur.del_product_id "+
+								" left join bay_delproduct_rel_work wk on pr.id = wk.rel_id \r\n" +
+								" left join bay_work_user_rel wur on wk.work_id = wur.work_id \r\n" +
+								" left join bay_delproduct_rel_detail pvh on pr.id = pvh.rel_id \r\n "+
+								" left join bay_pvh_user_rel pur on pvh.id = pur.detail_id \r\n "
+								
+								 
+								+ " where  pvh.is_done=2 and d.del_status in "+statusString+" "
+										+ " and d.list_status in (1,2) and pur.user_id="+userId+""
+												+ " and date(pur.created_date)>= '"+beginDate+"' "
+														+ " and date(pur.created_date) <='"+endDate+"' ";
+			
+			
+			
+			String groupQuery = " group by d.id";
+			String orderQuery = "  order by d.order_number ";
+			
+			query =selectQuery+ query+ groupQuery + orderQuery;
+			String countQuery = "select count(*) from ("+query+") t";
+		
+			long recordCount = coreService.getCountingQueryResult(countQuery, null);
+			
+			String recordQuery = query+" limit ? , ?"; 	
+			//System.out.println(recordQuery);
+			String rowMapperClassPath = "com.banqtech.dto.core.DeliveryDTO";
+			Object [] params = {beginPage,perPage};
+			
+			List<DeliveryDTO> orderList =
+					(List<DeliveryDTO>)coreService.findAll(recordQuery, params, rowMapperClassPath);
+			
+			
+			String deliveryProductClassPath = "com.banqtech.dto.core.DeliveryProductDTO";
+			BanqtechClassLoader loader = new BanqtechClassLoader();
+	        final String  delListQuery = loader.getCommonKendoGridQuery("com.banqtech.query.bay.BackendMainQuery",
+	    				"delListQuery");
+	        final String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
+	        final String delListUserQuery =loader.getCommonKendoGridQuery("com.banqtech.query.bay.BackendMainQuery",
+    				"delListUserQuery");
+	     
+			@SuppressWarnings("unchecked")
+			Consumer<DeliveryDTO> consumer = deliveryDTO -> {
+				List<DeliveryProductDTO> deliveryProducts
+					=(List<DeliveryProductDTO>)coreService.findAll(delListQuery,new Object[] {
+								deliveryDTO.getDeliveryId()
+					}, deliveryProductClassPath);
+				
+				//listiig zuseheer avsan zusegchidiig settelj bna 
+				deliveryProducts.parallelStream().forEach(list->{
+					List<ListUserDTO> listUsers = (List<ListUserDTO>)coreService.findAll(delListUserQuery, 
+							new Object[] {list.getRelId()}, listUserDTOPath);
+					list.setListUsers(listUsers);
+					
+				});
+				//edgeer ajluudad bugded n nemelt ajiliig n ugch bna 
+				deliveryProducts = workService.setDelproductWorks(deliveryProducts,2,userId);
+				//listduudiin pvh g setleh
+				deliveryProducts=pvhService.setDelproductDetails(deliveryProducts, 2,userId);
+				deliveryDTO.setDeliveryProducts(deliveryProducts);
+				
+			};
+			// ene heseg dr paraalllel stream ashiglah heregtei
+			orderList.parallelStream().forEach(consumer);
+			GridDataDTO gridData = new GridDataDTO(orderList, recordCount);
+			OrderListDTO orderListDTO = new OrderListDTO(0, 0, 0, gridData);
+			return orderListDTO;
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			logger.error("zusegchidii hiisen ajliig avah uyed aldaa garlaa  "+e.getMessage());
+			return null;
+		}
+		
+	}
 	
 	
 	/**
@@ -172,7 +310,7 @@ public class SalaryCalculationService {
 					"   d.order_number as orderNumber , \r\n" + 
 					"   date_format(d.created_date,'%Y-%m-%d %H:%i') as orderDate , \r\n" +  
 					"	(select count(*) from del_deliveryproduct_rel where delivery_id=d.id) as listCount,\r\n" + 	
-					"	CONCAT_WS('-',u.lastname,u.lastname,u.phonenumber) as userInfo  ";
+					"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
 			 
 			String query = " from del_delivery d \r\n" + 
 								" left join banqtechcore_user u on d.user_id = u.id " +
@@ -228,6 +366,7 @@ public class SalaryCalculationService {
 	        final String delListUserQuery =loader.getCommonKendoGridQuery("com.banqtech.query.bay.BackendMainQuery",
     				"delListUserQuery");
 	     
+			@SuppressWarnings("unchecked")
 			Consumer<DeliveryDTO> consumer = deliveryDTO -> {
 				List<DeliveryProductDTO> deliveryProducts
 					=(List<DeliveryProductDTO>)coreService.findAll(delListQuery,new Object[] {

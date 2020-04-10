@@ -44,6 +44,29 @@ public class SalaryCalculationController {
 		 }
 		 
 	}
+	/**
+	  * naagch nariin avsan ajliig avah
+	  * @param ctx grid json  
+	  
+	  * @version 1.0
+	  * @exception ymarch turliin exception barih ba shuud null butsaaj aldaag hevlene 
+	  * @Return OrderListDTO g json bolgoj ybuulna
+	  * 
+	  * */
+	@RequestMapping(value="/gluerworklist",method=RequestMethod.POST)
+	public @ResponseBody OrderListDTO getGluerDoneWork(@RequestBody String ctx) {
+		
+		 try {
+			 return salaryService.getGluerWorkList(ctx);
+		 }
+		 catch(Exception e) {
+			 //e.printStackTrace();
+			 logger.error("the pvh kusok problem  "+ e.getMessage());
+			 
+			 return null;
+		 }
+		 
+	}
 	
 	 /**
 	  * tsalingiin bodoh ajilchidiig avah tsonh

@@ -6,6 +6,11 @@ public class BackendMainQuery {
 			"	is_active as isActive, \r\n" +
 			"	confirmed_done_pvh_count as confirmedDoneCount, \r\n" +
 			"	u.id as userId, \r\n" +
+			"	r.detail_id as detailId , \r\n" +
+			"	r.pvh_user_rel_id as pvhUserRelId , \r\n" +
+			"	r.is_calculation_confirmed as isCalculationConfirmed , \r\n" +
+			"	r.calculated_salary as calculatedSalary , \r\n" +
+			"	r.unit_calculation_cost as unitCalculationCost , \r\n" +
 			
 			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo \r\n" + 
 			"	from bay_pvh_user_rel r"+

@@ -5,12 +5,16 @@ import java.util.List;
 public class ListUserDTO {
 	private long relId ;
 	private long workId ;
+	//deliveryproductreldetail detail_id
+	
+	private long detailId;
 	//list zusegch hoyoriin holbogson objectiin id
 	private long listUserRelId;
 	//nemelt ajil zusegch hoyoriin holbogson objectiin id
 	private long workUserRelId ;
 	//pvh naagch hoyoriin holbogson objectiin id
 	private long pvhUserRelId;
+	
 	private String relUserInfo;
 	private long userId;
 	private int doneCount ;
@@ -121,6 +125,12 @@ public class ListUserDTO {
 	}
 	public void setWorkId(long workId) {
 		this.workId = workId;
+	}
+	public long getDetailId() {
+		return detailId;
+	}
+	public void setDetailId(long detailId) {
+		this.detailId = detailId;
 	}
 	
 	

@@ -42,6 +42,7 @@ public class PvhKusokGluerService {
 	 * @version 2.0
 	 * ymar negen aldaa garval shuud null    
 	 */
+	@SuppressWarnings("unchecked")
 	public PvhKusokListDTO getPvhKusokListDTO(String ctx) {
 		try {
 			User loginedUser = coreService.getLoginedUser();
@@ -167,7 +168,8 @@ public class PvhKusokGluerService {
 				
 				
 				//naagch nartai holbootoi buh zuiluudiin settelj bgaa heseg shvv de 
-				kusokPvhs.parallelStream().forEach(pvhService.pvhConsumer);
+				kusokPvhs.parallelStream()
+					.forEach(pvh->pvhService.pvhConsumer.accept(pvh, loginedUser.getId()));
 				//shuuh n
 				if(dStatus>0) {
 					List<DelProductRelDetailDTO> filtered=new ArrayList<DelProductRelDetailDTO>();
