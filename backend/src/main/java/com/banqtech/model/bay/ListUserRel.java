@@ -37,9 +37,13 @@ public class ListUserRel {
 	private int isConfirmed;
 	private List<ListUserRelConfirm> confirms ;
 	private List<AnyWorkConfirm> anyConfirms ;
+	
+	
 	private double calculatedSalary;
 	private int isCalculationConfirmed;
 	private double unitCalculationCost;
+	private UserSalaryCalculation userSalaryCalculation;
+	private String calcId;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	@Column(name="rel_id")
@@ -148,4 +152,23 @@ public class ListUserRel {
 	public void setUnitCalculationCost(double unitCalculationCost) {
 		this.unitCalculationCost = unitCalculationCost;
 	}
+	
+	
+	
+	@ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="calc_id", referencedColumnName="calculation_id", nullable=false, insertable=false, updatable=false)
+	public UserSalaryCalculation getUserSalaryCalculation() {
+		return userSalaryCalculation;
+	}
+	public void setUserSalaryCalculation(UserSalaryCalculation userSalaryCalculation) {
+		this.userSalaryCalculation = userSalaryCalculation;
+	}
+	@Column(name="calc_id")
+	public String getCalcId() {
+		return calcId;
+	}
+	public void setCalcId(String calcId) {
+		this.calcId = calcId;
+	}
+	
 }

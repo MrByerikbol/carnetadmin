@@ -33,6 +33,9 @@ public class AnyWorkConfirm {
 	private String workId;
 	private DelProductWorkUserRel workWork;
 	private List<AnyWorkPeriod> anyWorkPeriods ;
+	
+	private double assignedSalary;
+	private double isCalculationConfirmed;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	@Column(name="any_id")
@@ -124,7 +127,18 @@ public class AnyWorkConfirm {
 	public void setAnyWorkPeriods(List<AnyWorkPeriod> anyWorkPeriods) {
 		this.anyWorkPeriods = anyWorkPeriods;
 	}
-	
-	
-	
+	@Column(name="assigned_salary")
+	public double getAssignedSalary() {
+		return assignedSalary;
+	}
+	public void setAssignedSalary(double assignedSalary) {
+		this.assignedSalary = assignedSalary;
+	}
+	@Column(name="is_calculation_confirmed")
+	public double getIsCalculationConfirmed() {
+		return isCalculationConfirmed;
+	}
+	public void setIsCalculationConfirmed(double isCalculationConfirmed) {
+		this.isCalculationConfirmed = isCalculationConfirmed;
+	}
 }

@@ -3,10 +3,11 @@ package com.banqtech.dto.bay;
 import java.util.List;
 
 public class ListUserDTO {
+	//del_deliveryproduct_rel id
 	private long relId ;
+	//deliveryproductrelwork work_id
 	private long workId ;
 	//deliveryproductreldetail detail_id
-	
 	private long detailId;
 	//list zusegch hoyoriin holbogson objectiin id
 	private long listUserRelId;

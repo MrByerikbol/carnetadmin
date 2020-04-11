@@ -1,6 +1,7 @@
 package com.banqtech.model.bay;
 
 import java.util.Date;
+import java.util.List;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
@@ -10,6 +11,8 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.JoinColumn;
 import javax.persistence.ManyToOne;
+import javax.persistence.OneToMany;
+import javax.persistence.OrderBy;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
@@ -19,7 +22,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import com.banqtech.model.core.User;
 @Entity
-@Table(name = "bay_user_salary_calculation")
+@Table(name = ""
+		+ "")
 public class UserSalaryCalculation {
 
 	private long calculationId ;
@@ -34,6 +38,18 @@ public class UserSalaryCalculation {
 	private double bonus ;
 	private double byCash;
 	private double byCard;
+	
+	private double currentAssignedSalary ;
+	private double currentBalance;
+	
+	
+	private List<ListUserRel> userListSalaries;
+	private List<DelProductWorkUserRel> userWorkSalaries;
+	private List<DelProductDetailUserRel> userPvhSalaries;
+	
+	
+	private Date calcBeginDate;
+	private Date calcEndDate;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	@Column(name="calculation_id")
@@ -125,4 +141,66 @@ public class UserSalaryCalculation {
 	public void setByCard(double byCard) {
 		this.byCard = byCard;
 	}
+	@OneToMany(fetch=FetchType.LAZY,
+			mappedBy="userSalaryCalculation", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("rel_id asc")
+	public List<ListUserRel> getUserListSalaries() {
+		return userListSalaries;
+	}
+	public void setUserListSalaries(List<ListUserRel> userListSalaries) {
+		this.userListSalaries = userListSalaries;
+	}
+	@OneToMany(fetch=FetchType.LAZY,
+			mappedBy="userSalaryCalculation", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("work_user_rel_id asc")
+	public List<DelProductWorkUserRel> getUserWorkSalaries() {
+		return userWorkSalaries;
+	}
+	public void setUserWorkSalaries(List<DelProductWorkUserRel> userWorkSalaries) {
+		this.userWorkSalaries = userWorkSalaries;
+	}
+	@OneToMany(fetch=FetchType.LAZY,
+			mappedBy="userSalaryCalculation", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("pvh_user_rel_id asc")
+	public List<DelProductDetailUserRel> getUserPvhSalaries() {
+		return userPvhSalaries;
+	}
+	public void setUserPvhSalaries(List<DelProductDetailUserRel> userPvhSalaries) {
+		this.userPvhSalaries = userPvhSalaries;
+	}
+	@Column(name="current_assigned_salary")
+	public double getCurrentAssignedSalary() {
+		return currentAssignedSalary;
+	}
+	public void setCurrentAssignedSalary(double currentAssignedSalary) {
+		this.currentAssignedSalary = currentAssignedSalary;
+	}
+	@Column(name="current_balance")
+	public double getCurrentBalance() {
+		return currentBalance;
+	}
+	public void setCurrentBalance(double currentBalance) {
+		this.currentBalance = currentBalance;
+	}
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="calc_begin_date")
+	public Date getCalcBeginDate() {
+		return calcBeginDate;
+	}
+	
+	public void setCalcBeginDate(Date calcBeginDate) {
+		this.calcBeginDate = calcBeginDate;
+	}
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="calc_end_date")
+	public Date getCalcEndDate() {
+		return calcEndDate;
+	}
+	public void setCalcEndDate(Date calcEndDate) {
+		this.calcEndDate = calcEndDate;
+	}
+	
+	
+	
+	
 }

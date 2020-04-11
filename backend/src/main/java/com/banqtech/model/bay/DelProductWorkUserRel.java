@@ -36,10 +36,15 @@ public class DelProductWorkUserRel {
 	private String workId ;
 	private DelProductWork delProductWork;
 	private List<DelProductWorkUserRelConfirm> confirms;
+	
+	private List<AnyWorkConfirm> anyConfirms;
+	
+	
 	private int isCalculationConfirmed;
 	private double unitCalculationCost;
 	private double calculatedSalary;
-	private List<AnyWorkConfirm> anyConfirms;
+	private UserSalaryCalculation userSalaryCalculation;
+	private String calcId;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	@Column(name="work_user_rel_id")
@@ -189,6 +194,24 @@ public class DelProductWorkUserRel {
 
 	public void setUnitCalculationCost(double unitCalculationCost) {
 		this.unitCalculationCost = unitCalculationCost;
+	}
+	
+	@ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="calc_id", referencedColumnName="calculation_id", nullable=false, insertable=false, updatable=false)
+	public UserSalaryCalculation getUserSalaryCalculation() {
+		return userSalaryCalculation;
+	}
+
+	public void setUserSalaryCalculation(UserSalaryCalculation userSalaryCalculation) {
+		this.userSalaryCalculation = userSalaryCalculation;
+	}
+	@Column(name="calc_id")
+	public String getCalcId() {
+		return calcId;
+	}
+
+	public void setCalcId(String calcId) {
+		this.calcId = calcId;
 	}
 	
 
