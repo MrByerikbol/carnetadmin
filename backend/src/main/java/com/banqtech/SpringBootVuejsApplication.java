@@ -1,5 +1,8 @@
 package com.banqtech;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.config.MethodInvokingFactoryBean;
@@ -22,7 +25,7 @@ public class SpringBootVuejsApplication extends SpringBootServletInitializer /* 
 	 * @Autowired DataSource dataSource;
 	 */
 	public static void main(String[] args) {	
-		logger.info("la illah ila Allah Muhammad rasul allah . "
+		logger.info("la illaha il Allah Muhammadur rasul allah . "
 				+ " Osi kunge jetkizgen Allah tagala sheksiz rizamin . ");
 		SpringApplication.run(SpringBootVuejsApplication.class, args);
 	}
@@ -41,4 +44,27 @@ public class SpringBootVuejsApplication extends SpringBootServletInitializer /* 
 	    methodInvokingFactoryBean.setArguments(new String[]{SecurityContextHolder.MODE_INHERITABLETHREADLOCAL});
 	    return methodInvokingFactoryBean;
 	}
+	
+	@Bean 
+	public Date currentDate() {
+		try {
+			
+			return new Date();
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return null ;
+		}
+		
+	}
+	@Bean 
+	public SimpleDateFormat defaultDateFormat() {
+		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		return formatter;
+	}
+	
+	
+	
+	
+	
 }

@@ -148,9 +148,9 @@ public class BackendMainQuery {
 	
 	private static final String delListUserQuery = " select \r\n" +
 			
-			"ur.rel_id as relId , \r\n" + 
+			"ur.del_product_id as relId , \r\n" + 
 			"ur.user_id as userId , \r\n" +
-			"ur.del_product_id as listUserRelId , \r\n" +
+			"ur.rel_id as listUserRelId , \r\n" +
 			"ur.is_active as isActive , \r\n" +
 			"ur.is_calculation_confirmed as isCalculationConfirmed , \r\n" +
 			"ur.calculated_salary as calculatedSalary , \r\n" +

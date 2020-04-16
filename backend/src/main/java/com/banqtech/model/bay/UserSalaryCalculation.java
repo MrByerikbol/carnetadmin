@@ -22,8 +22,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import com.banqtech.model.core.User;
 @Entity
-@Table(name = ""
-		+ "")
+@Table(name = "bay_user_salary_calculation")
 public class UserSalaryCalculation {
 
 	private long calculationId ;
@@ -33,9 +32,12 @@ public class UserSalaryCalculation {
 	private Date modiDate;
 	private Date calculationDate;
 	private int isConfirmed;
-	private double totalIncome;
-	private double salary;
-	private double bonus ;
+	private double totalAssignedSalary;
+	
+	private double bonusSalary ;
+	private String bonusDescription;
+	private double taxSalary;
+	private String taxDescription;
 	private double byCash;
 	private double byCard;
 	
@@ -50,6 +52,7 @@ public class UserSalaryCalculation {
 	
 	private Date calcBeginDate;
 	private Date calcEndDate;
+	
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	@Column(name="calculation_id")
@@ -106,27 +109,17 @@ public class UserSalaryCalculation {
 	public void setIsConfirmed(int isConfirmed) {
 		this.isConfirmed = isConfirmed;
 	}
-	@Column(name="total_income")
-	public double getTotalIncome() {
-		return totalIncome;
+	
+	
+	@Column(name="total_assigned_salary")
+	public double getTotalAssignedSalary() {
+		return totalAssignedSalary;
 	}
-	public void setTotalIncome(double totalIncome) {
-		this.totalIncome = totalIncome;
+	public void setTotalAssignedSalary(double totalAssignedSalary) {
+		this.totalAssignedSalary = totalAssignedSalary;
 	}
-	@Column(name="salary")
-	public double getSalary() {
-		return salary;
-	}
-	public void setSalary(double salary) {
-		this.salary = salary;
-	}
-	@Column(name="bonus")
-	public double getBonus() {
-		return bonus;
-	}
-	public void setBonus(double bonus) {
-		this.bonus = bonus;
-	}
+
+	
 	@Column(name="by_cash")
 	public double getByCash() {
 		return byCash;
@@ -199,8 +192,32 @@ public class UserSalaryCalculation {
 	public void setCalcEndDate(Date calcEndDate) {
 		this.calcEndDate = calcEndDate;
 	}
-	
-	
-	
-	
+	@Column(name="bonus_salary")
+	public double getBonusSalary() {
+		return bonusSalary;
+	}
+	public void setBonusSalary(double bonusSalary) {
+		this.bonusSalary = bonusSalary;
+	}
+	@Column(name="tax_salary")
+	public double getTaxSalary() {
+		return taxSalary;
+	}
+	public void setTaxSalary(double taxSalary) {
+		this.taxSalary = taxSalary;
+	}
+	@Column(name="bonus_description")
+	public String getBonusDescription() {
+		return bonusDescription;
+	}
+	public void setBonusDescription(String bonusDescription) {
+		this.bonusDescription = bonusDescription;
+	}
+	@Column(name="tax_description")
+	public String getTaxDescription() {
+		return taxDescription;
+	}
+	public void setTaxDescription(String taxDescription) {
+		this.taxDescription = taxDescription;
+	}
 }

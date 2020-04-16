@@ -11,7 +11,7 @@
  Target Server Version : 80011
  File Encoding         : 65001
 
- Date: 11/04/2020 23:56:47
+ Date: 16/04/2020 12:14:37
 */
 
 SET NAMES utf8mb4;
@@ -73,7 +73,7 @@ CREATE TABLE `banqtechcore_role`  (
   `name` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `defination` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Compact;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
 -- Records of banqtechcore_role
@@ -124,7 +124,7 @@ CREATE TABLE `banqtechcore_user`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `customer_fk`(`customer_id`) USING BTREE,
   CONSTRAINT `customer_fk` FOREIGN KEY (`customer_id`) REFERENCES `sys_customer` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 32 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
+) ENGINE = InnoDB AUTO_INCREMENT = 31 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
 -- Records of banqtechcore_user
@@ -160,7 +160,7 @@ CREATE TABLE `banqtechcore_userrolerel`  (
   `role_id` bigint(20) NULL DEFAULT NULL,
   `user_id` bigint(20) NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 80 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
+) ENGINE = InnoDB AUTO_INCREMENT = 79 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
 -- Records of banqtechcore_userrolerel
@@ -223,7 +223,7 @@ CREATE TABLE `bay_anywork_confirm`  (
 -- ----------------------------
 -- Records of bay_anywork_confirm
 -- ----------------------------
-INSERT INTO `bay_anywork_confirm` VALUES (49, 10, 340, NULL, NULL, '2020-04-06 22:25:18', '2020-04-06 22:25:18', 0, 0);
+INSERT INTO `bay_anywork_confirm` VALUES (49, 10, 340, NULL, NULL, '2020-04-06 22:25:18', '2020-04-14 18:48:49', 1000, 1);
 INSERT INTO `bay_anywork_confirm` VALUES (50, 10, NULL, 69, NULL, '2020-04-06 22:26:51', '2020-04-06 22:26:51', 0, 0);
 
 -- ----------------------------
@@ -239,7 +239,7 @@ CREATE TABLE `bay_anywork_period`  (
   PRIMARY KEY (`any_work_period_id`) USING BTREE,
   INDEX `any_work_id`(`any_work_id`) USING BTREE,
   CONSTRAINT `bay_anywork_period_ibfk_1` FOREIGN KEY (`any_work_id`) REFERENCES `bay_anywork_confirm` (`any_id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 21 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for bay_const_salary
@@ -252,7 +252,7 @@ CREATE TABLE `bay_const_salary`  (
   PRIMARY KEY (`const_price_id`) USING BTREE,
   INDEX `product_cat_id`(`product_cat_id`) USING BTREE,
   CONSTRAINT `bay_const_salary_ibfk_1` FOREIGN KEY (`product_cat_id`) REFERENCES `bay_product_category` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_const_salary
@@ -293,7 +293,7 @@ CREATE TABLE `bay_del_waiting`  (
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `bay_del_waiting_ibfk_1` FOREIGN KEY (`delivery_id`) REFERENCES `del_delivery` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_del_waiting_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 24 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 23 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for bay_delproduct_rel_detail
@@ -327,7 +327,7 @@ CREATE TABLE `bay_delproduct_rel_detail`  (
   CONSTRAINT `bay_delproduct_rel_detail_ibfk_2` FOREIGN KEY (`rel_id`) REFERENCES `del_deliveryproduct_rel` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_delproduct_rel_detail_ibfk_3` FOREIGN KEY (`work_price_id`) REFERENCES `bay_work_price` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT `bay_delproduct_rel_detail_ibfk_4` FOREIGN KEY (`pvh_kusok_id`) REFERENCES `bay_pvh_kusok` (`kusok_id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 168 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 167 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_delproduct_rel_detail
@@ -353,7 +353,7 @@ CREATE TABLE `bay_delproduct_rel_work`  (
   INDEX `list_work_price_id`(`list_work_price_id`) USING BTREE,
   CONSTRAINT `bay_delproduct_rel_work_ibfk_1` FOREIGN KEY (`rel_id`) REFERENCES `del_deliveryproduct_rel` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_delproduct_rel_work_ibfk_2` FOREIGN KEY (`list_work_price_id`) REFERENCES `bay_list_work_price` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 100 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 99 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for bay_list_user_rel
@@ -380,12 +380,12 @@ CREATE TABLE `bay_list_user_rel`  (
   INDEX `calc_id`(`calc_id`) USING BTREE,
   CONSTRAINT `bay_list_user_rel_ibfk_1` FOREIGN KEY (`del_product_id`) REFERENCES `del_deliveryproduct_rel` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_list_user_rel_ibfk_2` FOREIGN KEY (`calc_id`) REFERENCES `bay_user_salary_calculation` (`calculation_id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 341 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 340 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_list_user_rel
 -- ----------------------------
-INSERT INTO `bay_list_user_rel` VALUES (340, '2020-04-06 22:25:12', '2020-04-06 22:25:18', 29, 458, 0, 1, 1, NULL, NULL, 10, 0, 0, 0, NULL);
+INSERT INTO `bay_list_user_rel` VALUES (340, '2020-04-06 22:25:12', '2020-04-14 18:48:49', 29, 458, 0, 0, 1, NULL, NULL, 10, 1000, 1, 100, 22);
 
 -- ----------------------------
 -- Table structure for bay_list_user_rel_confirm
@@ -418,7 +418,7 @@ CREATE TABLE `bay_list_work_price`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `cat_id`(`cat_id`) USING BTREE,
   CONSTRAINT `bay_list_work_price_ibfk_1` FOREIGN KEY (`cat_id`) REFERENCES `bay_product_category` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_list_work_price
@@ -451,7 +451,7 @@ CREATE TABLE `bay_product_category`  (
   `user_id` bigint(20) NULL DEFAULT NULL,
   `update_user_id` bigint(20) NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_product_category
@@ -473,7 +473,7 @@ CREATE TABLE `bay_product_color`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `color_name` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 160 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 159 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_product_color
@@ -608,7 +608,7 @@ CREATE TABLE `bay_product_measure`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `cat_id`(`cat_id`) USING BTREE,
   CONSTRAINT `bay_product_measure_ibfk_1` FOREIGN KEY (`cat_id`) REFERENCES `bay_product_category` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 30 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 29 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_product_measure
@@ -687,7 +687,7 @@ CREATE TABLE `bay_pvh_user_rel`  (
   CONSTRAINT `bay_pvh_user_rel_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_pvh_user_rel_ibfk_2` FOREIGN KEY (`detail_id`) REFERENCES `bay_delproduct_rel_detail` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_pvh_user_rel_ibfk_3` FOREIGN KEY (`calc_id`) REFERENCES `bay_user_salary_calculation` (`calculation_id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 70 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 69 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_pvh_user_rel
@@ -712,7 +712,7 @@ CREATE TABLE `bay_pvh_user_rel_confirm`  (
   INDEX `pvh_user_rel_id`(`pvh_user_rel_id`) USING BTREE,
   CONSTRAINT `bay_pvh_user_rel_confirm_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_pvh_user_rel_confirm_ibfk_2` FOREIGN KEY (`pvh_user_rel_id`) REFERENCES `bay_pvh_user_rel` (`pvh_user_rel_id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_pvh_user_rel_confirm
@@ -740,7 +740,7 @@ CREATE TABLE `bay_user_loan`  (
   INDEX `del_id`(`del_id`) USING BTREE,
   CONSTRAINT `bay_user_loan_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_user_loan_ibfk_2` FOREIGN KEY (`del_id`) REFERENCES `del_delivery` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for bay_user_loan_out
@@ -824,19 +824,27 @@ CREATE TABLE `bay_user_salary_calculation`  (
   `modi_date` timestamp(0) NULL DEFAULT CURRENT_TIMESTAMP(0),
   `calculation_date` timestamp(0) NULL DEFAULT NULL,
   `is_confirmed` int(11) NULL DEFAULT 0,
-  `total_income` double NULL DEFAULT 0,
-  `salay` double NULL DEFAULT 0,
-  `bonus` double NULL DEFAULT 0,
+  `total_assigned_salary` double NULL DEFAULT 0,
   `by_cash` double NULL DEFAULT 0,
   `by_card` double NULL DEFAULT 0,
   `current_balance` double NULL DEFAULT 0,
   `current_assigned_salary` double NULL DEFAULT 0,
   `calc_begin_date` timestamp(0) NULL DEFAULT NULL,
   `calc_end_date` timestamp(0) NULL DEFAULT NULL,
+  `bonus_salary` double NULL DEFAULT 0,
+  `tax_salary` double NULL DEFAULT 0,
+  `tax_description` varchar(1000) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
+  `bonus_description` varchar(1000) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
   PRIMARY KEY (`calculation_id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `bay_user_salary_calculation_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of bay_user_salary_calculation
+-- ----------------------------
+INSERT INTO `bay_user_salary_calculation` VALUES (20, 29, '2020-04-14 18:44:49', '2020-04-14 18:44:49', NULL, 0, 1000, 0, 100, 900, 100, '2020-03-01 00:00:00', '2020-04-23 00:00:00', 0, 0, '', '');
+INSERT INTO `bay_user_salary_calculation` VALUES (22, 29, '2020-04-14 18:48:50', '2020-04-14 18:48:50', NULL, 0, 1000, 0, 100, 900, 100, '2020-03-01 00:00:00', '2020-04-23 00:00:00', 0, 0, '', '');
 
 -- ----------------------------
 -- Table structure for bay_warehouse_product_out_rel
@@ -1116,7 +1124,7 @@ CREATE TABLE `bay_warehouse_product_static_rel`  (
   INDEX `product_id`(`product_id`) USING BTREE,
   CONSTRAINT `bay_warehouse_product_static_rel_ibfk_1` FOREIGN KEY (`warehouse_id`) REFERENCES `del_warehouse` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_warehouse_product_static_rel_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `del_delivery_product` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 450 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 449 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_warehouse_product_static_rel
@@ -1381,7 +1389,7 @@ CREATE TABLE `del_delivery`  (
   INDEX `reg_user_id`(`reg_user_id`) USING BTREE,
   CONSTRAINT `del_delivery_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT `del_delivery_ibfk_2` FOREIGN KEY (`reg_user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 396 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci COMMENT = '0 -  shine  zahialaga \r\n1- hiigdej baigaa zahialaga \r\n2-duussan zahialaga ' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 395 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci COMMENT = '0 -  shine  zahialaga \r\n1- hiigdej baigaa zahialaga \r\n2-duussan zahialaga ' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_delivery
@@ -1435,7 +1443,7 @@ CREATE TABLE `del_delivery_product`  (
   CONSTRAINT `del_delivery_product_ibfk_1` FOREIGN KEY (`cat_id`) REFERENCES `bay_product_category` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT `del_delivery_product_ibfk_2` FOREIGN KEY (`color_id`) REFERENCES `bay_product_color` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT `del_delivery_product_ibfk_3` FOREIGN KEY (`measure_id`) REFERENCES `bay_product_measure` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 158 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 157 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_delivery_product
@@ -1580,7 +1588,7 @@ CREATE TABLE `del_delivery_shop`  (
   `modi_date` timestamp(0) NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0),
   `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT '',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_delivery_shop
@@ -1606,7 +1614,7 @@ CREATE TABLE `del_deliveryproduct_rel`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `del_deliveryproduct_rel_ibfk_1`(`delivery_id`) USING BTREE,
   CONSTRAINT `del_deliveryproduct_rel_ibfk_1` FOREIGN KEY (`delivery_id`) REFERENCES `del_delivery` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 459 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 458 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_deliveryproduct_rel
@@ -1646,7 +1654,7 @@ CREATE TABLE `del_warehouse`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `warehouse_name` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT '',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 35 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 34 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_warehouse
@@ -2385,7 +2393,7 @@ CREATE TABLE `sys_request_respondent`  (
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `sys_request_respondent_ibfk_1` FOREIGN KEY (`work_request_id`) REFERENCES `sys_work_request` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `sys_request_respondent_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 276 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for sys_route
@@ -2505,7 +2513,7 @@ CREATE TABLE `sys_task_comment`  (
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `sys_task_comment_ibfk_1` FOREIGN KEY (`task_id`) REFERENCES `sys_task` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `sys_task_comment_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 17 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for sys_task_detail

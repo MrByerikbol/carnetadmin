@@ -39,10 +39,10 @@ class Test extends abClass {
 	}
 	//overloading extendas bdalaar hiij bna
 	//@Override
-	public void testmeCurrentClass(String name) {
-		//super.test();
-		System.out.println("what will exactly happens");
-	}
+//	public void testmeCurrentClass(String name) {
+//		//super.test();
+//		System.out.println("what will exactly happens");
+//	}
 	
 }
 class Imp implements I,B{

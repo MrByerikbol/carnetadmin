@@ -12,7 +12,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.banqtech.dto.bay.OrderListDTO;
+import com.banqtech.dto.bay.UserSalaryDTO;
 import com.banqtech.service.bay.SalaryCalculationService;
+import com.google.gson.Gson;
 @RestController
 @RequestMapping("/admin/calculation")
 public class SalaryCalculationController {
@@ -91,4 +93,30 @@ public class SalaryCalculationController {
 		 }
 		 
 	}
+	 /**
+	  * bodson tsaling server luu post hiih 
+	  * @param ctx grid json  
+	  * @version 1.0
+	  * @exception ymarch turliin exception barih ba shuud null butsaaj aldaag hevlene 
+	  * @Return herev aldaa garval 'error' ugui bol 'success'
+	  * 
+	  * */
+	@RequestMapping(value="/postsalary",method=RequestMethod.POST)
+	public @ResponseBody String postUserSalary(@RequestBody UserSalaryDTO userSalary) {
+		
+		 try {
+			 System.out.println("salary calculation request came with argument "+new Gson().toJson(userSalary));
+			 
+			 boolean postResult = salaryService.calculateWorkerSalary(userSalary);
+			 return postResult ? "success" : "error";
+		 }
+		 catch(Exception e) {
+			 //e.printStackTrace();
+			 logger.error("the pvh kusok problem  "+ e.getMessage());
+			 
+			 return "error";
+		 }
+		 
+	}
+	
 }
