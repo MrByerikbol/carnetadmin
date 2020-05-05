@@ -1,6 +1,7 @@
 package com.banqtech.model.bay;
 
 import java.util.Date;
+
 import java.util.List;
 
 import javax.persistence.Column;
@@ -30,6 +31,7 @@ public class UserSalaryCalculation {
 	private User user ;
 	private Date createdDate;
 	private Date modiDate;
+	
 	private Date calculationDate;
 	private int isConfirmed;
 	private double totalAssignedSalary;
@@ -45,13 +47,13 @@ public class UserSalaryCalculation {
 	private double currentBalance;
 	
 	
-	private List<ListUserRel> userListSalaries;
-	private List<DelProductWorkUserRel> userWorkSalaries;
-	private List<DelProductDetailUserRel> userPvhSalaries;
+
 	
-	
+	private Double listSalarySum;
+	private Double workSalarySum;
 	private Date calcBeginDate;
 	private Date calcEndDate;
+	private List<AnyWorkConfirm> anyWorkConfirms ;
 	
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -134,33 +136,7 @@ public class UserSalaryCalculation {
 	public void setByCard(double byCard) {
 		this.byCard = byCard;
 	}
-	@OneToMany(fetch=FetchType.LAZY,
-			mappedBy="userSalaryCalculation", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
-    @OrderBy("rel_id asc")
-	public List<ListUserRel> getUserListSalaries() {
-		return userListSalaries;
-	}
-	public void setUserListSalaries(List<ListUserRel> userListSalaries) {
-		this.userListSalaries = userListSalaries;
-	}
-	@OneToMany(fetch=FetchType.LAZY,
-			mappedBy="userSalaryCalculation", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
-    @OrderBy("work_user_rel_id asc")
-	public List<DelProductWorkUserRel> getUserWorkSalaries() {
-		return userWorkSalaries;
-	}
-	public void setUserWorkSalaries(List<DelProductWorkUserRel> userWorkSalaries) {
-		this.userWorkSalaries = userWorkSalaries;
-	}
-	@OneToMany(fetch=FetchType.LAZY,
-			mappedBy="userSalaryCalculation", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
-    @OrderBy("pvh_user_rel_id asc")
-	public List<DelProductDetailUserRel> getUserPvhSalaries() {
-		return userPvhSalaries;
-	}
-	public void setUserPvhSalaries(List<DelProductDetailUserRel> userPvhSalaries) {
-		this.userPvhSalaries = userPvhSalaries;
-	}
+	
 	@Column(name="current_assigned_salary")
 	public double getCurrentAssignedSalary() {
 		return currentAssignedSalary;
@@ -220,4 +196,28 @@ public class UserSalaryCalculation {
 	public void setTaxDescription(String taxDescription) {
 		this.taxDescription = taxDescription;
 	}
+	@Column(name="list_salary_sum")
+	public Double getListSalarySum() {
+		return listSalarySum;
+	}
+	public void setListSalarySum(Double listSalarySum) {
+		this.listSalarySum = listSalarySum;
+	}
+	@Column(name="work_salary_sum")
+	public Double getWorkSalarySum() {
+		return workSalarySum;
+	}
+	public void setWorkSalarySum(Double workSalarySum) {
+		this.workSalarySum = workSalarySum;
+	}
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="userSalaryCalculation",
+				cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("any_id asc")
+	public List<AnyWorkConfirm> getAnyWorkConfirms() {
+		return anyWorkConfirms;
+	}
+	public void setAnyWorkConfirms(List<AnyWorkConfirm> anyWorkConfirms) {
+		this.anyWorkConfirms = anyWorkConfirms;
+	}
+	
 }

@@ -5,6 +5,7 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -151,7 +152,7 @@ public class GluerController {
 		 }
 		 catch(Exception e) {
 			 //e.printStackTrace();
-			 logger.error("the pvh kusok problem  "+ e.getMessage());
+			 logger.error("the pvh kusok problem from gluer "+ e.getMessage());
 			 return null;
 		 }
 	}

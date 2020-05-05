@@ -69,9 +69,11 @@ public class DelProductRelDetailDTO implements Serializable{
 			this.catId=Long.valueOf(detail.getProduct().getCatId());
 			this.colorId=Long.valueOf(detail.getProduct().getColorId());
 			this.measureId = Long.valueOf(detail.getProduct().getMeasureId());
-			
-			if(detail.getWorkPriceId()!=null)
+			if(detail.getWorkPriceId()!=null) {
 				this.workPriceId=Long.valueOf(detail.getWorkPriceId());
+			}
+			
+			
 			if(detail.getPvhKusokId()!=null) {
 				this.pvhKusokId=Long.valueOf(detail.getPvhKusokId());
 			}

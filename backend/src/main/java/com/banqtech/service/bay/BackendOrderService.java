@@ -124,7 +124,8 @@ public class BackendOrderService {
 	public SDelivery getDelivery(DeliveryDTO deliveryDTO) throws Exception {
 		SDelivery delivery = null;
 		long deliveryId = deliveryDTO.getDeliveryId();
-		long userId = deliveryDTO.getUserId();
+	
+		String userId = deliveryDTO.getUserId();
 		
 		double loan = deliveryDTO.getLoan();
 		int isLoan = deliveryDTO.getIsLoan();
@@ -138,7 +139,7 @@ public class BackendOrderService {
 			String hql = "from SDelivery where id = ?0";
 			delivery=(SDelivery)coreService.getCurrentById(hql, deliveryId);
 		}
-		delivery.setUserId(String.valueOf(userId));
+		delivery.setUserId(userId);
 		delivery.setTotalPrice(totalPrice);
 		delivery.setIsLoan(isLoan);
 		delivery.setTotalCash(totalCash);
@@ -183,7 +184,7 @@ public class BackendOrderService {
 			DelProductWork delProductWork=null;
 			
 			long workId = listWorkDTO.getWorkId();
-			String listWorkPriceId = listWorkDTO.getListWorkPriceId()==0 ? null : String.valueOf(listWorkDTO.getListWorkPriceId());
+			String listWorkPriceId = listWorkDTO.getListWorkPriceId();
 			String relId = listWorkDTO.getRelId()==0 ? null : String.valueOf(listWorkDTO.getRelId());
 			int workCount = listWorkDTO.getWorkCount();
 			double totalWorkPrice = listWorkDTO.getTotalWorkPrice();
@@ -222,7 +223,9 @@ public class BackendOrderService {
 			long relId = relDetailDTO.getRelId();
 			double totalPrice =productPrice*productCount;
 			int isDirect = relDetailDTO.getIsDirect();
-			long workPriceId = relDetailDTO.getWorkPriceId();
+			String workPriceId=null;
+			if(relDetailDTO.getWorkPriceId()>0)
+				 workPriceId= String.valueOf(relDetailDTO.getWorkPriceId());
 			
 			String wareHouseId = String.valueOf(relDetailDTO.getWareHouseId());
 			double workPrice = 0;
@@ -232,9 +235,7 @@ public class BackendOrderService {
 			if(dbWorkPrice!=null && !dbWorkPrice.isEmpty())
 				
 				workPrice=Double.valueOf(dbWorkPrice) * productCount;
-			if(totalPrice==0) {
-				return null;
-			}
+			
 			if(relDetailId==0) {
 				relDetail=new DelProductDetail();
 			}
@@ -252,8 +253,8 @@ public class BackendOrderService {
 				
 				relDetail.setIsDirect(isDirect);
 				relDetail.setWareHouseId(wareHouseId);
-				if(workPriceId>0)
-					relDetail.setWorkPriceId(String.valueOf(workPriceId));
+				
+				relDetail.setWorkPriceId(workPriceId);
 				relDetail.setWorkPrice(workPrice);
 				relDetail.setTotalPrice(totalPrice);
 				

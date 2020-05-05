@@ -19,6 +19,8 @@ import javax.persistence.TemporalType;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+
+import com.banqtech.model.core.User;
 @Entity
 @Table(name = "bay_anywork_confirm")
 public class AnyWorkConfirm {
@@ -33,9 +35,17 @@ public class AnyWorkConfirm {
 	private String workId;
 	private DelProductWorkUserRel workWork;
 	private List<AnyWorkPeriod> anyWorkPeriods ;
-	
 	private double assignedSalary;
 	private double isCalculationConfirmed;
+	private Date calcBeginDate;
+	private Date calcEndDate;
+	private Date calcDate;
+	private String calcId ;
+	private UserSalaryCalculation userSalaryCalculation;
+	private Double unitCalculationCost ;
+	private String userId ;
+	private User user ;
+	
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	@Column(name="any_id")
@@ -141,4 +151,68 @@ public class AnyWorkConfirm {
 	public void setIsCalculationConfirmed(double isCalculationConfirmed) {
 		this.isCalculationConfirmed = isCalculationConfirmed;
 	}
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="calc_begin_date")
+	public Date getCalcBeginDate() {
+		return calcBeginDate;
+	}
+	public void setCalcBeginDate(Date calcBeginDate) {
+		this.calcBeginDate = calcBeginDate;
+	}
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="calc_end_date")
+	public Date getCalcEndDate() {
+		return calcEndDate;
+	}
+	public void setCalcEndDate(Date calcEndDate) {
+		this.calcEndDate = calcEndDate;
+	}
+	@Column(name="calc_id")
+	public String getCalcId() {
+		return calcId;
+	}
+	public void setCalcId(String calcId) {
+		this.calcId = calcId;
+	}
+	@ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="calc_id", referencedColumnName="calculation_id", nullable=false, insertable=false, updatable=false)
+	public UserSalaryCalculation getUserSalaryCalculation() {
+		return userSalaryCalculation;
+	}
+	public void setUserSalaryCalculation(UserSalaryCalculation userSalaryCalculation) {
+		this.userSalaryCalculation = userSalaryCalculation;
+	}
+	@Column(name="unit_calculation_cost")
+	public Double getUnitCalculationCost() {
+		return unitCalculationCost;
+	}
+	public void setUnitCalculationCost(Double unitCalculationCost) {
+		this.unitCalculationCost = unitCalculationCost;
+	}
+	@Column(name="user_id")
+	public String getUserId() {
+		return userId;
+	}
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+	
+	@ManyToOne(fetch=FetchType.LAZY)
+    @JoinColumn(name="user_id", referencedColumnName="id", nullable=false, insertable=false, updatable=false)
+	public User getUser() {
+		return user;
+	}
+	public void setUser(User user) {
+		this.user = user;
+	}
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name="calc_date")
+	public Date getCalcDate() {
+		return calcDate;
+	}
+	public void setCalcDate(Date calcDate) {
+		this.calcDate = calcDate;
+	}
+	
+	
 }

@@ -19,6 +19,7 @@ import javax.persistence.Transient;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.banqtech.model.bay.AnyWorkConfirm;
 import com.banqtech.model.bay.AnyWorkPeriod;
 import com.banqtech.model.bay.DelProductDetailUserRel;
 import com.banqtech.model.bay.DelProductDetailUserRelConfirm;
@@ -74,6 +75,7 @@ public class User {
     private List<AnyWorkPeriod> anyWorkPeriods;
     
     private List<UserSalaryCalculation> salaries;
+    private List<AnyWorkConfirm> anyWorkConfirms;
     
     @Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -318,6 +320,18 @@ public class User {
 	}
 	public void setvProductDetailConfirmers(List<DelProductDetailUserRelConfirm> vProductDetailConfirmers) {
 		this.vProductDetailConfirmers = vProductDetailConfirmers;
+	}
+	
+	
+	
+	
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OrderBy("any_id asc")
+	public List<AnyWorkConfirm> getAnyWorkConfirms() {
+		return anyWorkConfirms;
+	}
+	public void setAnyWorkConfirms(List<AnyWorkConfirm> anyWorkConfirms) {
+		this.anyWorkConfirms = anyWorkConfirms;
 	}
 	@Column(name="loan_limit")
 	public double getLoanLimit() {

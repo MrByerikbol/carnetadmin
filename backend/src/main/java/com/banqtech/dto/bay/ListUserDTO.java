@@ -22,9 +22,8 @@ public class ListUserDTO {
 	private long confirmId ;
 	private int isActive ;
 	private int confirmedDoneCount;
-	private double calculatedSalary;
-	private int isCalculationConfirmed;
-	private double unitCalculationCost;
+	
+	private double unitCalculationCost ;
 
 	List<AnyWorkConfirmDTO> anyWorkConfirms;
 	public ListUserDTO() {}
@@ -84,24 +83,7 @@ public class ListUserDTO {
 	public void setAnyWorkConfirms(List<AnyWorkConfirmDTO> anyWorkConfirms) {
 		this.anyWorkConfirms = anyWorkConfirms;
 	}
-	public double getCalculatedSalary() {
-		return calculatedSalary;
-	}
-	public void setCalculatedSalary(double calculatedSalary) {
-		this.calculatedSalary = calculatedSalary;
-	}
-	public int getIsCalculationConfirmed() {
-		return isCalculationConfirmed;
-	}
-	public void setIsCalculationConfirmed(int isCalculationConfirmed) {
-		this.isCalculationConfirmed = isCalculationConfirmed;
-	}
-	public double getUnitCalculationCost() {
-		return unitCalculationCost;
-	}
-	public void setUnitCalculationCost(double unitCalculationCost) {
-		this.unitCalculationCost = unitCalculationCost;
-	}
+	
 	
 	public long getWorkUserRelId() {
 		return workUserRelId;
@@ -132,6 +114,12 @@ public class ListUserDTO {
 	}
 	public void setDetailId(long detailId) {
 		this.detailId = detailId;
+	}
+	public double getUnitCalculationCost() {
+		return unitCalculationCost;
+	}
+	public void setUnitCalculationCost(double unitCalculationCost) {
+		this.unitCalculationCost = unitCalculationCost;
 	}
 	
 	

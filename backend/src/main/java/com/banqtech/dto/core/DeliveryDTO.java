@@ -6,7 +6,7 @@ import java.util.List;
 import com.banqtech.model.core.DeliveryProductRel;
 import com.banqtech.model.core.SDelivery;
 public class DeliveryDTO implements Serializable{
-	long userId ;
+	String userId ;
 	int isLoan ;
 	double loan;
 	long deliveryId;
@@ -50,9 +50,8 @@ public class DeliveryDTO implements Serializable{
 		
 	}
 	public DeliveryDTO(SDelivery delivery) {
-		String userId = delivery.getUserId();
-		if(userId!=null && !userId.trim().isEmpty())
-			this.userId=Long.parseLong(userId);
+		
+		this.userId=delivery.getUserId();
 		this.isLoan=delivery.getIsLoan();
 		this.deliveryId=delivery.getId();
 		this.loan=delivery.getLoan();
@@ -76,11 +75,11 @@ public class DeliveryDTO implements Serializable{
 		}
 	}
 	
-	public long getUserId() {
+	public String getUserId() {
 		return userId;
 	}
 
-	public void setUserId(long userId) {
+	public void setUserId(String userId) {
 		this.userId = userId;
 	}
 

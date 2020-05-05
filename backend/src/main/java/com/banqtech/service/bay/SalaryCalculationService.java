@@ -1,16 +1,10 @@
 package com.banqtech.service.bay;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -18,22 +12,18 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.TransactionStatus;
-import org.springframework.transaction.support.TransactionCallbackWithoutResult;
-import org.springframework.transaction.support.TransactionTemplate;
 
 import com.banqtech.config.core.BanqtechClassLoader;
 import com.banqtech.dto.bay.AnyWorkConfirmDTO;
 import com.banqtech.dto.bay.AnyWorkPeriodDTO;
 import com.banqtech.dto.bay.ListUserDTO;
 import com.banqtech.dto.bay.OrderListDTO;
-import com.banqtech.dto.bay.SalaryCalculationDetailDTO;
-import com.banqtech.dto.bay.UserSalaryDTO;
 import com.banqtech.dto.core.DeliveryDTO;
 import com.banqtech.dto.core.DeliveryProductDTO;
 import com.banqtech.dto.core.GridDataDTO;
-import com.banqtech.model.bay.UserSalaryCalculation;
+import com.banqtech.query.bay.BackendMainQuery;
 import com.banqtech.service.core.BanqtechCoreService;
+import com.google.gson.Gson;
 
 @Service
 public class SalaryCalculationService {
@@ -46,12 +36,7 @@ public class SalaryCalculationService {
 	ListAdditionalWorkService workService;
 	@Autowired
 	PvhService pvhService;
-	@Autowired
-	TransactionTemplate transactionTemplate;
-	@PersistenceContext
-    EntityManager em ;
-	@Autowired
-	SimpleDateFormat defaultDateFormat;
+	
 	Consumer<AnyWorkPeriodDTO> anyWorkPeriodConsumer=anyWorkPeriod->{
 		
 		String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
@@ -75,28 +60,38 @@ public class SalaryCalculationService {
 	};
 	
 	@SuppressWarnings("unchecked")
-	Consumer<ListUserDTO> listUserCalculationConsumer=listUserRel->{
+	BiConsumer<ListUserDTO,String[]> listUserCalculationConsumer=(listUserRel,dateRange)->{
 		//for the unit calculation cost
-		if(listUserRel.getIsCalculationConfirmed()==0) {
+		String beginDate = dateRange[0];
+		String endDate = dateRange[1];
+		
+		if(listUserRel.getUnitCalculationCost()==0) {
 			double unitCalculationCost = getConstSalary(0, listUserRel.getRelId());
 			listUserRel.setUnitCalculationCost(unitCalculationCost);
 		}
-		//end of unut calculation cost
-		
-		//for the isCalulationConfirmed for current user
-			//end dr martalgui yumnuud hiigdene 
-		//end the isCalculationConfirmed for current user 
-		
 		
 		String anyWorkQuery
 			= 
 			"  select any_id as anyId ," +
-			"  date_format(created_date,'%Y-%m-%d %H:%i:%s') as createdDate , \r\n" +
+			"  (case \r\n" + 
+			"		when unit_calculation_cost is null \r\n" + 
+			"		then 0 \r\n" + 
+			"		else unit_calculation_cost \r\n" + 
+			"	end) as unitCalculationCost, \r\n" +
+			"  date_format(modi_date,'%Y-%m-%d %H:%i:%s') as createdDate , \r\n" +
+			"  date_format(calc_date,'%Y-%m-%d %H:%i:%s') as calcDate , \r\n" +
+			"  date_format(calc_begin_date,'%Y-%m-%d') as calcBeginDate , \r\n" +
+			"  date_format(calc_end_date,'%Y-%m-%d') as calcEndDate , \r\n" +
+			"  is_calculation_confirmed as isCalculationConfirmed, \r\n" +
+			
 			"  confirmed_count as confirmedCount \r\n" +
-				" from bay_anywork_confirm where list_id = ?  ";
+				" from bay_anywork_confirm where date(created_date)>=? and date(created_date)<=? and list_id = ?  ";
+		
+		
 		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
 		List<AnyWorkConfirmDTO> anyWorkConfirms = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
-				new Object[] {listUserRel.getListUserRelId()}, anyWorkConfirmDTOPath);
+				new Object[] {beginDate,endDate,listUserRel.getListUserRelId()}, anyWorkConfirmDTOPath);
+		System.out.println("hamgiin chuhal uzuulelt ene bolno "+anyWorkConfirms.size());
 		anyWorkConfirms.parallelStream().forEach(anyWorkConfirmConsumer);
 		
 		listUserRel.setAnyWorkConfirms(anyWorkConfirms);
@@ -107,15 +102,25 @@ public class SalaryCalculationService {
 		String anyWorkQuery
 		= 
 		"  select any_id as anyId ," +
-		"  date_format(created_date,'%Y-%m-%d %H:%i:%s') as createdDate , \r\n" +
-		"  confirmed_count as confirmedCount \r\n" +
+				"  (case \r\n" + 
+				"		when unit_calculation_cost is null \r\n" + 
+				"		then 0 \r\n" + 
+				"		else unit_calculation_cost \r\n" + 
+				"	end) as unitCalculationCost, \r\n" +
+				"  date_format(modi_date,'%Y-%m-%d %H:%i:%s') as createdDate , \r\n" +
+				"  date_format(calc_date,'%Y-%m-%d %H:%i:%s') as calcDate , \r\n" +
+				"  date_format(calc_begin_date,'%Y-%m-%d') as calcBeginDate , \r\n" +
+				"  date_format(calc_end_date,'%Y-%m-%d') as calcEndDate , \r\n" +
+				"  is_calculation_confirmed as isCalculationConfirmed, \r\n" +
+				"  confirmed_count as confirmedCount \r\n" +
 			" from bay_anywork_confirm where work_id = ?  ";
 		
-		if(workUserRel.getIsCalculationConfirmed()==0) {
+		if(workUserRel.getUnitCalculationCost()==0) {
 			double unitCalculationCost = getConstSalary(1, workUserRel.getWorkId());
 			workUserRel.setUnitCalculationCost(unitCalculationCost);
 		}
 		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
+		//System.out.println(anyWorkQuery);
 		List<AnyWorkConfirmDTO> anyWorkConfirms = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
 				new Object[] {workUserRel.getWorkUserRelId()}, anyWorkConfirmDTOPath);
 		anyWorkConfirms.parallelStream().forEach(anyWorkConfirmConsumer);
@@ -128,13 +133,25 @@ public class SalaryCalculationService {
 		String anyWorkQuery
 		= 
 		"  select any_id as anyId ," +
-		"  date_format(created_date,'%Y-%m-%d %H:%i:%s') as createdDate , \r\n" +
-		"  confirmed_count as confirmedCount \r\n" +
+				"  (case \r\n" + 
+				"		when unit_calculation_cost is null \r\n" + 
+				"		then 0 \r\n" + 
+				"		else unit_calculation_cost \r\n" + 
+				"	end) as unitCalculationCost, \r\n" +
+				"  date_format(modi_date,'%Y-%m-%d %H:%i:%s') as createdDate , \r\n" +
+				"  date_format(calc_date,'%Y-%m-%d %H:%i:%s') as calcDate , \r\n" +
+				"  date_format(calc_begin_date,'%Y-%m-%d') as calcBeginDate , \r\n" +
+				"  date_format(calc_end_date,'%Y-%m-%d') as calcEndDate , \r\n" +
+				"  is_calculation_confirmed as isCalculationConfirmed, \r\n" +
+				"  confirmed_count as confirmedCount \r\n" +
 			" from bay_anywork_confirm where pvh_id = ?  ";
-		if(pvhUserRel.getIsCalculationConfirmed()==0) {
+		//ene heseg dr mash todorihoi arga hemjee avna 
+		if(pvhUserRel.getUnitCalculationCost()==0) {
 			double unitCalculationCost = getConstSalary(2, pvhUserRel.getDetailId());
 			pvhUserRel.setUnitCalculationCost(unitCalculationCost);
 		}
+		
+		
 		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
 		List<AnyWorkConfirmDTO> anyWorkConfirms = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
 				new Object[] {pvhUserRel.getPvhUserRelId()}, anyWorkConfirmDTOPath);
@@ -314,12 +331,12 @@ public class SalaryCalculationService {
 					"			then\r\n" + 
 					"				\r\n" + 
 					"				ur.user_id = "+userId+"\r\n and ur.confirmed_done_count>0  \r\n" + 
-					"					and date(ur.created_date) >= '"+beginDate+"' and date(ur.created_date)<='"+endDate+"'"+
+					"					and date(ur.modi_date) >= '"+beginDate+"' and date(ur.modi_date)<='"+endDate+"'"+
 					"			\r\n" + 
 					"			else \r\n" + 
 					"				wur.user_id = "+userId+"\r\n and wur.confirmed_done_work_count>0 \r\n" +
 					
-					"					and date(wur.created_date) >= '"+beginDate+"' and date(wur.created_date)<='"+endDate+"'"+
+					"					and date(wur.modi_date) >= '"+beginDate+"' and date(wur.modi_date)<='"+endDate+"'"+
 					
 					"	end) ";
 			
@@ -335,27 +352,26 @@ public class SalaryCalculationService {
 			long recordCount = coreService.getCountingQueryResult(countQuery, null);
 			
 			String recordQuery = query+" limit ? , ?"; 	
-			//System.out.println(recordQuery);
+			
 			String rowMapperClassPath = "com.banqtech.dto.core.DeliveryDTO";
 			Object [] params = {beginPage,perPage};
-			
 			List<DeliveryDTO> orderList =
 					(List<DeliveryDTO>)coreService.findAll(recordQuery, params, rowMapperClassPath);
 			
 			
 			String deliveryProductClassPath = "com.banqtech.dto.core.DeliveryProductDTO";
 			BanqtechClassLoader loader = new BanqtechClassLoader();
-	        final String  delListQuery = loader.getCommonKendoGridQuery("com.banqtech.query.bay.BackendMainQuery",
-	    				"delListQuery");
+	     
 	        final String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
 	        final String delListUserQuery =loader.getCommonKendoGridQuery("com.banqtech.query.bay.BackendMainQuery",
     				"delListUserQuery");
-	     
+	        
 			@SuppressWarnings("unchecked")
 			Consumer<DeliveryDTO> consumer = deliveryDTO -> {
 				List<DeliveryProductDTO> deliveryProducts
-					=(List<DeliveryProductDTO>)coreService.findAll(delListQuery,new Object[] {
-								deliveryDTO.getDeliveryId()
+					=(List<DeliveryProductDTO>)coreService.findAll(BackendMainQuery.slicerSalaryListQuery,new Object[] {
+								beginDate,endDate,deliveryDTO.getDeliveryId()
+								
 					}, deliveryProductClassPath);
 				
 				//listiig zuseheer avsan zusegchidiig settelj bna 
@@ -363,7 +379,7 @@ public class SalaryCalculationService {
 					List<ListUserDTO> listUsers = (List<ListUserDTO>)coreService.findAll(delListUserQuery, 
 							new Object[] {list.getRelId()}, listUserDTOPath);
 					
-					listUsers.parallelStream().forEach(listUserCalculationConsumer);
+					listUsers.parallelStream().forEach(u->listUserCalculationConsumer.accept(u,new String[] {beginDate,endDate}));
 					
 					list.setListUsers(listUsers);
 					
@@ -400,6 +416,8 @@ public class SalaryCalculationService {
 			orderList.parallelStream().forEach(consumer);
 			GridDataDTO gridData = new GridDataDTO(orderList, recordCount);
 			OrderListDTO orderListDTO = new OrderListDTO(0, 0, 0, gridData);
+			
+			
 			return orderListDTO;
 		}
 		catch(Exception e) {
@@ -423,266 +441,6 @@ public class SalaryCalculationService {
 				"	group by u.id order by u.firstname  ";
 		return coreService.getNativeList(query, null);
 	}
-	
-	
-	
-	boolean listWorkSalaryCalculation=true;
-	public boolean calculateWorkerSalary(UserSalaryDTO userSalary) {
-		System.out.println("list and work salary calculation started ");
-		transactionTemplate.execute(new TransactionCallbackWithoutResult() {
-			@SuppressWarnings("unchecked")
-			@Override
-			protected void doInTransactionWithoutResult(TransactionStatus status) {
-				try {
-					
-					long calculationId = userSalary.getCalcId();
-					double byCash=userSalary.getByCash();
-					double byCard=userSalary.getByCard();
-					double bonusSalary=userSalary.getBonusSalary() ; // avsan bonus
-					String bonusDescription = userSalary.getBonusDescription();
-					double taxSalary = userSalary.getTaxSalary();
-					String taxDescription = userSalary.getTaxDescription();
-					long userId =userSalary.getUserId();
-					double currentAssignedSalary = (byCash+byCard+bonusSalary)-taxSalary;
-					String calcBeginDate = userSalary.getCalcBeginDate();
-					String calcEndDate = userSalary.getCalcEndDate();
-					
-					
-					final UserSalaryCalculation newCalc = new UserSalaryCalculation();
-					newCalc.setByCard(byCard);
-					newCalc.setByCash(byCash);
-					newCalc.setBonusSalary(bonusSalary);
-					newCalc.setBonusDescription(bonusDescription);
-					newCalc.setTaxSalary(taxSalary);
-					newCalc.setTaxDescription(taxDescription);
-					newCalc.setUserId(String.valueOf(userId));
-					newCalc.setCurrentAssignedSalary(currentAssignedSalary);
-					newCalc.setCalcBeginDate(defaultDateFormat.parse(calcBeginDate));
-					newCalc.setCalcEndDate(defaultDateFormat.parse(calcEndDate));
-					
-					if(userSalary.getSalaryDetails().size()>0) {
-						if(calculationId==0)
-							em.persist(newCalc);
-						else
-							em.merge(newCalc);
-					}
-					
-					
-					final int isConfirmed = 1;
-					double totalListSalary=0;
-					double totalWorkSalary=0;
-					final List<Double> totalListSalaryList = new ArrayList<Double>();
-					final List<Double> totalWorkSalaryList=new ArrayList<Double>();
-					
-					userSalary.getSalaryDetails().parallelStream().forEach(sd->{
-						long itemId = sd.getItemId();
-						final int salaryType = sd.getSalaryType();
-						List<Double>  currentListPeriodSalaries =new ArrayList<Double>();
-						List<Double>  currentWorkPeriodSalaries =new ArrayList<Double>();
-						
-						List<Map<String,Object>> confirms = 
-								calculateTotalSalaryOfCurrentListOfCurrentUser(sd,userSalary.getUserId());
-						if(confirms==null) {
-							logger.error("confirmuud null butsaad irj bna ");
-							listWorkSalaryCalculation=false;
-							status.setRollbackOnly();
-							return;
-						}
-						
-						confirms
-						.parallelStream()
-						.forEach(a->{
-							long anyId = Long.valueOf(a.get("anyId").toString());
-							double assignedSalaryForCurrentConfirm = Double.valueOf(a.get("assignedSalary").toString());
-							String anyWorkUpdateQuery = " update bay_anywork_confirm set"
-									+ " assigned_salary= ? ,"
-									+ " is_calculation_confirmed= ? "
-									+ " where any_id = ? ";
-							
-							if(salaryType==0) {//herev listiin tsalin bol
-								totalListSalaryList.add(assignedSalaryForCurrentConfirm);
-								currentListPeriodSalaries.add(assignedSalaryForCurrentConfirm);
-							}
-							if(salaryType==1) {//herev nemelt ajliin tsalin bol
-								totalWorkSalaryList.add(assignedSalaryForCurrentConfirm);
-								currentWorkPeriodSalaries.add(assignedSalaryForCurrentConfirm);
-							}
-							jdbcTemplate.update(anyWorkUpdateQuery,
-									new Object[] {assignedSalaryForCurrentConfirm,isConfirmed,anyId});	
-							
-						});
-						
-						double totalCurrentList = 
-								currentListPeriodSalaries
-								.parallelStream()
-								.mapToDouble(Double::valueOf).sum(); 
-						double totalCurrentWork=
-								currentWorkPeriodSalaries
-								.parallelStream()
-								.mapToDouble(Double::valueOf)
-								.sum();
-						double unitCalculationCostOfCurrentStuff=getConstSalary(salaryType, itemId);
-						//System.out.println("might be intrigued "+unitCalculationCostOfCurrentStuff);
-						double calculatedSalary = totalCurrentList+totalCurrentWork;
-						long calcId = newCalc.getCalculationId();
-						String tableName = salaryType==0 ? "bay_list_user_rel" : "bay_work_user_rel";
-						String columnFilter =  salaryType==0 ? " user_id=?  and del_product_id=? " : " user_id=? and work_id=? ";
-						String currentUserObjectRelUpdateQuery = " update "+tableName+" set "
-								
-								+ " unit_calculation_cost=?, "
-								+ " calculated_salary=?, "
-								+ " is_calculation_confirmed=?, "
-								+ " calc_id=? where "+columnFilter+" ";
-						
-						jdbcTemplate.update(currentUserObjectRelUpdateQuery,
-								new Object[] 
-										{unitCalculationCostOfCurrentStuff,calculatedSalary,1,calcId,userId,itemId});
-					});
-					
-					if(totalListSalaryList.size()>0)
-						totalListSalary=totalListSalaryList.parallelStream().mapToDouble(Double::valueOf).sum();
-					if(totalWorkSalaryList.size()>0)
-						totalWorkSalary=totalWorkSalaryList.parallelStream().mapToDouble(Double::valueOf).sum();
-					
-					if(newCalc.getCalculationId()>0 || userSalary.getSalaryDetails().size()>0) {
-						double totalAssignedSalary = totalListSalary+totalWorkSalary;//avah yostoi niit tsalin
-						double currentBalance = (byCard+byCash)<totalAssignedSalary ? totalAssignedSalary-(byCard+byCash) : 0;
-						newCalc.setTotalAssignedSalary(totalAssignedSalary);
-						newCalc.setCurrentBalance(currentBalance);
-						em.merge(newCalc);
-					}
-				}
-				catch(Exception e) {
-					e.printStackTrace();
-					logger.error("list bolom nemelt ajliin uyed aldaa garlaa "+e.getMessage());
-					status.setRollbackOnly();
-					listWorkSalaryCalculation=false;
-				}
-			}
-		});
-		return listWorkSalaryCalculation;
-	}
-	
-	
-	/**
-	 * tuhain listiig tuhain ajilchin zussen tuuhaiin avah ern ene listiig ene ajilchin yaaj hiisen gsen ug
-	 *   
-	 * @author Byerikbol Timur 
-	 * date  :  2019-04-11 Baybesik
-	 * @param salaryDetails tuhain hiisen ajluud n 
-	 * @param userId tuhain tsalingiin bodoj baigaa ajilchinii id
-	 * @param salaryDetail tuhain zusegdsen list esvel tuhain hiigdsen nemelt ajil   
-	 * @return tuhain listiig zussen baidaliin tuuhiig butsaana list of map    
-	 * 
-	 * ymar negen aldaa garval -1 butsaana     
-	 */
-	@SuppressWarnings("unchecked")
-
-	public List<Map<String,Object>> calculateTotalSalaryOfCurrentListOfCurrentUser(SalaryCalculationDetailDTO salaryDetail,
-				long userId) {
-		try {
-			List<Map<String,Object>> anyWorks = new ArrayList<Map<String,Object>>();
-			
-			//ene bol busgui chini zurag
-
-			 
-			int salaryType = salaryDetail.getSalaryType();// 0 list , 1 work , 2 pvh
-			long itemId = salaryDetail.getItemId();
-			
-			
-			
-			if(salaryType==0) {//herev list baival
-				String userListRelFinderQuery=" select rel_id from bay_list_user_rel where "
-						+ " user_id = ? and del_product_id = ? ";
-				long userListRelId = jdbcTemplate.queryForObject(userListRelFinderQuery, 
-						new Object[] {userId,itemId},Long.class);
-				//System.out.println("found user object of work rel id "+userListRelId);
-				String calcQuery = " select is_calculation_confirmed from "
-						+ " bay_list_user_rel where rel_id = ? ";
-				int isConfirmed = jdbcTemplate.queryForObject(calcQuery,new Object[] {userListRelId},Integer.class);
-				if(isConfirmed==0) {//tootsoo hiigdeegui
-					double unitCalculationCost = getConstSalary(salaryType, itemId);
-					String queryForConfirmList = " select any_id as anyId , confirmed_count as confirmedDoneCount "
-							+ " from bay_anywork_confirm where list_id = ? "; 			
-					List<Map<String,Object>> anyWorkConfirms =jdbcTemplate.queryForList(queryForConfirmList,
-							new Object[] {userListRelId}); 
-				
-					anyWorkConfirms.parallelStream().forEach(c->{
-						long anyId = Long.valueOf(c.get("anyId").toString());
-						int confirmedDoneCount = Integer.valueOf(c.get("confirmedDoneCount").toString());
-						
-						String memberCountQuery = " select count(any_work_period_id) from bay_anywork_period where any_work_id =? ";
-						long memberCount = jdbcTemplate.queryForObject(memberCountQuery,new Object[]{
-							anyId
-						} ,Long.class);
-						if(memberCount==0)
-							memberCount=1;
-						
-						double assignedSalary=confirmedDoneCount*(unitCalculationCost/memberCount);
-						
-						Map<String,Object> anyWorkConfirm=new HashMap();
-						anyWorkConfirm.put("anyId", anyId);
-						anyWorkConfirm.put("assignedSalary",assignedSalary);
-						anyWorkConfirm.put("salaryType",0);
-						anyWorks.add(anyWorkConfirm);
-					});
-					
-					
-				}
-				
-			}
-			if(salaryType==1) {// herev nemelt ajil baival
-				String userWorkRelFinderQuery=" select work_user_rel_id from bay_work_user_rel where "
-						+ " user_id =? and work_id ? ";
-				
-				long workUserRelId = jdbcTemplate.queryForObject(userWorkRelFinderQuery, 
-						new Object[] {userId,itemId},Long.class);
-				String calcQuery = " select is_calculation_confirmed from "
-						+ " bay_work_user_rel where work_user_rel_id = ? ";
-				int isConfirmed = jdbcTemplate.queryForObject(calcQuery,new Object[] {workUserRelId},Integer.class);
-				if(isConfirmed==0) {//tootsoo hiigdeegui
-					double unitCalculationCost = getConstSalary(salaryType, itemId);
-					String queryForConfirmList = " select any_id as anyId , confirmed_count as confirmedCount "
-							+ " where work_id = ? "; 			
-					List<Map<String,Object>> anyWorkConfirms =jdbcTemplate.queryForList(queryForConfirmList,
-							new Object[] {workUserRelId}); 
-				
-					anyWorkConfirms.parallelStream().forEach(c->{
-						long anyId = Long.valueOf(c.get("anyId").toString());
-						int confirmedDoneCount = Integer.valueOf(c.get("confirmedDoneCount").toString());
-						
-						String memberCountQuery = " select count(any_work_period_id) from bay_anywork_period where any_work_id =? ";
-						long memberCount = jdbcTemplate.queryForObject(memberCountQuery,new Object[]{
-							anyId
-						} ,Long.class);
-						if(memberCount==0)
-							memberCount=1;
-						double assignedSalary=confirmedDoneCount*(unitCalculationCost/memberCount);
-						
-						Map<String,Object> anyWorkConfirm=new HashMap();
-						anyWorkConfirm.put("anyId", anyId);
-						anyWorkConfirm.put("assignedSalary",assignedSalary);
-						anyWorkConfirm.put("salaryType",1);
-						anyWorks.add(anyWorkConfirm);
-					});
-					
-					
-				}
-				
-			}
-					
-		
-			return anyWorks;
-		}
-		catch(Exception e) {
-			e.printStackTrace();
-			logger.error("an error occured when getting anyworkconfirms of current list");
-			return null;
-		}
-		
-	}			
-			
-	
 
 	/**
 	 * ajliin togtmol tsalin oloh ymar negen negj nemelt ajliin unelgee , negj naaltiin unelgee , negj zuseltiin unelgee 
@@ -696,6 +454,7 @@ public class SalaryCalculationService {
 	 */			
 	public double getConstSalary(int salaryType , long itemId) {
 		try {
+			
 			String constSalaryQuery = null;
 			if(salaryType==0) {//zuseltiin negj unelgeeg oloh
 				constSalaryQuery= " select const_price from bay_const_salary \r\n" + 

@@ -34,16 +34,8 @@ public class ListUserRel {
 	private DeliveryProductRel delProduct;
 	private String delProductId;
 	private int doneCount ;
-	private int isConfirmed;
 	private List<ListUserRelConfirm> confirms ;
 	private List<AnyWorkConfirm> anyConfirms ;
-	
-	
-	private double calculatedSalary;
-	private int isCalculationConfirmed;
-	private double unitCalculationCost;
-	private UserSalaryCalculation userSalaryCalculation;
-	private String calcId;
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
 	@Column(name="rel_id")
@@ -108,13 +100,7 @@ public class ListUserRel {
 	public void setDoneCount(int doneCount) {
 		this.doneCount = doneCount;
 	}
-	@Column(name="is_confirmed")
-	public int getIsConfirmed() {
-		return isConfirmed;
-	}
-	public void setIsConfirmed(int isConfirmed) {
-		this.isConfirmed = isConfirmed;
-	}
+	
 	@OneToMany(fetch=FetchType.LAZY, mappedBy="listUserRel", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
 	@OrderBy("confirm_id asc")
 	public List<ListUserRelConfirm> getConfirms() {
@@ -131,44 +117,4 @@ public class ListUserRel {
 	public void setAnyConfirms(List<AnyWorkConfirm> anyConfirms) {
 		this.anyConfirms = anyConfirms;
 	}
-	@Column(name="calculated_salary")
-	public double getCalculatedSalary() {
-		return calculatedSalary;
-	}
-	public void setCalculatedSalary(double calculatedSalary) {
-		this.calculatedSalary = calculatedSalary;
-	}
-	@Column(name="is_calculation_confirmed")
-	public int getIsCalculationConfirmed() {
-		return isCalculationConfirmed;
-	}
-	public void setIsCalculationConfirmed(int isCalculationConfirmed) {
-		this.isCalculationConfirmed = isCalculationConfirmed;
-	}
-	@Column(name="unit_calculation_cost")
-	public double getUnitCalculationCost() {
-		return unitCalculationCost;
-	}
-	public void setUnitCalculationCost(double unitCalculationCost) {
-		this.unitCalculationCost = unitCalculationCost;
-	}
-	
-	
-	
-	@ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name="calc_id", referencedColumnName="calculation_id", nullable=false, insertable=false, updatable=false)
-	public UserSalaryCalculation getUserSalaryCalculation() {
-		return userSalaryCalculation;
-	}
-	public void setUserSalaryCalculation(UserSalaryCalculation userSalaryCalculation) {
-		this.userSalaryCalculation = userSalaryCalculation;
-	}
-	@Column(name="calc_id")
-	public String getCalcId() {
-		return calcId;
-	}
-	public void setCalcId(String calcId) {
-		this.calcId = calcId;
-	}
-	
 }

@@ -1,6 +1,20 @@
 package com.banqtech.query.bay;
 
 public class BackendMainQuery {
+	public static final String slicerSalaryInfoQuery = "  select \r\n " + 
+			"	calculation_id as calcId,\r\n" + 
+			"	bonus_salary as bonusSalary,\r\n" + 
+			"	bonus_description as bonusDescription,\r\n" + 
+			"	tax_salary as taxSalary , \r\n" + 
+			"	tax_description as taxDescription , \r\n" + 
+			"	list_salary_sum listSalarySum , \r\n" + 
+			"	work_salary_sum as workSalarySum, \r\n" +
+			"   date_format(created_date,'%Y-%m-%d %H:%i') as createdDate , \r\n" +
+			"   date_format(calc_begin_date,'%Y-%m-%d') as calcBeginDate , \r\n" +
+			"   date_format(calc_end_date,'%Y-%m-%d') as calcEndDate , \r\n" +
+			"	current_balance as currentBalance , \r\n" + 
+			"	current_assigned_salary as currentAssignedSalary  \r\n" + 
+			"	from bay_user_salary_calculation where calculation_id = ? ";
 	public static final String pvhWorkersQuery = " select\r\n" +
 
 			"	is_active as isActive, \r\n" +
@@ -8,9 +22,7 @@ public class BackendMainQuery {
 			"	u.id as userId, \r\n" +
 			"	r.detail_id as detailId , \r\n" +
 			"	r.pvh_user_rel_id as pvhUserRelId , \r\n" +
-			"	r.is_calculation_confirmed as isCalculationConfirmed , \r\n" +
-			"	r.calculated_salary as calculatedSalary , \r\n" +
-			"	r.unit_calculation_cost as unitCalculationCost , \r\n" +
+			
 			
 			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo \r\n" + 
 			"	from bay_pvh_user_rel r"+
@@ -56,9 +68,6 @@ public class BackendMainQuery {
 			"	u.id as userId, \r\n" +
 			"	r.work_id as workId, \r\n" +
 			"	r.work_user_rel_id as workUserRelId, \r\n" +
-			"	r.is_calculation_confirmed as isCalculationConfirmed, \r\n" +
-			"	r.unit_calculation_cost as unitCalculationCost, \r\n" +
-			
 			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo \r\n" + 
 			"	from bay_work_user_rel r"+
 			"	left join banqtechcore_user u on u.id = r.user_id  "
@@ -152,9 +161,6 @@ public class BackendMainQuery {
 			"ur.user_id as userId , \r\n" +
 			"ur.rel_id as listUserRelId , \r\n" +
 			"ur.is_active as isActive , \r\n" +
-			"ur.is_calculation_confirmed as isCalculationConfirmed , \r\n" +
-			"ur.calculated_salary as calculatedSalary , \r\n" +
-			"ur.unit_calculation_cost as unitCalculationCost , \r\n" +
 			"ur.confirmed_done_count as confirmedDoneCount , \r\n" +
 			
 			"CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo\r\n" + 
@@ -235,5 +241,40 @@ public class BackendMainQuery {
 			
 			"	\r\n" + 
 			"	where d.pvh_kusok_id = ? group by d.id  \r\n" + " "; 
+	
+	
+	
+	public static final String slicerSalaryListQuery = "  SELECT\r\n" + 
+			"		r.product_id as deliveryProductId , \r\n" + 
+			"		r.delivery_id as deliveryId , \r\n" + 
+			"		r.product_price as productPrice , \r\n" + 
+			"		r.product_count as productCount,\r\n" + 
+			"		r.total_price as totalPrice , \r\n" +
+			"		r.done_count as doneCount , \r\n" +
+			"		r.id as relId ,\r\n" + 
+			"		r.is_done as isDone ,\r\n" + 
+			"		m.measure_name as measureName,\r\n" + 
+			"		cl.color_name as colorName,\r\n" + 
+			"		c.cat_name as catName ,\r\n" + 
+			"		w.warehouse_name as wareHouseName ,\r\n" +
+			"		r.warehouse_id as wareHouseId\r\n" +
+			
+			"		from del_deliveryproduct_rel r\r\n" + 
+			"		left join del_delivery_product p on p.id=r.product_id\r\n" + 
+			"		left join bay_product_color cl on p.color_id = cl.id\r\n" + 
+			"		left join bay_product_measure m on p.measure_id=m.id\r\n" + 
+			"		left join bay_product_category c on p.cat_id = c.id\r\n" + 
+			"		left join del_warehouse w on w.id = r.warehouse_id\r\n" + 
+			
+			" 		left join bay_list_user_rel ur on r.id = ur.del_product_id "+ 
+			
+			"			where date(ur.modi_date)>=? and date(ur.modi_date)<=?  and  r.delivery_id = ? group by r.id  ";
+	
+	
+	
+	
+	
+	
+	
 
 }

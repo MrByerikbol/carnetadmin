@@ -17,8 +17,11 @@ public class UserSalaryDTO implements Serializable{
 	private String taxDescription;
 	private double byCard;
 	private double byCash;
+	private double listSalarySum ;
+	private double workSalarySum ;
+	private double currentAssignedSalary;
+	private double currentBalance;
 	
-	private int salaryType ;
 	
 	private long calcultedSalary;
 	private int isCalculationConfirmed;
@@ -103,12 +106,7 @@ public class UserSalaryDTO implements Serializable{
 	public void setSalaryDetails(List<SalaryCalculationDetailDTO> salaryDetails) {
 		this.salaryDetails = salaryDetails;
 	}
-	public int getSalaryType() {
-		return salaryType;
-	}
-	public void setSalaryType(int salaryType) {
-		this.salaryType = salaryType;
-	}
+	
 	public String getCalcBeginDate() {
 		return calcBeginDate;
 	}
@@ -121,5 +119,30 @@ public class UserSalaryDTO implements Serializable{
 	public void setCalcEndDate(String calcEndDate) {
 		this.calcEndDate = calcEndDate;
 	}
+	public double getListSalarySum() {
+		return listSalarySum;
+	}
+	public void setListSalarySum(double listSalarySum) {
+		this.listSalarySum = listSalarySum;
+	}
+	public double getWorkSalarySum() {
+		return workSalarySum;
+	}
+	public void setWorkSalarySum(double workSalarySum) {
+		this.workSalarySum = workSalarySum;
+	}
+	public double getCurrentAssignedSalary() {
+		return currentAssignedSalary;
+	}
+	public void setCurrentAssignedSalary(double currentAssignedSalary) {
+		this.currentAssignedSalary = currentAssignedSalary;
+	}
+	public double getCurrentBalance() {
+		return currentBalance;
+	}
+	public void setCurrentBalance(double currentBalance) {
+		this.currentBalance = currentBalance;
+	}
+	
 	
 }

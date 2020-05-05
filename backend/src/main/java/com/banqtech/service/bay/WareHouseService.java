@@ -363,6 +363,7 @@ public class WareHouseService {
 	 */
 	public WareHouseProductOutRel saveAndGetWareHouseOutHistory(String wareHouseId,
 			String productId,int productCount,double productPrice) {
+		System.out.println("wareHouseId "+wareHouseId);
 		WareHouseProductOutRel wareHouseOutRel = new WareHouseProductOutRel();
 		wareHouseOutRel.setWareHouseId(wareHouseId);
 		wareHouseOutRel.setProductId(productId);

@@ -16,7 +16,7 @@ import com.banqtech.model.bay.DelProductWork;
 public class ListWorkDTO implements Serializable{
 	private long workId ;
 	private long relId ;
-	private long listWorkPriceId;
+	private String listWorkPriceId;
 	private int workCount;
 	private double totalWorkPrice;
 	private int doneWorkCount ;
@@ -32,7 +32,7 @@ public class ListWorkDTO implements Serializable{
 	private int myUnconfirmedCount ;
 	private static Logger logger = LogManager.getLogger(ListWorkDTO.class);
 	public ListWorkDTO() {}
-	public ListWorkDTO(long workId, long relId, long listWorkPriceId, int workCount, double totalWorkPrice) {
+	public ListWorkDTO(long workId, long relId, String listWorkPriceId, int workCount, double totalWorkPrice) {
 		super();
 		this.workId = workId;
 		this.relId = relId;
@@ -46,7 +46,7 @@ public class ListWorkDTO implements Serializable{
 		if(delProductWork.getRelId()!=null)
 			this.relId=Long.valueOf(delProductWork.getRelId());
 		if(delProductWork.getListWorkPriceId()!=null)
-			this.listWorkPriceId=Long.valueOf(delProductWork.getListWorkPriceId());
+			this.listWorkPriceId=delProductWork.getListWorkPriceId();
 		this.workCount=delProductWork.getWorkCount();
 		this.totalWorkPrice=delProductWork.getTotalWorkPrice();
 		
@@ -64,10 +64,10 @@ public class ListWorkDTO implements Serializable{
 	public void setRelId(long relId) {
 		this.relId = relId;
 	}
-	public long getListWorkPriceId() {
+	public String getListWorkPriceId() {
 		return listWorkPriceId;
 	}
-	public void setListWorkPriceId(long listWorkPriceId) {
+	public void setListWorkPriceId(String listWorkPriceId) {
 		this.listWorkPriceId = listWorkPriceId;
 	}
 	public int getWorkCount() {

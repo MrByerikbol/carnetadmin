@@ -86,7 +86,7 @@ public class PvhKusokService {
 			String setOrderNumberQuery = " update bay_pvh_kusok set order_number = ? where kusok_id = ? ";
 			coreService.updateRecord(setOrderNumberQuery, new Object[] {orderNumber,newPvhKusok.getKusokId()});
 			
-			
+			System.out.println("this is very important "+ newPvhKusok.getKusokId());
 			for(DelProductRelDetailDTO pvh : pvhKusokDTO.getRelDetails()) {
 				DelProductDetail newKusok = orderService.getRelDetail(pvh);
 				newKusok.setPvhKusokId(String.valueOf(newPvhKusok.getKusokId()));
@@ -99,6 +99,7 @@ public class PvhKusokService {
 			
 		}
 		catch(Exception e) {
+			e.printStackTrace();
 			logger.error("pvh kusok hadgalah , esvel zasah uyed aldaa uuslee "+e.getMessage());
 			return false;
 		}

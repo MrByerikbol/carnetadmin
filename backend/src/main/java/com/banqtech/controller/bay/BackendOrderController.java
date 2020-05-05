@@ -72,7 +72,11 @@ public class BackendOrderController {
 				"	d.product_price as productPrice ,\r\n" + 
 				"	d.total_price as totalPrice ,\r\n" + 
 				"	d.is_direct as isDirect ,\r\n" + 
-				"	d.work_price_id as workPriceId,\r\n" + 
+				"	(case\r\n" + 
+				"		when d.work_price_id is null \r\n" + 
+				"			then 0\r\n" + 
+				"			else d.work_price_id \r\n" + 
+				"	end) as workPriceId, " + 
 				"	d.is_done as isDone ,\r\n" + 
 				"	cl.color_name as colorName ,\r\n" + 
 				"	m.measure_name as measureName , \r\n" + 

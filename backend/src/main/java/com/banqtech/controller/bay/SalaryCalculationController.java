@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,12 +15,15 @@ import org.springframework.web.bind.annotation.RestController;
 import com.banqtech.dto.bay.OrderListDTO;
 import com.banqtech.dto.bay.UserSalaryDTO;
 import com.banqtech.service.bay.SalaryCalculationService;
+import com.banqtech.service.bay.SlicerSalaryCalculationService;
 import com.google.gson.Gson;
 @RestController
 @RequestMapping("/admin/calculation")
 public class SalaryCalculationController {
 	@Autowired
 	SalaryCalculationService salaryService;
+	@Autowired
+	SlicerSalaryCalculationService slicerSalaryCalculationService;
 	private static Logger logger = LogManager.getLogger(SlicerController.class);
 	
 	 /**
@@ -39,8 +43,8 @@ public class SalaryCalculationController {
 			 return salaryService.getOrderList(ctx);
 		 }
 		 catch(Exception e) {
-			 //e.printStackTrace();
-			 logger.error("the pvh kusok problem  "+ e.getMessage());
+			 e.printStackTrace();
+			 logger.error("the worklist problem  "+ e.getMessage());
 			 
 			 return null;
 		 }
@@ -107,7 +111,7 @@ public class SalaryCalculationController {
 		 try {
 			 System.out.println("salary calculation request came with argument "+new Gson().toJson(userSalary));
 			 
-			 boolean postResult = salaryService.calculateWorkerSalary(userSalary);
+			 boolean postResult = slicerSalaryCalculationService.calculateWorkerSalary(userSalary);
 			 return postResult ? "success" : "error";
 		 }
 		 catch(Exception e) {
@@ -115,6 +119,30 @@ public class SalaryCalculationController {
 			 logger.error("the pvh kusok problem  "+ e.getMessage());
 			 
 			 return "error";
+		 }
+		 
+	}
+	 /**
+	  * zusegchiin tsalingiin hadaglagdsan tootsoog db gees shuuh 
+	  * @param anyId anyWorkConfirmId  
+	  * @version 1.0
+	  * @exception ymarch turliin exception  aldaag hevlene 
+	  * @Return herev aldaa garval null ugui bol UserSalaryDTO butsaana
+	  * 
+	  * */
+	@RequestMapping(value="/getslicerdbsalary",method=RequestMethod.POST)
+	public @ResponseBody UserSalaryDTO postUserSalary(@RequestBody String jsonObj) {
+		
+		 try {
+			 long anyId = new JSONObject(jsonObj).getLong("anyId");
+			 //System.out.println("slicersalary getting param "+anyId);s
+			 return slicerSalaryCalculationService.getDbSalaryInfo(anyId);
+		 }
+		 catch(Exception e) {
+			 //e.printStackTrace();
+			 logger.error("db slicer salary info problem  "+ e.getMessage());
+			 
+			 return null;
 		 }
 		 
 	}

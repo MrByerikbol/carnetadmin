@@ -48,7 +48,7 @@ public class SlicerController {
 		 }
 		 catch(Exception e) {
 			 //e.printStackTrace();
-			 logger.error("the pvh kusok problem  "+ e.getMessage());
+			 logger.error("the new work list problem  "+ e.getMessage());
 			 
 			 return null;
 		 }
