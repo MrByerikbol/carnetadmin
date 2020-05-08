@@ -9,7 +9,11 @@ public class BackendMainQuery {
 			"	tax_description as taxDescription , \r\n" + 
 			"	list_salary_sum listSalarySum , \r\n" + 
 			"	work_salary_sum as workSalarySum, \r\n" +
+			"	by_card as byCard, \r\n" +
+			"	by_cash as byCash, \r\n" +
+			
 			"   date_format(created_date,'%Y-%m-%d %H:%i') as createdDate , \r\n" +
+			"   date_format(modi_date,'%Y-%m-%d %H:%i') as modiDate , \r\n" +
 			"   date_format(calc_begin_date,'%Y-%m-%d') as calcBeginDate , \r\n" +
 			"   date_format(calc_end_date,'%Y-%m-%d') as calcEndDate , \r\n" +
 			"	current_balance as currentBalance , \r\n" + 

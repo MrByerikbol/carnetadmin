@@ -143,7 +143,9 @@ public class SlicerSalaryCalculationService {
 					double taxSalary = userSalary.getTaxSalary();
 					String taxDescription = userSalary.getTaxDescription();
 					long userId =userSalary.getUserId();
-					double currentAssignedSalary = (byCash+byCard)-taxSalary;
+					//torguulich gsen avch bgaa tsalin gsen ug
+					double currentAssignedSalary = (byCash+byCard)+taxSalary;
+					
 					String calcBeginDate = userSalary.getCalcBeginDate();
 					String calcEndDate = userSalary.getCalcEndDate();
 					
@@ -201,9 +203,12 @@ public class SlicerSalaryCalculationService {
 					if(userSalary.getSalaryDetails().size()>0) {
 						//avah yostoi niit tsalin
 						double totalAssignedSalary = (totalListSalary+totalWorkSalary+bonusSalary)-taxSalary;
+						
 						//uldegdel
-						double currentBalance = (newCalc.getCurrentBalance()-(byCard+byCash))
-								<totalAssignedSalary ? totalAssignedSalary-(byCard+byCash) : 0;
+						double currentBalance = 0;
+						if((byCard+byCash)<totalAssignedSalary) {
+							currentBalance=totalAssignedSalary-(byCard+byCash);
+						}	
 						newCalc.setListSalarySum(totalListSalary);
 						newCalc.setWorkSalarySum(totalWorkSalary);
 						newCalc.setTotalAssignedSalary(totalAssignedSalary);
@@ -214,8 +219,9 @@ public class SlicerSalaryCalculationService {
 					else {
 						if(calculationId>0) {
 							//shineer tootsond zasalt hiigdej baigaa bdal					
-							double updateSalary = (byCard+byCash)-taxSalary;
-							double currentBalance = newCalc.getCurrentBalance();
+							double updateSalary = byCard+byCash;
+							
+							double currentBalance = newCalc.getCurrentBalance()+bonusSalary;
 							
 							double updateableBalance  = -1;
 							double updateableAssignedSalary = -1;

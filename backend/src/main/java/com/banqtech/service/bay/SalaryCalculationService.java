@@ -91,14 +91,19 @@ public class SalaryCalculationService {
 		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
 		List<AnyWorkConfirmDTO> anyWorkConfirms = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
 				new Object[] {beginDate,endDate,listUserRel.getListUserRelId()}, anyWorkConfirmDTOPath);
-		System.out.println("hamgiin chuhal uzuulelt ene bolno "+anyWorkConfirms.size());
 		anyWorkConfirms.parallelStream().forEach(anyWorkConfirmConsumer);
 		
 		listUserRel.setAnyWorkConfirms(anyWorkConfirms);
 	};
 	
 	@SuppressWarnings("unchecked")
-	Consumer<ListUserDTO> workUserCalculationConsumer=workUserRel->{
+	BiConsumer<ListUserDTO,String[]> workUserCalculationConsumer=(workUserRel,dateRange)->{
+		String beginDate = null;
+		String endDate = null;
+		if(dateRange!=null) {
+			beginDate=dateRange[0];
+			endDate=dateRange[1];
+		}
 		String anyWorkQuery
 		= 
 		"  select any_id as anyId ," +
@@ -113,7 +118,10 @@ public class SalaryCalculationService {
 				"  date_format(calc_end_date,'%Y-%m-%d') as calcEndDate , \r\n" +
 				"  is_calculation_confirmed as isCalculationConfirmed, \r\n" +
 				"  confirmed_count as confirmedCount \r\n" +
-			" from bay_anywork_confirm where work_id = ?  ";
+			" from bay_anywork_confirm   ";
+		String whereQuery =  dateRange == null ? 
+				" where work_id = ? " :" where date(created_date)>=? and date(created_date)<=? and work_id = ? ";
+		anyWorkQuery = anyWorkQuery + whereQuery;
 		
 		if(workUserRel.getUnitCalculationCost()==0) {
 			double unitCalculationCost = getConstSalary(1, workUserRel.getWorkId());
@@ -121,15 +129,22 @@ public class SalaryCalculationService {
 		}
 		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
 		//System.out.println(anyWorkQuery);
+		Object [] params = 
+				dateRange==null? new Object[] {workUserRel.getWorkUserRelId()} 
+					:new Object[] {beginDate,endDate,workUserRel.getWorkUserRelId()};
+				
 		List<AnyWorkConfirmDTO> anyWorkConfirms = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
-				new Object[] {workUserRel.getWorkUserRelId()}, anyWorkConfirmDTOPath);
+				params, anyWorkConfirmDTOPath);
+		
 		anyWorkConfirms.parallelStream().forEach(anyWorkConfirmConsumer);
 		workUserRel.setAnyWorkConfirms(anyWorkConfirms);
 	};
 	
 	// zunduu zasvar heregtei
 	@SuppressWarnings("unchecked")
-	Consumer<ListUserDTO> pvhCalculationConsumer=pvhUserRel->{
+	BiConsumer<ListUserDTO,String[]> pvhCalculationConsumer=(pvhUserRel,dateRange)->{
+		final String beginDate = dateRange == null ? null : dateRange[0];
+		final String endDate = dateRange == null ? null : dateRange[1];
 		String anyWorkQuery
 		= 
 		"  select any_id as anyId ," +
@@ -144,17 +159,22 @@ public class SalaryCalculationService {
 				"  date_format(calc_end_date,'%Y-%m-%d') as calcEndDate , \r\n" +
 				"  is_calculation_confirmed as isCalculationConfirmed, \r\n" +
 				"  confirmed_count as confirmedCount \r\n" +
-			" from bay_anywork_confirm where pvh_id = ?  ";
+			" from bay_anywork_confirm   ";
+		String whereQuery = dateRange == null ? " where pvh_id = ? " : " where modi_date>=? and modi_date<=? and pvh_id = ? ";
+		anyWorkQuery +=whereQuery;
+		
 		//ene heseg dr mash todorihoi arga hemjee avna 
 		if(pvhUserRel.getUnitCalculationCost()==0) {
 			double unitCalculationCost = getConstSalary(2, pvhUserRel.getDetailId());
 			pvhUserRel.setUnitCalculationCost(unitCalculationCost);
 		}
-		
-		
 		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
+		final Object[] params = dateRange == null ?
+				new Object[] {pvhUserRel.getPvhUserRelId()}
+				:new Object[] {beginDate,endDate,pvhUserRel.getPvhUserRelId()};
+				
 		List<AnyWorkConfirmDTO> anyWorkConfirms = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
-				new Object[] {pvhUserRel.getPvhUserRelId()}, anyWorkConfirmDTOPath);
+				params, anyWorkConfirmDTOPath);
 		anyWorkConfirms.parallelStream().forEach(anyWorkConfirmConsumer);
 		
 		pvhUserRel.setAnyWorkConfirms(anyWorkConfirms);
@@ -212,8 +232,8 @@ public class SalaryCalculationService {
 								 
 								+ " where  pvh.is_done=2 and d.del_status in "+statusString+" "
 										+ " and d.list_status in (1,2) and pur.user_id="+userId+""
-												+ " and date(pur.created_date)>= '"+beginDate+"' "
-														+ " and date(pur.created_date) <='"+endDate+"' ";
+												+ " and date(pur.modi_date)>= '"+beginDate+"' "
+														+ " and date(pur.modi_date) <='"+endDate+"' ";
 			
 			
 			
@@ -257,9 +277,12 @@ public class SalaryCalculationService {
 					
 				});
 				//edgeer ajluudad bugded n nemelt ajiliig n ugch bna 
-				deliveryProducts = workService.setDelproductWorks(deliveryProducts,2,userId);
+				deliveryProducts = workService.setDelproductWorks(deliveryProducts,2,userId,null);
+				
 				//listduudiin pvh g setleh
-				deliveryProducts=pvhService.setDelproductDetails(deliveryProducts, 2,userId);
+				deliveryProducts=pvhService.setDelproductDetails(deliveryProducts, 2,userId,
+						new String[] {beginDate,endDate});
+				
 				deliveryDTO.setDeliveryProducts(deliveryProducts);
 				
 			};
@@ -385,7 +408,7 @@ public class SalaryCalculationService {
 					
 				});
 				//edgeer ajluudad bugded n nemelt ajiliig n ugch bna 
-				deliveryProducts = workService.setDelproductWorks(deliveryProducts,2,userId);
+				deliveryProducts = workService.setDelproductWorks(deliveryProducts,2,userId,new String [] {beginDate,endDate});
 				List<DeliveryProductDTO> filteredProducts = new ArrayList<DeliveryProductDTO>();
 				deliveryProducts.stream().forEach(p->{
 					
@@ -474,12 +497,8 @@ public class SalaryCalculationService {
 						"		) ";
 			}
 			if(salaryType==2) {//negj naaltiin huls 
-				constSalaryQuery=" select const_price from bay_const_salary \r\n" + 
-						"	where product_cat_id in (select cat_id from del_delivery_product \r\n" + 
-						"		where id \r\n" + 
-						"			in (select \r\n" + 
-						"				product_id \r\n" + 
-						"					from bay_delproduct_rel_detail where id = "+itemId+" )) ";
+				constSalaryQuery=" SELECT worker_price from bay_work_price where id \r\n" + 
+						"	in (select work_price_id from bay_delproduct_rel_detail where id = "+itemId+")  ";
 			}
 			if(constSalaryQuery!=null) {
 				//System.out.println(constSalaryQuery);

@@ -1,5 +1,6 @@
 package com.banqtech.service.bay;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
@@ -981,10 +982,10 @@ public class PvhService {
 					
 				});
 				//listuudiin nemelt ajiliin setleh 
-				deliveryProducts = workService.setDelproductWorks(deliveryProducts,0,loginedUser.getId());
+				deliveryProducts = workService.setDelproductWorks(deliveryProducts,0,loginedUser.getId(),new String[] {beginDate,endDate});
 				
 				//listduudiin pvh g setleh
-				deliveryProducts=setDelproductDetails(deliveryProducts, delStatus,loginedUser.getId());
+				deliveryProducts=setDelproductDetails(deliveryProducts, delStatus,loginedUser.getId(),null);
 				//zusegdeh listiin setelsen
 				
 				deliveryDTO.setDeliveryProducts(deliveryProducts);
@@ -1036,8 +1037,12 @@ public class PvhService {
 	String unconfirmedDoneCountQuery = " select done_pvh_count from bay_pvh_user_rel where " + 
 			" is_confirmed=0 and user_id = ? and done_pvh_count>0 and detail_id= ?";
 	
-	public List<DeliveryProductDTO> setDelproductDetails(List<DeliveryProductDTO> takenDelProducts,int delStatus,long userId){
+	public List<DeliveryProductDTO>
+		setDelproductDetails
+			(List<DeliveryProductDTO> takenDelProducts,int delStatus,long userId,String[] dateRange){
 		try {
+			final String beginDate = dateRange==null ? null : dateRange[0];
+			final String endDate = dateRange==null ? null : dateRange[1];
 			
 			String pvhQuery = " select \r\n" + 
 					"	d.id as detailId , \r\n" +
@@ -1052,23 +1057,30 @@ public class PvhService {
 					+ " left join del_delivery_product p on d.product_id=p.id "
 					+ " left join bay_product_color pc on p.color_id=pc.id "
 					+ " left join bay_product_measure pm on p.measure_id=pm.id "
-					+ " left join bay_pvh_user_rel pur on d.id=pur.detail_id "
-						+ " where d.rel_id = ? ";
+					+ " left join bay_pvh_user_rel pur on d.id=pur.detail_id ";
 			
-			final String filter = " and pur.user_id = "+userId+" ";;
+			String whereQuery = dateRange ==null ? "\r\n where d.rel_id = ? " : "\r\n "
+					+  "where pur.modi_date>=? and pur.modi date<=? and d.rel_id = ? ";
+			pvhQuery = pvhQuery + whereQuery;
 			
+			final String filter = " and pur.user_id = "+userId+" ";
+			final String lastQuery = pvhQuery;
 			
 			
 			takenDelProducts.parallelStream().forEach(product->{
+				Object[] params= dateRange ==null ? new Object[] {product.getRelId()} : new Object[] {beginDate,endDate,product.getRelId()};
 				//found pvh from db
 				@SuppressWarnings("unchecked")
-				List<DelProductRelDetailDTO> listDetails = (List<DelProductRelDetailDTO>)coreService.findAll(delStatus==1 || delStatus==2 ?
-							pvhQuery+filter+ " group by d.id " : pvhQuery + " group by d.id ",
-							new Object[] {product.getRelId()}, listDetailDTOPath);
-				
-				listDetails.forEach(l->pvhConsumer.accept(l, userId));
-				
-				
+				List<DelProductRelDetailDTO> listDetails = (List<DelProductRelDetailDTO>)coreService.findAll(
+							delStatus==1 || delStatus==2 ?
+							lastQuery+filter+ " group by d.id " : lastQuery + " group by d.id ",
+							params, listDetailDTOPath);
+				final Map<String,Object> map= new HashMap<String,Object>();
+				map.put("userId", userId);
+				if(dateRange!=null) {
+					map.put("dateRange", new Object[] {beginDate,endDate});
+				}
+				listDetails.forEach(l->pvhConsumer.accept(l, map));
 				//setting found pvhs  to product 
 				product.setRelDetails(listDetails);
 				
@@ -1083,14 +1095,21 @@ public class PvhService {
 	}
 	
 	@SuppressWarnings("unchecked")
-	BiConsumer<DelProductRelDetailDTO,Long> pvhConsumer = (pvh,userId)->{
+	BiConsumer<DelProductRelDetailDTO,Map<String,Object>> pvhConsumer = (pvh,params)->{
+		long userId = Long.valueOf(params.get("userId").toString());
+		
+		Object[] dateRange = params.get("dateRange")==null ? null :  (Object[])params.get("dateRange");
+		//System.out.println("maybe "+ dateRange[0]);
+		final String[] dateArray=
+			dateRange!=null ? new String[] {dateRange[0].toString(),dateRange[1].toString()} : null;
+		
 		
 		//ene ajliig hiih humuusiig oloh
 		List<ListUserDTO> pvhWorkers = (List<ListUserDTO>)coreService.findAll(pvhWorkersQuery,
 				new Object[] {pvh.getDetailId()},listUserDTOPath);
 		
 		// ene ajilchid herev naalt hiisen bol naasan bdlaiig n confirm hiisen humuusiig hiih heregtei
-		pvhWorkers.parallelStream().forEach(salaryCalculationService.pvhCalculationConsumer);
+		pvhWorkers.parallelStream().forEach(w->salaryCalculationService.pvhCalculationConsumer.accept(w, dateArray));
 		
 		//ene ajliig hiih olson humuusiig hiiheer setleh
 		pvh.setListUsers(pvhWorkers);

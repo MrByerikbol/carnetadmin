@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.banqtech.dto.bay.OrderListDTO;
 import com.banqtech.dto.bay.UserSalaryDTO;
+import com.banqtech.service.bay.GluerSalaryCalculationService;
 import com.banqtech.service.bay.SalaryCalculationService;
 import com.banqtech.service.bay.SlicerSalaryCalculationService;
 import com.google.gson.Gson;
@@ -24,6 +25,8 @@ public class SalaryCalculationController {
 	SalaryCalculationService salaryService;
 	@Autowired
 	SlicerSalaryCalculationService slicerSalaryCalculationService;
+	@Autowired
+	GluerSalaryCalculationService gluerSalaryCalculationService;
 	private static Logger logger = LogManager.getLogger(SlicerController.class);
 	
 	 /**
@@ -109,9 +112,34 @@ public class SalaryCalculationController {
 	public @ResponseBody String postUserSalary(@RequestBody UserSalaryDTO userSalary) {
 		
 		 try {
-			 System.out.println("salary calculation request came with argument "+new Gson().toJson(userSalary));
+			 System.out.println("slicer salary calculation request came with argument "+new Gson().toJson(userSalary));
 			 
 			 boolean postResult = slicerSalaryCalculationService.calculateWorkerSalary(userSalary);
+			 return postResult ? "success" : "error";
+		 }
+		 catch(Exception e) {
+			 //e.printStackTrace();
+			 logger.error("the pvh kusok problem  "+ e.getMessage());
+			 
+			 return "error";
+		 }
+		 
+	}
+	 /**
+	  * bodson tsaling server luu post hiih 
+	  * @param ctx grid json  
+	  * @version 1.0
+	  * @exception ymarch turliin exception barih ba shuud null butsaaj aldaag hevlene 
+	  * @Return herev aldaa garval 'error' ugui bol 'success'
+	  * 
+	  * */
+	@RequestMapping(value="/postgulersalary",method=RequestMethod.POST)
+	public @ResponseBody String postGluerSalary(@RequestBody UserSalaryDTO userSalary) {
+		
+		 try {
+			 System.out.println("gluer salary calculation request came with argument "+new Gson().toJson(userSalary));
+			 
+			 boolean postResult = gluerSalaryCalculationService.calculateGluerSalary(userSalary);
 			 return postResult ? "success" : "error";
 		 }
 		 catch(Exception e) {
@@ -135,7 +163,7 @@ public class SalaryCalculationController {
 		
 		 try {
 			 long anyId = new JSONObject(jsonObj).getLong("anyId");
-			 //System.out.println("slicersalary getting param "+anyId);s
+			 //System.out.println("slicersalary getting param "+anyId);
 			 return slicerSalaryCalculationService.getDbSalaryInfo(anyId);
 		 }
 		 catch(Exception e) {

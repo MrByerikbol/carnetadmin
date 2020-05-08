@@ -747,7 +747,7 @@ public class SlicerService {
 					
 				});
 				//edgeer ajluudad bugded n nemelt ajiliig n ugch bna 
-				deliveryProducts = workService.setDelproductWorks(deliveryProducts,delStatus,loginedUser.getId());
+				deliveryProducts = workService.setDelproductWorks(deliveryProducts,delStatus,loginedUser.getId(),new String[] {beginDate,endDate});
 				
 				if(delStatus==1 || delStatus==2) {
 					//nevtersen hereglegchiig batlah humuusiig setelj bna 
@@ -862,7 +862,6 @@ public class SlicerService {
 					resultMap.put("pvhStatus", 1);
 				}
 				else { // ter chigeere naagdaagui bgaa
-					System.out.println("iishee zaaval oroh heregtei bizde");
 					resultMap.put("pvhStatus",0);
 				}
 			}

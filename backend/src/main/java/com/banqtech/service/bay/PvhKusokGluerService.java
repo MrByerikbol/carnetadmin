@@ -1,7 +1,9 @@
 package com.banqtech.service.bay;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import org.apache.logging.log4j.LogManager;
@@ -168,8 +170,11 @@ public class PvhKusokGluerService {
 				
 				
 				//naagch nartai holbootoi buh zuiluudiin settelj bgaa heseg shvv de 
+				Map<String, Object> paramsMap = new HashMap<String,Object>();
+				paramsMap.put("userId",loginedUser.getId());
+				paramsMap.put("dateRange", null);
 				kusokPvhs.parallelStream()
-					.forEach(pvh->pvhService.pvhConsumer.accept(pvh, loginedUser.getId()));
+					.forEach(pvh->pvhService.pvhConsumer.accept(pvh, paramsMap));
 				//shuuh n
 				if(dStatus>0) {
 					List<DelProductRelDetailDTO> filtered=new ArrayList<DelProductRelDetailDTO>();

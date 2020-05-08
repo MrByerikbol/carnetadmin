@@ -51,6 +51,8 @@ public class UserSalaryCalculation {
 	
 	private Double listSalarySum;
 	private Double workSalarySum;
+	private Double pvhSalarySum ;
+	
 	private Date calcBeginDate;
 	private Date calcEndDate;
 	private List<AnyWorkConfirm> anyWorkConfirms ;
@@ -210,6 +212,13 @@ public class UserSalaryCalculation {
 	public void setWorkSalarySum(Double workSalarySum) {
 		this.workSalarySum = workSalarySum;
 	}
+	@Column(name="pvh_salary_sum")
+	public Double getPvhSalarySum() {
+		return pvhSalarySum;
+	}
+	public void setPvhSalarySum(Double pvhSalarySum) {
+		this.pvhSalarySum = pvhSalarySum;
+	}
 	@OneToMany(fetch=FetchType.LAZY, mappedBy="userSalaryCalculation",
 				cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
     @OrderBy("any_id asc")
@@ -219,5 +228,6 @@ public class UserSalaryCalculation {
 	public void setAnyWorkConfirms(List<AnyWorkConfirm> anyWorkConfirms) {
 		this.anyWorkConfirms = anyWorkConfirms;
 	}
+	
 	
 }

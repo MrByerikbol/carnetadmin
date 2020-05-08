@@ -715,7 +715,7 @@ public class ListAdditionalWorkService {
 	  * 
 	  * */ 
 	@SuppressWarnings("unchecked")
-	public List<DeliveryProductDTO> setDelproductWorks(List<DeliveryProductDTO> takenDelProducts,int delStatus,long userId){
+	public List<DeliveryProductDTO> setDelproductWorks(List<DeliveryProductDTO> takenDelProducts,int delStatus,long userId,String[] dateRange){
 		try {
 			
 			String workQuery = " select \r\n" + 
@@ -758,7 +758,7 @@ public class ListAdditionalWorkService {
 					List<ListUserDTO> worksers = (List<ListUserDTO>)coreService.findAll(workersQuery,
 							new Object[] {work.getWorkId()},listUserDTOPath);
 					// ene ajliin hiisen humuusiin ajil hiisen bdaliig tsag hugatsaagaarn hiisen ajliinhan toogoor olj bna 
-					worksers.parallelStream().forEach(salaryService.workUserCalculationConsumer);
+					worksers.parallelStream().forEach(w->salaryService.workUserCalculationConsumer.accept(w, dateRange));
 					
 					//ene ajliig hiih olson humuusiig hiiheer setleh
 					work.setListUsers(worksers);

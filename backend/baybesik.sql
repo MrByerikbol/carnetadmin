@@ -11,7 +11,7 @@
  Target Server Version : 80011
  File Encoding         : 65001
 
- Date: 06/05/2020 03:35:00
+ Date: 09/05/2020 02:26:44
 */
 
 SET NAMES utf8mb4;
@@ -73,7 +73,7 @@ CREATE TABLE `banqtechcore_role`  (
   `name` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `defination` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Compact;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
 -- Records of banqtechcore_role
@@ -93,7 +93,7 @@ CREATE TABLE `banqtechcore_rolemenurel`  (
   `role_id` bigint(20) NULL DEFAULT NULL,
   `menu_id` int(11) NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
 -- Table structure for banqtechcore_user
@@ -124,7 +124,7 @@ CREATE TABLE `banqtechcore_user`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `customer_fk`(`customer_id`) USING BTREE,
   CONSTRAINT `customer_fk` FOREIGN KEY (`customer_id`) REFERENCES `sys_customer` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 32 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
+) ENGINE = InnoDB AUTO_INCREMENT = 31 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
 -- Records of banqtechcore_user
@@ -146,7 +146,7 @@ INSERT INTO `banqtechcore_user` VALUES (24, 'berikbolttt@gmai.com', '$2a$10$kvrG
 INSERT INTO `banqtechcore_user` VALUES (25, 'daulet@gmail.com', '$2a$10$md1RtpxjJd.RKzGIEzPM3ut.o3OpY3pY0gT1Phr0g2CN12s9XWcMK', NULL, '2020-01-16 21:58:14', '2019-12-25 21:42:13', NULL, '87768423016', 'Даулет', 'Даулет', NULL, NULL, NULL, 'daulet@gmail.com', NULL, NULL, 10000, 0, NULL, NULL, 1);
 INSERT INTO `banqtechcore_user` VALUES (26, 'berisdsfsfdkboltt13@gmail.com', '$2a$10$/i5PQz7r55.bJ9XPffo.deK8r6tA1/ScClU4PxDa8o4xhv3Vp3J2e', NULL, '2020-02-05 01:04:12', '2020-02-05 01:04:12', NULL, '88082645', 'berik', 'Berikbolat', NULL, NULL, NULL, 'berisdsfsfdkboltt13@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 1);
 INSERT INTO `banqtechcore_user` VALUES (27, 'tangaragatan88@gmail.com', '$2a$10$QnztC1.Hyjh7mw9LdsBxP.DF0Jxn40PJvv4xwnSFMwvWOP2v1Ffy6', NULL, '2020-02-25 11:21:15', '2020-02-25 11:21:15', NULL, '7775256365', 'Канат', 'Өнерхан', NULL, NULL, NULL, 'tangaragatan88@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 1);
-INSERT INTO `banqtechcore_user` VALUES (28, 'kanat@kanat.com', '$2a$10$yVsZse.QoAovNsnoKCy1tuLE5CgxObbkOy2lFwDDfmCMx85RlyyTa', NULL, '2020-03-25 15:31:32', '2020-03-06 13:15:15', NULL, '87775256365', 'kanat', 'Kanat', NULL, NULL, NULL, 'kanat@kanat.com', NULL, NULL, 0, 0, NULL, NULL, 0);
+INSERT INTO `banqtechcore_user` VALUES (28, 'kanat@kanat.com', '$2a$10$l4mjpA.HacMrGyEDI4CtgeDTfq1k6y7o9O5AXv31vGHYLA2PdDiju', NULL, '2020-05-09 01:27:22', '2020-03-06 13:15:15', NULL, '87775256365', 'kanat', 'Kanat', NULL, NULL, NULL, 'kanat@kanat.com', NULL, NULL, 0, 0, NULL, NULL, 0);
 INSERT INTO `banqtechcore_user` VALUES (29, 'tolik@gmail.com', '$2a$10$urEOKFdueR6Qx7VAVl0IF.N0dtFNhwgLqh/ZKsiifqdfV0p5jiSo2', NULL, '2020-03-25 15:31:15', '2020-03-06 13:17:10', NULL, '99428786', 'tolik', 'tolik', NULL, NULL, NULL, 'tolik@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 0);
 INSERT INTO `banqtechcore_user` VALUES (30, 'dauren@gmail.com', '$2a$10$AzR.uFCQQsj9bfjEnv.LpeBN7ocenPThl6/lNTqprq44rAYcDWQNm', NULL, '2020-03-25 15:30:59', '2020-03-06 20:28:16', NULL, '8888888888', 'Dauren zusegch', 'Dauren zusegch', NULL, NULL, NULL, 'dauren@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 0);
 INSERT INTO `banqtechcore_user` VALUES (31, 'nurka@nurka.com', '$2a$10$eqnhfTzpQBcgCwgAworI9.O274kopOWokU5kMXWSZE4CEADnsTMxe', NULL, '2020-03-14 15:38:21', '2020-03-14 15:38:21', NULL, '112326', 'nurka', 'nurka', NULL, NULL, NULL, 'nurka@nurka.com', NULL, NULL, 0, 0, NULL, NULL, 0);
@@ -160,7 +160,7 @@ CREATE TABLE `banqtechcore_userrolerel`  (
   `role_id` bigint(20) NULL DEFAULT NULL,
   `user_id` bigint(20) NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 80 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
+) ENGINE = InnoDB AUTO_INCREMENT = 79 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
 -- Records of banqtechcore_userrolerel
@@ -195,7 +195,7 @@ INSERT INTO `banqtechcore_userrolerel` VALUES (72, 10, 27);
 INSERT INTO `banqtechcore_userrolerel` VALUES (76, 6, 31);
 INSERT INTO `banqtechcore_userrolerel` VALUES (77, 7, 30);
 INSERT INTO `banqtechcore_userrolerel` VALUES (78, 7, 29);
-INSERT INTO `banqtechcore_userrolerel` VALUES (79, 8, 28);
+INSERT INTO `banqtechcore_userrolerel` VALUES (80, 8, 28);
 
 -- ----------------------------
 -- Table structure for bay_anywork_confirm
@@ -226,16 +226,18 @@ CREATE TABLE `bay_anywork_confirm`  (
   CONSTRAINT `bay_anywork_confirm_ibfk_2` FOREIGN KEY (`pvh_id`) REFERENCES `bay_pvh_user_rel` (`pvh_user_rel_id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_anywork_confirm_ibfk_3` FOREIGN KEY (`work_id`) REFERENCES `bay_work_user_rel` (`work_user_rel_id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_anywork_confirm_ibfk_4` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 79 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 104 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_anywork_confirm
 -- ----------------------------
-INSERT INTO `bay_anywork_confirm` VALUES (74, 1, 355, NULL, NULL, '2020-05-05 14:55:49', '2020-05-05 14:56:15', 100, 1, 100, 114, 29, '2020-05-05 00:00:00', '2020-05-05 00:00:00', '2020-05-05 00:00:00');
-INSERT INTO `bay_anywork_confirm` VALUES (75, 3, 355, NULL, NULL, '2020-05-05 14:57:35', '2020-05-05 14:58:27', 300, 1, 100, 115, 29, '2020-05-05 00:00:00', '2020-05-12 00:00:00', '2020-05-05 00:00:00');
-INSERT INTO `bay_anywork_confirm` VALUES (76, 6, 355, NULL, NULL, '2020-05-06 00:48:51', '2020-05-06 00:49:24', 600, 1, 100, 116, 29, '2020-05-05 00:00:00', '2020-05-06 00:00:00', '2020-05-06 00:00:00');
-INSERT INTO `bay_anywork_confirm` VALUES (77, 10, NULL, NULL, 83, '2020-05-06 00:53:30', '2020-05-06 00:55:08', 2500, 1, 250, 117, 29, '2020-05-06 00:00:00', '2020-05-06 00:00:00', '2020-05-06 00:00:00');
-INSERT INTO `bay_anywork_confirm` VALUES (78, 2, 356, NULL, NULL, '2020-05-06 00:53:34', '2020-05-06 00:55:08', 200, 1, 100, 117, 29, '2020-05-06 00:00:00', '2020-05-06 00:00:00', '2020-05-06 00:00:00');
+INSERT INTO `bay_anywork_confirm` VALUES (101, 1, 376, NULL, NULL, '2020-05-07 01:25:39', '2020-05-07 01:29:38', 100, 1, 100, 138, 29, '2020-05-07 00:00:00', '2020-05-07 00:00:00', '2020-05-07 00:00:00');
+INSERT INTO `bay_anywork_confirm` VALUES (102, 1, 377, NULL, NULL, '2020-05-07 01:39:42', '2020-05-07 01:40:43', 100, 1, 100, 139, 29, '2020-05-07 00:00:00', '2020-05-07 00:00:00', '2020-05-07 00:00:00');
+INSERT INTO `bay_anywork_confirm` VALUES (103, 5, NULL, NULL, 86, '2020-05-07 01:39:46', '2020-05-07 01:40:44', 1250, 1, 250, 139, 29, '2020-05-07 00:00:00', '2020-05-07 00:00:00', '2020-05-07 00:00:00');
+INSERT INTO `bay_anywork_confirm` VALUES (104, 10, 378, NULL, NULL, '2020-05-07 01:50:40', '2020-05-07 01:56:21', 1000, 1, 100, 140, 29, '2020-05-07 00:00:00', '2020-05-07 00:00:00', '2020-05-07 00:00:00');
+INSERT INTO `bay_anywork_confirm` VALUES (105, 2, 379, NULL, NULL, '2020-05-09 01:28:02', '2020-05-09 01:28:58', 200, 1, 100, 141, 29, '2020-05-09 00:00:00', '2020-05-09 00:00:00', '2020-05-09 00:00:00');
+INSERT INTO `bay_anywork_confirm` VALUES (106, 3, NULL, NULL, 87, '2020-05-09 01:28:05', '2020-05-09 01:28:58', 600, 1, 200, 141, 29, '2020-05-09 00:00:00', '2020-05-09 00:00:00', '2020-05-09 00:00:00');
+INSERT INTO `bay_anywork_confirm` VALUES (107, 4, NULL, 71, NULL, '2020-05-09 02:16:08', '2020-05-09 02:16:08', 0, 0, NULL, NULL, NULL, NULL, NULL, NULL);
 
 -- ----------------------------
 -- Table structure for bay_anywork_period
@@ -250,7 +252,7 @@ CREATE TABLE `bay_anywork_period`  (
   PRIMARY KEY (`any_work_period_id`) USING BTREE,
   INDEX `any_work_id`(`any_work_id`) USING BTREE,
   CONSTRAINT `bay_anywork_period_ibfk_1` FOREIGN KEY (`any_work_id`) REFERENCES `bay_anywork_confirm` (`any_id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 21 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for bay_const_salary
@@ -263,7 +265,7 @@ CREATE TABLE `bay_const_salary`  (
   PRIMARY KEY (`const_price_id`) USING BTREE,
   INDEX `product_cat_id`(`product_cat_id`) USING BTREE,
   CONSTRAINT `bay_const_salary_ibfk_1` FOREIGN KEY (`product_cat_id`) REFERENCES `bay_product_category` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_const_salary
@@ -304,7 +306,7 @@ CREATE TABLE `bay_del_waiting`  (
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `bay_del_waiting_ibfk_1` FOREIGN KEY (`delivery_id`) REFERENCES `del_delivery` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_del_waiting_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 24 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 23 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for bay_delproduct_rel_detail
@@ -338,12 +340,13 @@ CREATE TABLE `bay_delproduct_rel_detail`  (
   CONSTRAINT `bay_delproduct_rel_detail_ibfk_2` FOREIGN KEY (`rel_id`) REFERENCES `del_deliveryproduct_rel` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_delproduct_rel_detail_ibfk_3` FOREIGN KEY (`work_price_id`) REFERENCES `bay_work_price` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT `bay_delproduct_rel_detail_ibfk_4` FOREIGN KEY (`pvh_kusok_id`) REFERENCES `bay_pvh_kusok` (`kusok_id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 169 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 168 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_delproduct_rel_detail
 -- ----------------------------
 INSERT INTO `bay_delproduct_rel_detail` VALUES (160, NULL, 126, 4, 80, 320, '2020-03-25 13:29:12', '2020-03-25 13:29:59', NULL, 1, 19, 33, 2, 320, 1, 27, 0, 4);
+INSERT INTO `bay_delproduct_rel_detail` VALUES (169, 500, 126, 4, 80, 320, '2020-05-09 01:26:28', '2020-05-09 02:16:07', NULL, 0, 13, 33, 2, 2000, 0, NULL, 0, 4);
 
 -- ----------------------------
 -- Table structure for bay_delproduct_rel_work
@@ -363,12 +366,13 @@ CREATE TABLE `bay_delproduct_rel_work`  (
   INDEX `list_work_price_id`(`list_work_price_id`) USING BTREE,
   CONSTRAINT `bay_delproduct_rel_work_ibfk_1` FOREIGN KEY (`rel_id`) REFERENCES `del_deliveryproduct_rel` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_delproduct_rel_work_ibfk_2` FOREIGN KEY (`list_work_price_id`) REFERENCES `bay_list_work_price` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 114 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 116 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_delproduct_rel_work
 -- ----------------------------
-INSERT INTO `bay_delproduct_rel_work` VALUES (113, 477, 2, 10, 5000, 500, 10, 2);
+INSERT INTO `bay_delproduct_rel_work` VALUES (116, 498, 2, 5, 2500, 500, 5, 2);
+INSERT INTO `bay_delproduct_rel_work` VALUES (117, 500, 3, 3, 1200, 400, 3, 2);
 
 -- ----------------------------
 -- Table structure for bay_list_user_rel
@@ -391,13 +395,15 @@ CREATE TABLE `bay_list_user_rel`  (
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `bay_list_user_rel_ibfk_1` FOREIGN KEY (`del_product_id`) REFERENCES `del_deliveryproduct_rel` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_list_user_rel_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 357 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 378 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_list_user_rel
 -- ----------------------------
-INSERT INTO `bay_list_user_rel` VALUES (355, '2020-05-05 14:55:44', '2020-05-06 00:48:50', 29, 476, 0, 1, 1, NULL, NULL, 10);
-INSERT INTO `bay_list_user_rel` VALUES (356, '2020-05-06 00:53:22', '2020-05-06 00:53:33', 29, 477, 0, 1, 1, NULL, NULL, 2);
+INSERT INTO `bay_list_user_rel` VALUES (376, '2020-05-07 01:25:31', '2020-05-07 01:25:38', 29, 497, 0, 1, 1, NULL, NULL, 1);
+INSERT INTO `bay_list_user_rel` VALUES (377, '2020-05-07 01:39:34', '2020-05-07 01:39:42', 29, 498, 0, 1, 1, NULL, NULL, 1);
+INSERT INTO `bay_list_user_rel` VALUES (378, '2020-05-07 01:50:34', '2020-05-07 01:50:39', 29, 499, 0, 1, 1, NULL, NULL, 10);
+INSERT INTO `bay_list_user_rel` VALUES (379, '2020-05-09 01:27:54', '2020-05-09 01:28:01', 29, 500, 0, 1, 1, NULL, NULL, 2);
 
 -- ----------------------------
 -- Table structure for bay_list_user_rel_confirm
@@ -415,7 +421,7 @@ CREATE TABLE `bay_list_user_rel_confirm`  (
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `bay_list_user_rel_confirm_ibfk_1` FOREIGN KEY (`list_user_rel_id`) REFERENCES `bay_list_user_rel` (`rel_id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_list_user_rel_confirm_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 316 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 315 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for bay_list_work_price
@@ -430,7 +436,7 @@ CREATE TABLE `bay_list_work_price`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `cat_id`(`cat_id`) USING BTREE,
   CONSTRAINT `bay_list_work_price_ibfk_1` FOREIGN KEY (`cat_id`) REFERENCES `bay_product_category` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_list_work_price
@@ -463,7 +469,7 @@ CREATE TABLE `bay_product_category`  (
   `user_id` bigint(20) NULL DEFAULT NULL,
   `update_user_id` bigint(20) NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_product_category
@@ -485,7 +491,7 @@ CREATE TABLE `bay_product_color`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `color_name` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 160 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 159 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_product_color
@@ -620,7 +626,7 @@ CREATE TABLE `bay_product_measure`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `cat_id`(`cat_id`) USING BTREE,
   CONSTRAINT `bay_product_measure_ibfk_1` FOREIGN KEY (`cat_id`) REFERENCES `bay_product_category` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 30 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 29 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_product_measure
@@ -693,13 +699,14 @@ CREATE TABLE `bay_pvh_user_rel`  (
   INDEX `detail_id`(`detail_id`) USING BTREE,
   CONSTRAINT `bay_pvh_user_rel_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_pvh_user_rel_ibfk_2` FOREIGN KEY (`detail_id`) REFERENCES `bay_delproduct_rel_detail` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 70 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_pvh_user_rel
 -- ----------------------------
 INSERT INTO `bay_pvh_user_rel` VALUES (63, '2020-03-25 13:29:18', '2020-03-25 13:29:59', 160, 29, 0, 0, 4, 1, NULL, NULL);
 INSERT INTO `bay_pvh_user_rel` VALUES (64, '2020-03-25 13:29:29', '2020-03-25 13:29:59', 160, 30, 1, 0, 4, 1, NULL, NULL);
+INSERT INTO `bay_pvh_user_rel` VALUES (71, '2020-05-09 02:16:01', '2020-05-09 02:16:07', 169, 28, 1, 0, 4, 1, NULL, NULL);
 
 -- ----------------------------
 -- Table structure for bay_pvh_user_rel_confirm
@@ -745,7 +752,7 @@ CREATE TABLE `bay_user_loan`  (
   INDEX `del_id`(`del_id`) USING BTREE,
   CONSTRAINT `bay_user_loan_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_user_loan_ibfk_2` FOREIGN KEY (`del_id`) REFERENCES `del_delivery` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for bay_user_loan_out
@@ -842,18 +849,19 @@ CREATE TABLE `bay_user_salary_calculation`  (
   `bonus_description` varchar(1000) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
   `list_salary_sum` double NULL DEFAULT 0,
   `work_salary_sum` double NULL DEFAULT 0,
+  `pvh_salary_sum` double NULL DEFAULT 0,
   PRIMARY KEY (`calculation_id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `bay_user_salary_calculation_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 118 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 140 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_user_salary_calculation
 -- ----------------------------
-INSERT INTO `bay_user_salary_calculation` VALUES (114, 29, '2020-05-05 14:56:15', '2020-05-05 15:14:50', NULL, 0, 1, 0, 101, 0, 101, '2020-05-05 00:00:00', '2020-05-05 00:00:00', 0, 0, NULL, NULL, 100, 0);
-INSERT INTO `bay_user_salary_calculation` VALUES (115, 29, '2020-05-05 14:58:27', '2020-05-05 15:21:05', NULL, 0, 2, 0, 302, 0, 302, '2020-05-05 00:00:00', '2020-05-05 00:00:00', 0, 0, NULL, NULL, 300, 0);
-INSERT INTO `bay_user_salary_calculation` VALUES (116, 29, '2020-05-06 00:49:25', '2020-05-06 00:51:45', NULL, 0, 600, 100, 500, 100, 500, '2020-05-05 00:00:00', '2020-05-06 00:00:00', 400, 100, NULL, NULL, 600, 0);
-INSERT INTO `bay_user_salary_calculation` VALUES (117, 29, '2020-05-06 00:55:08', '2020-05-06 00:55:49', NULL, 0, 2700, 0, 2700, 0, 2700, '2020-05-06 00:00:00', '2020-05-06 00:00:00', 0, 0, NULL, NULL, 200, 2500);
+INSERT INTO `bay_user_salary_calculation` VALUES (138, 29, '2020-05-07 01:29:39', '2020-05-07 01:37:09', NULL, 0, 150, 70, 10, 70, 150, '2020-05-07 00:00:00', '2020-05-07 00:00:00', 100, 70, NULL, NULL, 100, 0, 0);
+INSERT INTO `bay_user_salary_calculation` VALUES (139, 29, '2020-05-07 01:40:44', '2020-05-07 01:40:44', NULL, 0, 1350, 100, 0, 1250, 200, '2020-05-07 00:00:00', '2020-05-07 00:00:00', 100, 100, NULL, NULL, 100, 1250, 0);
+INSERT INTO `bay_user_salary_calculation` VALUES (140, 29, '2020-05-07 01:56:21', '2020-05-07 01:59:16', NULL, 0, 1000, 100, 900, 0, 1100, '2020-05-07 00:00:00', '2020-05-07 00:00:00', 20, 100, NULL, NULL, 1000, 0, 0);
+INSERT INTO `bay_user_salary_calculation` VALUES (141, 29, '2020-05-09 01:28:58', '2020-05-09 01:28:59', NULL, 0, 800, 800, 0, 0, 800, '2020-05-09 00:00:00', '2020-05-09 00:00:00', 0, 0, NULL, NULL, 200, 600, NULL);
 
 -- ----------------------------
 -- Table structure for bay_warehouse_product_out_rel
@@ -877,7 +885,7 @@ CREATE TABLE `bay_warehouse_product_out_rel`  (
   INDEX `bay_warehouse_product_out_rel_ibfk_3`(`warehouse_id`) USING BTREE,
   CONSTRAINT `bay_warehouse_product_out_rel_ibfk_1` FOREIGN KEY (`product_id`) REFERENCES `del_delivery_product` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_warehouse_product_out_rel_ibfk_3` FOREIGN KEY (`warehouse_id`) REFERENCES `del_warehouse` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 457 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 479 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_warehouse_product_out_rel
@@ -1130,6 +1138,30 @@ INSERT INTO `bay_warehouse_product_out_rel` VALUES (453, '2020-05-05 14:55:49', 
 INSERT INTO `bay_warehouse_product_out_rel` VALUES (454, '2020-05-05 14:57:35', '2020-05-05 14:57:35', NULL, NULL, 33, 112, 10, 11000, 'ordering', '0', '2020-05-05 14:57:35');
 INSERT INTO `bay_warehouse_product_out_rel` VALUES (455, '2020-05-06 00:48:51', '2020-05-06 00:48:51', NULL, NULL, 33, 112, 10, 11000, 'ordering', '0', '2020-05-06 00:48:51');
 INSERT INTO `bay_warehouse_product_out_rel` VALUES (456, '2020-05-06 00:53:34', '2020-05-06 00:53:34', NULL, NULL, 33, 51, 2, 9400, 'ordering', '0', '2020-05-06 00:53:34');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (457, '2020-05-06 14:56:49', '2020-05-06 14:56:49', NULL, NULL, 34, 48, 5, 9400, 'ordering', '0', '2020-05-06 14:56:49');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (458, '2020-05-06 15:12:50', '2020-05-06 15:12:50', NULL, NULL, 34, 112, 10, 11000, 'ordering', '0', '2020-05-06 15:12:50');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (459, '2020-05-06 15:45:04', '2020-05-06 15:45:04', NULL, NULL, 33, 145, 10, 11000, 'ordering', '0', '2020-05-06 15:45:04');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (460, '2020-05-06 15:58:39', '2020-05-06 15:58:39', NULL, NULL, 33, 83, 5, 10000, 'ordering', '0', '2020-05-06 15:58:39');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (461, '2020-05-06 16:01:47', '2020-05-06 16:01:47', NULL, NULL, 34, 105, 10, 9200, 'ordering', '0', '2020-05-06 16:01:47');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (462, '2020-05-06 16:05:59', '2020-05-06 16:05:59', NULL, NULL, 34, 87, 10, 9700, 'ordering', '0', '2020-05-06 16:05:59');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (463, '2020-05-06 18:09:49', '2020-05-06 18:09:49', NULL, NULL, 34, 87, 10, 9700, 'ordering', '0', '2020-05-06 18:09:49');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (464, '2020-05-06 18:20:35', '2020-05-06 18:20:35', NULL, NULL, 33, 75, 1, 9700, 'ordering', '0', '2020-05-06 18:20:35');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (465, '2020-05-06 18:24:34', '2020-05-06 18:24:34', NULL, NULL, 34, 140, 1, 10000, 'ordering', '0', '2020-05-06 18:24:34');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (466, '2020-05-06 18:29:32', '2020-05-06 18:29:32', NULL, NULL, 33, 87, 1, 9700, 'ordering', '0', '2020-05-06 18:29:32');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (467, '2020-05-06 18:41:46', '2020-05-06 18:41:46', NULL, NULL, 34, 87, 100, 9700, 'ordering', '0', '2020-05-06 18:41:46');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (468, '2020-05-06 18:43:18', '2020-05-06 18:43:18', NULL, NULL, 33, 113, 1, 9700, 'ordering', '0', '2020-05-06 18:43:18');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (469, '2020-05-06 18:47:20', '2020-05-06 18:47:20', NULL, NULL, 34, 105, 1, 9200, 'ordering', '0', '2020-05-06 18:47:20');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (470, '2020-05-06 19:17:38', '2020-05-06 19:17:38', NULL, NULL, 34, 33, 1, 10000, 'ordering', '0', '2020-05-06 19:17:38');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (471, '2020-05-06 19:38:36', '2020-05-06 19:38:36', NULL, NULL, 34, 57, 1, 9200, 'ordering', '0', '2020-05-06 19:38:36');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (472, '2020-05-06 19:41:47', '2020-05-06 19:41:47', NULL, NULL, 34, 87, 1, 9700, 'ordering', '0', '2020-05-06 19:41:47');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (473, '2020-05-06 19:47:08', '2020-05-06 19:47:08', NULL, NULL, 34, 141, 1, 10000, 'ordering', '0', '2020-05-06 19:47:08');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (474, '2020-05-06 19:53:05', '2020-05-06 19:53:05', NULL, NULL, 33, 101, 1, 9200, 'ordering', '0', '2020-05-06 19:53:05');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (475, '2020-05-07 00:47:27', '2020-05-07 00:47:27', NULL, NULL, 34, 135, 2, 10000, 'ordering', '0', '2020-05-07 00:47:27');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (476, '2020-05-07 01:14:55', '2020-05-07 01:14:55', NULL, NULL, 34, 92, 2, 11000, 'ordering', '0', '2020-05-07 01:14:55');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (477, '2020-05-07 01:25:39', '2020-05-07 01:25:39', NULL, NULL, 33, 140, 1, 10000, 'ordering', '0', '2020-05-07 01:25:39');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (478, '2020-05-07 01:39:42', '2020-05-07 01:39:42', NULL, NULL, 34, 135, 1, 10000, 'ordering', '0', '2020-05-07 01:39:42');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (479, '2020-05-07 01:50:40', '2020-05-07 01:50:40', NULL, NULL, 34, 83, 10, 10000, 'ordering', '0', '2020-05-07 01:50:40');
+INSERT INTO `bay_warehouse_product_out_rel` VALUES (480, '2020-05-09 01:28:02', '2020-05-09 01:28:02', NULL, NULL, 33, 75, 2, 9700, 'ordering', '0', '2020-05-09 01:28:02');
 
 -- ----------------------------
 -- Table structure for bay_warehouse_product_static_rel
@@ -1153,7 +1185,7 @@ CREATE TABLE `bay_warehouse_product_static_rel`  (
   INDEX `product_id`(`product_id`) USING BTREE,
   CONSTRAINT `bay_warehouse_product_static_rel_ibfk_1` FOREIGN KEY (`warehouse_id`) REFERENCES `del_warehouse` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_warehouse_product_static_rel_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `del_delivery_product` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 455 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 467 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_warehouse_product_static_rel
@@ -1270,19 +1302,19 @@ INSERT INTO `bay_warehouse_product_static_rel` VALUES (411, '2020-03-08 19:26:32
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (412, '2020-03-08 19:40:59', '2020-03-10 01:27:57', 29, 29, 33, 146, -63, '2020-03-10 01:27:58', -58, -630000, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (413, '2020-03-10 00:07:27', '2020-05-04 22:41:33', 29, 29, 33, 102, -51, '2020-05-04 22:41:34', -41, -469200, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (414, '2020-03-10 00:35:39', '2020-03-21 23:41:30', 29, 30, 33, 46, -74, '2020-03-21 23:41:30', -73, -740000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (415, '2020-03-10 01:11:16', '2020-03-22 22:39:39', 29, 1, 33, 113, -318, '2020-03-22 22:39:40', -317, -3084600, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (415, '2020-03-10 01:11:16', '2020-05-06 18:43:18', 29, 29, 33, 113, -319, '2020-05-06 18:43:18', -318, -3094300, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (416, '2020-03-10 01:23:55', '2020-03-21 20:55:42', 29, 30, 33, 64, -92, '2020-03-21 20:55:42', -91, -864800, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (417, '2020-03-10 01:26:48', '2020-03-13 14:16:05', 29, 30, 33, 47, -111, '2020-03-13 14:16:05', -109, -1110000, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (418, '2020-03-10 01:31:09', '2020-03-22 00:08:36', 29, 28, 33, 53, -29, '2020-03-22 00:08:36', -27, -281300, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (419, '2020-03-10 01:31:17', '2020-03-10 01:31:42', 29, 29, 33, 86, -24, '2020-03-10 01:31:43', -18, -264000, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (420, '2020-03-10 20:08:40', '2020-03-13 21:18:21', 29, 28, 33, 55, -40, '2020-03-13 21:18:21', -32, -376000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (421, '2020-03-13 00:53:49', '2020-05-04 23:03:26', 30, 29, 33, 87, -90, '2020-05-04 23:03:26', -88, -873000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (421, '2020-03-13 00:53:49', '2020-05-06 18:29:32', 30, 29, 33, 87, -91, '2020-05-06 18:29:32', -90, -882700, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (422, '2020-03-13 14:50:45', '2020-03-21 23:52:43', 30, 31, 33, 71, -156, '2020-03-21 23:52:43', -153, -1513200, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (423, '2020-03-13 15:46:27', '2020-05-05 14:43:59', 29, 29, 33, 33, -233, '2020-05-05 14:43:59', -223, -2330000, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (424, '2020-03-13 15:49:30', '2020-05-06 00:48:51', 30, 29, 33, 112, -241, '2020-05-06 00:48:51', -231, -2651000, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (425, '2020-03-13 15:55:03', '2020-03-28 13:42:44', 30, 30, 33, 69, -135, '2020-03-28 13:42:44', -134, -1309500, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (426, '2020-03-13 20:26:38', '2020-03-21 22:34:27', 30, 29, 33, 70, -71, '2020-03-21 22:34:27', -70, -688700, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (427, '2020-03-13 20:56:04', '2020-03-13 20:58:19', 30, 29, 33, 83, -14, '2020-03-13 20:58:19', -13, -140000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (427, '2020-03-13 20:56:04', '2020-05-06 15:58:39', 30, 29, 33, 83, -19, '2020-05-06 15:58:39', -14, -190000, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (428, '2020-03-13 21:24:26', '2020-03-13 21:29:37', 28, 29, 33, 43, -35, '2020-03-13 21:29:38', -28, -329000, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (429, '2020-03-13 21:45:18', '2020-03-13 21:45:18', 28, NULL, 33, 131, -1, '2020-03-13 21:45:18', -1, -3500, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (430, '2020-03-14 15:19:39', '2020-04-17 00:32:44', 29, 29, 33, 49, -47, '2020-04-17 00:32:45', -37, -517000, NULL);
@@ -1297,8 +1329,8 @@ INSERT INTO `bay_warehouse_product_static_rel` VALUES (438, '2020-03-21 22:29:38
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (439, '2020-03-21 22:59:17', '2020-03-21 22:59:17', 28, NULL, 33, 79, -1, '2020-03-21 22:59:17', -1, -9700, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (440, '2020-03-21 23:01:58', '2020-03-21 23:01:58', 28, NULL, 33, 27, -1, '2020-03-21 23:01:58', -1, -9400, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (441, '2020-03-21 23:33:40', '2020-05-04 18:44:47', 29, 29, 33, 105, -24, '2020-05-04 18:44:48', -14, -220800, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (442, '2020-03-21 23:55:16', '2020-03-21 23:55:16', 31, NULL, 33, 145, -1, '2020-03-21 23:55:16', -1, -11000, NULL);
-INSERT INTO `bay_warehouse_product_static_rel` VALUES (443, '2020-03-22 22:27:46', '2020-04-18 23:38:13', 1, 29, 33, 101, -11, '2020-04-18 23:38:13', -1, -101200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (442, '2020-03-21 23:55:16', '2020-05-06 15:45:03', 31, 29, 33, 145, -11, '2020-05-06 15:45:04', -1, -121000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (443, '2020-03-22 22:27:46', '2020-05-06 19:53:04', 1, 29, 33, 101, -12, '2020-05-06 19:53:05', -11, -110400, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (444, '2020-03-22 22:52:08', '2020-03-22 22:52:08', 1, NULL, 33, 85, -1, '2020-03-22 22:52:08', -1, -9700, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (445, '2020-03-22 23:15:37', '2020-05-04 18:53:42', 1, 29, 33, 52, -61, '2020-05-04 18:53:42', -11, -561200, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (446, '2020-03-25 22:18:51', '2020-03-25 22:18:51', 29, NULL, 33, 66, -4, '2020-03-25 22:18:51', -4, -40000, NULL);
@@ -1310,6 +1342,19 @@ INSERT INTO `bay_warehouse_product_static_rel` VALUES (451, '2020-04-20 20:01:17
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (452, '2020-05-04 22:24:30', '2020-05-04 22:26:19', 29, 29, 33, 74, -40, '2020-05-04 22:26:19', -20, -388000, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (453, '2020-05-04 22:32:06', '2020-05-04 22:34:09', 29, 29, 34, 101, -20, '2020-05-04 22:34:09', -10, -184000, NULL);
 INSERT INTO `bay_warehouse_product_static_rel` VALUES (454, '2020-05-06 00:53:34', '2020-05-06 00:53:34', 29, NULL, 33, 51, -2, '2020-05-06 00:53:34', -2, -18800, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (455, '2020-05-06 14:56:49', '2020-05-06 14:56:49', 29, NULL, 34, 48, -5, '2020-05-06 14:56:49', -5, -47000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (456, '2020-05-06 15:12:50', '2020-05-06 15:12:50', 29, NULL, 34, 112, -10, '2020-05-06 15:12:50', -10, -110000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (457, '2020-05-06 16:01:47', '2020-05-06 18:47:20', 29, 29, 34, 105, -11, '2020-05-06 18:47:20', -10, -101200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (458, '2020-05-06 16:05:59', '2020-05-06 19:41:46', 29, 29, 34, 87, -121, '2020-05-06 19:41:47', -120, -1173700, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (459, '2020-05-06 18:20:35', '2020-05-09 01:28:01', 29, 29, 33, 75, -3, '2020-05-09 01:28:02', -1, -29100, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (460, '2020-05-06 18:24:34', '2020-05-06 18:24:34', 29, NULL, 34, 140, -1, '2020-05-06 18:24:34', -1, -10000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (461, '2020-05-06 19:17:38', '2020-05-06 19:17:38', 29, NULL, 34, 33, -1, '2020-05-06 19:17:38', -1, -10000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (462, '2020-05-06 19:38:36', '2020-05-06 19:38:36', 29, NULL, 34, 57, -1, '2020-05-06 19:38:36', -1, -9200, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (463, '2020-05-06 19:47:08', '2020-05-06 19:47:08', 29, NULL, 34, 141, -1, '2020-05-06 19:47:08', -1, -10000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (464, '2020-05-07 00:47:27', '2020-05-07 01:39:42', 29, 29, 34, 135, -3, '2020-05-07 01:39:42', -2, -30000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (465, '2020-05-07 01:14:55', '2020-05-07 01:14:55', 29, NULL, 34, 92, -2, '2020-05-07 01:14:55', -2, -22000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (466, '2020-05-07 01:25:39', '2020-05-07 01:25:39', 29, NULL, 33, 140, -1, '2020-05-07 01:25:39', -1, -10000, NULL);
+INSERT INTO `bay_warehouse_product_static_rel` VALUES (467, '2020-05-07 01:50:40', '2020-05-07 01:50:40', 29, NULL, 34, 83, -10, '2020-05-07 01:50:40', -10, -100000, NULL);
 
 -- ----------------------------
 -- Table structure for bay_work_price
@@ -1322,7 +1367,7 @@ CREATE TABLE `bay_work_price`  (
   `work_name` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
   `worker_price` double NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 20 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 19 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_work_price
@@ -1365,12 +1410,13 @@ CREATE TABLE `bay_work_user_rel`  (
   INDEX `work_id`(`work_id`) USING BTREE,
   CONSTRAINT `bay_work_user_rel_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_work_user_rel_ibfk_2` FOREIGN KEY (`work_id`) REFERENCES `bay_delproduct_rel_work` (`work_id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 84 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 86 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of bay_work_user_rel
 -- ----------------------------
-INSERT INTO `bay_work_user_rel` VALUES (83, '2020-05-06 00:53:21', '2020-05-06 00:53:30', 113, 29, 1, 0, 10, 1, NULL, NULL);
+INSERT INTO `bay_work_user_rel` VALUES (86, '2020-05-07 01:39:35', '2020-05-07 01:39:45', 116, 29, 1, 0, 5, 1, NULL, NULL);
+INSERT INTO `bay_work_user_rel` VALUES (87, '2020-05-09 01:27:56', '2020-05-09 01:28:05', 117, 29, 1, 0, 3, 1, NULL, NULL);
 
 -- ----------------------------
 -- Table structure for bay_work_user_rel_confirm
@@ -1388,7 +1434,7 @@ CREATE TABLE `bay_work_user_rel_confirm`  (
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `bay_work_user_rel_confirm_ibfk_1` FOREIGN KEY (`work_user_rel_id`) REFERENCES `bay_work_user_rel` (`work_user_rel_id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_work_user_rel_confirm_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 22 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 21 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for del_delivery
@@ -1422,13 +1468,15 @@ CREATE TABLE `del_delivery`  (
   INDEX `reg_user_id`(`reg_user_id`) USING BTREE,
   CONSTRAINT `del_delivery_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT `del_delivery_ibfk_2` FOREIGN KEY (`reg_user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 415 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci COMMENT = '0 -  shine  zahialaga \r\n1- hiigdej baigaa zahialaga \r\n2-duussan zahialaga ' ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 436 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci COMMENT = '0 -  shine  zahialaga \r\n1- hiigdej baigaa zahialaga \r\n2-duussan zahialaga ' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_delivery
 -- ----------------------------
-INSERT INTO `del_delivery` VALUES (413, '2020-05-05 14:55:26', '2020-05-06 00:48:51', NULL, NULL, NULL, 24, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 110000, 0, 0, '2020000413', 0, 2, 2);
-INSERT INTO `del_delivery` VALUES (414, '2020-05-06 00:53:08', '2020-05-06 00:53:33', NULL, NULL, NULL, 23, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 23800, 0, 0, '2020000414', 0, 2, 2);
+INSERT INTO `del_delivery` VALUES (434, '2020-05-07 01:25:14', '2020-05-07 01:25:38', NULL, NULL, NULL, 23, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 10000, 0, 0, '2020000434', 0, 2, 2);
+INSERT INTO `del_delivery` VALUES (435, '2020-05-07 01:39:21', '2020-05-07 01:39:45', NULL, NULL, NULL, 27, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 12500, 0, 0, '2020000435', 0, 2, 2);
+INSERT INTO `del_delivery` VALUES (436, '2020-05-07 01:50:16', '2020-05-07 01:50:40', NULL, NULL, NULL, 27, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 100000, 0, 0, '2020000436', 0, 2, 2);
+INSERT INTO `del_delivery` VALUES (437, '2020-05-09 01:26:28', '2020-05-09 02:16:07', NULL, NULL, NULL, 25, NULL, 2, NULL, NULL, NULL, NULL, 0, 0, 22920, 0, 0, '2020000437', 0, 2, 2);
 
 -- ----------------------------
 -- Table structure for del_delivery_calculation
@@ -1477,7 +1525,7 @@ CREATE TABLE `del_delivery_product`  (
   CONSTRAINT `del_delivery_product_ibfk_1` FOREIGN KEY (`cat_id`) REFERENCES `bay_product_category` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT `del_delivery_product_ibfk_2` FOREIGN KEY (`color_id`) REFERENCES `bay_product_color` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
   CONSTRAINT `del_delivery_product_ibfk_3` FOREIGN KEY (`measure_id`) REFERENCES `bay_product_measure` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 158 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 157 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_delivery_product
@@ -1622,7 +1670,7 @@ CREATE TABLE `del_delivery_shop`  (
   `modi_date` timestamp(0) NULL DEFAULT CURRENT_TIMESTAMP(0) ON UPDATE CURRENT_TIMESTAMP(0),
   `name` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT '',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_delivery_shop
@@ -1648,13 +1696,15 @@ CREATE TABLE `del_deliveryproduct_rel`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `del_deliveryproduct_rel_ibfk_1`(`delivery_id`) USING BTREE,
   CONSTRAINT `del_deliveryproduct_rel_ibfk_1` FOREIGN KEY (`delivery_id`) REFERENCES `del_delivery` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 478 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 499 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_deliveryproduct_rel
 -- ----------------------------
-INSERT INTO `del_deliveryproduct_rel` VALUES (476, 413, 112, 11000, 10, 110000, 0, 33, 2, 10);
-INSERT INTO `del_deliveryproduct_rel` VALUES (477, 414, 51, 9400, 2, 18800, 0, 33, 2, 2);
+INSERT INTO `del_deliveryproduct_rel` VALUES (497, 434, 140, 10000, 1, 10000, 0, 33, 2, 1);
+INSERT INTO `del_deliveryproduct_rel` VALUES (498, 435, 135, 10000, 1, 10000, 0, 34, 1, 1);
+INSERT INTO `del_deliveryproduct_rel` VALUES (499, 436, 83, 10000, 10, 100000, 0, 34, 2, 10);
+INSERT INTO `del_deliveryproduct_rel` VALUES (500, 437, 75, 9700, 2, 19400, 1, 33, 1, 2);
 
 -- ----------------------------
 -- Table structure for del_user_product_rel
@@ -1689,7 +1739,7 @@ CREATE TABLE `del_warehouse`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `warehouse_name` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT '',
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 35 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 34 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of del_warehouse
@@ -2428,7 +2478,7 @@ CREATE TABLE `sys_request_respondent`  (
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `sys_request_respondent_ibfk_1` FOREIGN KEY (`work_request_id`) REFERENCES `sys_work_request` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `sys_request_respondent_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 276 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for sys_route
@@ -2548,7 +2598,7 @@ CREATE TABLE `sys_task_comment`  (
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `sys_task_comment_ibfk_1` FOREIGN KEY (`task_id`) REFERENCES `sys_task` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `sys_task_comment_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
-) ENGINE = InnoDB AUTO_INCREMENT = 17 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Table structure for sys_task_detail
