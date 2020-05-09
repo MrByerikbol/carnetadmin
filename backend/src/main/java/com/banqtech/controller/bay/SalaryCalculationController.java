@@ -158,7 +158,7 @@ public class SalaryCalculationController {
 	  * @Return herev aldaa garval null ugui bol UserSalaryDTO butsaana
 	  * 
 	  * */
-	@RequestMapping(value="/getslicerdbsalary",method=RequestMethod.POST)
+	@RequestMapping(value="/getuserdbsalary",method=RequestMethod.POST)
 	public @ResponseBody UserSalaryDTO postUserSalary(@RequestBody String jsonObj) {
 		
 		 try {

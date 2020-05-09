@@ -19,6 +19,7 @@ public class UserSalaryDTO implements Serializable{
 	private double byCash;
 	private double listSalarySum ;
 	private double workSalarySum ;
+	private double pvhSalarySum ;
 	private double currentAssignedSalary;
 	private double currentBalance;
 	
@@ -142,6 +143,12 @@ public class UserSalaryDTO implements Serializable{
 	}
 	public void setCurrentBalance(double currentBalance) {
 		this.currentBalance = currentBalance;
+	}
+	public double getPvhSalarySum() {
+		return pvhSalarySum;
+	}
+	public void setPvhSalarySum(double pvhSalarySum) {
+		this.pvhSalarySum = pvhSalarySum;
 	}
 	
 	

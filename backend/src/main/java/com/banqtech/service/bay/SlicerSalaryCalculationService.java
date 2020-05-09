@@ -273,7 +273,7 @@ public class SlicerSalaryCalculationService {
 	@SuppressWarnings("unchecked")
 	public UserSalaryDTO getDbSalaryInfo(long anyId) {
 		try {
-			System.out.println("===SlicerSalaryUpdate operation is started===");
+			System.out.println("===user salary operation is started===");
 			String calcIdQuery = " select calc_id from bay_anywork_confirm where any_id = ? ";
 			long calcId = jdbcTemplate.queryForObject(calcIdQuery,new Object[]{anyId},Long.class);
 			String slicerSalaryInfoQuery = BackendMainQuery.slicerSalaryInfoQuery;

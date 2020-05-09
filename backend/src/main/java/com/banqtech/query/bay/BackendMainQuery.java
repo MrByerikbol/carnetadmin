@@ -7,8 +7,22 @@ public class BackendMainQuery {
 			"	bonus_description as bonusDescription,\r\n" + 
 			"	tax_salary as taxSalary , \r\n" + 
 			"	tax_description as taxDescription , \r\n" + 
-			"	list_salary_sum listSalarySum , \r\n" + 
-			"	work_salary_sum as workSalarySum, \r\n" +
+			"	(case \r\n" + 
+			"		when  list_salary_sum is not null \r\n" + 
+			"		then list_salary_sum \r\n" + 
+			"		else 0 \r\n" + 
+			"	end) as listSalarySum  , \r\n" + 
+			"	(case \r\n" + 
+			"		when  work_salary_sum is not null \r\n" + 
+			"		then work_salary_sum \r\n" + 
+			"		else 0 \r\n" + 
+			"	end) as workSalarySum  , \r\n" + 
+			"	(case \r\n" + 
+			"		when  pvh_salary_sum is not null \r\n" + 
+			"		then pvh_salary_sum \r\n" + 
+			"		else 0 \r\n" + 
+			"	end) as pvhSalarySum  , \r\n" + 
+			
 			"	by_card as byCard, \r\n" +
 			"	by_cash as byCash, \r\n" +
 			

@@ -160,7 +160,8 @@ public class SalaryCalculationService {
 				"  is_calculation_confirmed as isCalculationConfirmed, \r\n" +
 				"  confirmed_count as confirmedCount \r\n" +
 			" from bay_anywork_confirm   ";
-		String whereQuery = dateRange == null ? " where pvh_id = ? " : " where modi_date>=? and modi_date<=? and pvh_id = ? ";
+		String whereQuery = dateRange == null ? " where pvh_id = ? " :
+			" where date(created_date)>=? and date(created_date)<=? and pvh_id = ? ";
 		anyWorkQuery +=whereQuery;
 		
 		//ene heseg dr mash todorihoi arga hemjee avna 

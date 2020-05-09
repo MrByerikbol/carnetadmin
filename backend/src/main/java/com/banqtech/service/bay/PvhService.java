@@ -1060,7 +1060,7 @@ public class PvhService {
 					+ " left join bay_pvh_user_rel pur on d.id=pur.detail_id ";
 			
 			String whereQuery = dateRange ==null ? "\r\n where d.rel_id = ? " : "\r\n "
-					+  "where pur.modi_date>=? and pur.modi date<=? and d.rel_id = ? ";
+					+  "where date(pur.modi_date)>=? and date(pur.modi_date)<=? and d.rel_id = ? ";
 			pvhQuery = pvhQuery + whereQuery;
 			
 			final String filter = " and pur.user_id = "+userId+" ";
