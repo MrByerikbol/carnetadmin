@@ -595,6 +595,7 @@ public class SlicerService {
 	 */
 	public OrderListDTO getOrderList(String ctx) {
 		try {
+			
 			User loginedUser = coreService.getLoginedUser();
 			JSONObject ctxObj = new JSONObject(ctx);
 			int perPage = ctxObj.getInt("perPage");
@@ -628,7 +629,7 @@ public class SlicerService {
 					"	w.waiting_reason as waitingReason ,\r\n" + 
 					"	d.total_cash as totalCash ,\r\n" + 
 					"	(select count(*) from del_deliveryproduct_rel where delivery_id=d.id) as listCount,\r\n" + 	
-					"	CONCAT_WS('-',u.lastname,u.lastname,u.phonenumber) as userInfo  ";
+					"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
 			 
 			String query = " from del_delivery d \r\n" + 
 								" left join banqtechcore_user u on d.user_id = u.id " +
@@ -705,12 +706,13 @@ public class SlicerService {
 			String orderQuery = "  order by d.order_number ";
 			
 			query =selectQuery+ query+ groupQuery + orderQuery;
+			
 			String countQuery = "select count(*) from ("+query+") t";
 		
 			long recordCount = delStatus> 0 ? coreService.getCountingQueryResult(countQuery, null) : 1;
 			
 			String recordQuery = delStatus==0  ? query+" limit 1" :query+" limit ? , ?"; 
-			
+			//System.out.println(recordQuery);
 			String rowMapperClassPath = "com.banqtech.dto.core.DeliveryDTO";
 			Object [] params = null;
 			if(delStatus!=0) {

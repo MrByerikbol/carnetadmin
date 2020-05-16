@@ -183,7 +183,7 @@ public class BackendOrderController {
 					"			left join del_deliveryproduct_rel r on rd.rel_id=r.id   \r\n" + 
 					"			where r.delivery_id=d.id) as pvhCount,\r\n" + 
 					
-					"	CONCAT_WS('-',u.lastname,u.lastname,u.phonenumber) as userInfo  ";
+					"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
 			 
 			String query = " from del_delivery d \r\n" + 
 								" left join banqtechcore_user u on d.user_id = u.id where del_status = "+delStatus+" ";
@@ -214,8 +214,8 @@ public class BackendOrderController {
 				}
 				else {
 					dateRange = endDate.isEmpty() ?
-							" where date(d.created_date) ='"+beginDate+"'" :
-							" where date(d.created_date) >='"+beginDate+"' and  date(d.created_date) <= '"+endDate+"'";
+							" and date(d.created_date) ='"+beginDate+"'" :
+							" and date(d.created_date) >='"+beginDate+"' and  date(d.created_date) <= '"+endDate+"'";
 				}
 				dateQuery = dateRange;
 			}

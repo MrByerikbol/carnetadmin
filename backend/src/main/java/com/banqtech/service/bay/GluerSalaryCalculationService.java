@@ -209,12 +209,9 @@ public class GluerSalaryCalculationService {
 						if(calculationId>0) {
 							//shineer tootsond zasalt hiigdej baigaa bdal					
 							double updateSalary = byCard+byCash;
-							
 							double currentBalance = (newCalc.getCurrentBalance()+bonusSalary)-taxSalary;
-							
 							double updateableBalance  = -1;
 							double updateableAssignedSalary = -1;
-							
 							if(updateSalary>currentBalance) {
 								updateableBalance = 0;
 								updateableAssignedSalary=updateSalary-currentBalance;

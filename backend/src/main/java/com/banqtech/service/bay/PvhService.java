@@ -22,6 +22,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.banqtech.config.core.BanqtechClassLoader;
 import com.banqtech.dto.bay.ListUserDTO;
 import com.banqtech.dto.bay.OrderListDTO;
+import com.banqtech.dto.bay.PvhKusokDTO;
 import com.banqtech.dto.core.DelProductRelDetailDTO;
 import com.banqtech.dto.core.DeliveryDTO;
 import com.banqtech.dto.core.DeliveryProductDTO;
@@ -863,7 +864,7 @@ public class PvhService {
 					"	w.waiting_reason as waitingReason ,\r\n" + 
 					"	d.total_cash as totalCash ,\r\n" + 
 					"	(select count(*) from del_deliveryproduct_rel where delivery_id=d.id) as listCount,\r\n" + 	
-					"	CONCAT_WS('-',u.lastname,u.lastname,u.phonenumber) as userInfo  ";
+					"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
 			 
 			String query = " from del_delivery d \r\n" + 
 								" left join banqtechcore_user u on d.user_id = u.id " +
@@ -1065,8 +1066,6 @@ public class PvhService {
 			
 			final String filter = " and pur.user_id = "+userId+" ";
 			final String lastQuery = pvhQuery;
-			
-			
 			takenDelProducts.parallelStream().forEach(product->{
 				Object[] params= dateRange ==null ? new Object[] {product.getRelId()} : new Object[] {beginDate,endDate,product.getRelId()};
 				//found pvh from db
@@ -1075,6 +1074,7 @@ public class PvhService {
 							delStatus==1 || delStatus==2 ?
 							lastQuery+filter+ " group by d.id " : lastQuery + " group by d.id ",
 							params, listDetailDTOPath);
+				
 				final Map<String,Object> map= new HashMap<String,Object>();
 				map.put("userId", userId);
 				if(dateRange!=null) {
@@ -1093,6 +1093,65 @@ public class PvhService {
 			return null;
 		}
 	}
+	
+	public List<PvhKusokDTO>
+	setKusokDetails
+		(List<PvhKusokDTO> takenDelProducts,long userId,String[] dateRange){
+		try {
+			final String beginDate = dateRange==null ? null : dateRange[0];
+			final String endDate = dateRange==null ? null : dateRange[1];
+			
+			String pvhQuery = " select \r\n" + 
+					"	d.id as detailId , \r\n" +
+					"	pc.color_name as colorName , \r\n" +
+					"	pm.measure_name as measureName , \r\n" +
+					"	d.pvh_kusok_id as pvhKusokId , \r\n" + 
+					"	d.product_count as productCount ,\r\n" + 
+					"	d.done_count as doneCount ,\r\n" + 
+					"	d.is_done pvhStatus\r\n" + 
+					
+					" from bay_delproduct_rel_detail d"
+					+ " left join del_delivery_product p on d.product_id=p.id "
+					
+					+ " left join bay_product_color pc on p.color_id=pc.id "
+					+ " left join bay_product_measure pm on p.measure_id=pm.id "
+					+ " left join bay_pvh_user_rel pur on d.id=pur.detail_id ";
+			
+			String whereQuery = dateRange ==null ? "\r\n where d.pvh_kusok_id = ? " : "\r\n "
+				
+					+  "where date(pur.modi_date)>=? and date(pur.modi_date)<=? and d.pvh_kusok_id = ? ";
+			pvhQuery = pvhQuery + whereQuery;
+			
+			final String filter = " and pur.user_id = "+userId+" ";
+			final String lastQuery = pvhQuery;
+			takenDelProducts.parallelStream().forEach(kusok->{
+				
+				Object[] params= dateRange ==null ? new Object[] {kusok.getKusokId()} : new Object[] {beginDate,endDate,kusok.getKusokId()};
+				//found pvh from db
+				@SuppressWarnings("unchecked")
+				List<DelProductRelDetailDTO> listDetails = (List<DelProductRelDetailDTO>)coreService.findAll(
+							lastQuery+filter+ " group by d.id ",
+							params, listDetailDTOPath);
+				final Map<String,Object> map= new HashMap<String,Object>();
+				map.put("userId", userId);
+				if(dateRange!=null) {
+					map.put("dateRange", new Object[] {beginDate,endDate});
+				}
+				listDetails.forEach(l->pvhConsumer.accept(l, map));
+				//setting found pvhs  to product 
+				kusok.setRelDetails(listDetails);
+				
+			});
+			
+			return takenDelProducts;
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return null;
+		}
+	}
+	
+	
 	
 	@SuppressWarnings("unchecked")
 	BiConsumer<DelProductRelDetailDTO,Map<String,Object>> pvhConsumer = (pvh,params)->{

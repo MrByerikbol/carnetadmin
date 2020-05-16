@@ -20,16 +20,23 @@ public class BanqtechCoreLoginController {
 	
 	@RequestMapping(path="/getlogineduser",method=RequestMethod.GET)
 	public @ResponseBody LoginedUserDTO getLoginedUser() {
-		//System.out.println("the main login checker request came ");
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		if (!(authentication instanceof AnonymousAuthenticationToken)) {
-		    String currentUserName = authentication.getName();
-		    //System.out.println("authenticated "+currentUserName);
-		    LoginedUserDTO loginedUser = coreService.getLoginedUserDTO(currentUserName);
-		    //System.out.println("before find return the user "+new Gson().toJson(loginedUser));
-		    return loginedUser;
+		try {
+			System.out.println("the main login checker request came ");
+			Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+			if (!(authentication instanceof AnonymousAuthenticationToken)) {
+			    String currentUserName = authentication.getName();
+			    //System.out.println("authenticated "+currentUserName);
+			    LoginedUserDTO loginedUser = coreService.getLoginedUserDTO(currentUserName);
+			    //System.out.println("before find return the user "+new Gson().toJson(loginedUser));
+			    return loginedUser;
+			}
+			
+			return null;
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return null;
 		}
 		
-		return null;
 	}
 }

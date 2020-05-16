@@ -15,6 +15,9 @@ public class PvhKusokDTO implements Serializable{
 	double totalKusokPrice;
 	String orderNumber ;
 	int kusokStatus;
+	String userInfo;
+	String orderDate ;
+	
 	OrderUserDTO orderUser ;
 	List<DelProductRelDetailDTO> relDetails;
 	String createdDate ;
@@ -111,6 +114,22 @@ public class PvhKusokDTO implements Serializable{
 
 	public void setTotalMetr(int totalMetr) {
 		this.totalMetr = totalMetr;
+	}
+
+	public String getUserInfo() {
+		return userInfo;
+	}
+
+	public void setUserInfo(String userInfo) {
+		this.userInfo = userInfo;
+	}
+
+	public String getOrderDate() {
+		return orderDate;
+	}
+
+	public void setOrderDate(String orderDate) {
+		this.orderDate = orderDate;
 	}
 	
 

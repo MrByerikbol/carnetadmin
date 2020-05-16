@@ -155,7 +155,11 @@ public class PvhKusokService {
 			
 			String selectQuery = " select  \r\n" + 
 					"		k.kusok_id as kusokId,\r\n" + 
-					"		k.user_id as userId ,\r\n" + 
+					"		(case \r\n" + 
+					"			when k.user_id is null \r\n" + 
+					"				then 0\r\n" + 
+					"				else k.user_id \r\n" + 
+					"		end) as userId ,\r\n" + 
 					"		k.kusok_status as kusokStatus ,\r\n" +
 					
 					"		k.order_number as orderNumber,\r\n" + 
@@ -239,7 +243,7 @@ public class PvhKusokService {
 				pvhKusok.setTotalMetr(totalMetr);
 				
 				//setting kusok user
-				OrderUserDTO userDTO = (OrderUserDTO)coreService.getSingleObjetByMultiField(userQuery,
+				OrderUserDTO userDTO = (OrderUserDTO)coreService.getSingleObjectById(userQuery,
 							new Object[] {pvhKusok.getUserId()}, userDtoPath);
 				pvhKusok.setOrderUser(userDTO);
 				

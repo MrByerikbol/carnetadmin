@@ -11,6 +11,7 @@ public class OrderListDTO implements Serializable{
 	
 	GridDataDTO gridData ;
 	
+	
 	public OrderListDTO(double sumOfOrderPrice, int sumOfOrderPvh, int sumOfOrderList, GridDataDTO gridData) {
 		this.sumOfOrderPrice = sumOfOrderPrice;
 		this.sumOfOrderPvh = sumOfOrderPvh;
@@ -49,7 +50,5 @@ public class OrderListDTO implements Serializable{
 	public void setGridData(GridDataDTO gridData) {
 		this.gridData = gridData;
 	}
-
-	
 
 }

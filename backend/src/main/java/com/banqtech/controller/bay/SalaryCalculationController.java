@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.banqtech.dto.bay.OrderListDTO;
 import com.banqtech.dto.bay.UserSalaryDTO;
+import com.banqtech.dto.core.GridDataDTO;
 import com.banqtech.service.bay.GluerSalaryCalculationService;
 import com.banqtech.service.bay.SalaryCalculationService;
 import com.banqtech.service.bay.SlicerSalaryCalculationService;
@@ -67,6 +68,30 @@ public class SalaryCalculationController {
 		
 		 try {
 			 return salaryService.getGluerWorkList(ctx);
+		 }
+		 catch(Exception e) {
+			 //e.printStackTrace();
+			 logger.error("the pvh problem  "+ e.getMessage());
+			 
+			 return null;
+		 }
+		 
+	}
+	/**
+	  * naagch nariin naasan kusok ajliin jagsaalt avah
+	  * @param ctx grid json  
+	  
+	  * @version 1.0
+	  * @exception ymarch turliin exception barih ba shuud null butsaaj aldaag hevlene 
+	  * @Return GridDataDTO g json bolgoj ybuulna
+	  * 
+	  * */
+	@RequestMapping(value="/gluerkusoklist",method=RequestMethod.POST)
+	public @ResponseBody GridDataDTO getGluerKusokData(@RequestBody String ctx) {
+		
+		 try {
+			 System.out.println("===the kusok work list req came from calculation===");
+			 return salaryService.getGluerKusokWorks(ctx);
 		 }
 		 catch(Exception e) {
 			 //e.printStackTrace();

@@ -1,7 +1,9 @@
 package com.banqtech.service.bay;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -18,6 +20,7 @@ import com.banqtech.dto.bay.AnyWorkConfirmDTO;
 import com.banqtech.dto.bay.AnyWorkPeriodDTO;
 import com.banqtech.dto.bay.ListUserDTO;
 import com.banqtech.dto.bay.OrderListDTO;
+import com.banqtech.dto.bay.PvhKusokDTO;
 import com.banqtech.dto.core.DeliveryDTO;
 import com.banqtech.dto.core.DeliveryProductDTO;
 import com.banqtech.dto.core.GridDataDTO;
@@ -243,11 +246,9 @@ public class SalaryCalculationService {
 			
 			query =selectQuery+ query+ groupQuery + orderQuery;
 			String countQuery = "select count(*) from ("+query+") t";
-		
 			long recordCount = coreService.getCountingQueryResult(countQuery, null);
-			
 			String recordQuery = query+" limit ? , ?"; 	
-			//System.out.println(recordQuery);
+			
 			String rowMapperClassPath = "com.banqtech.dto.core.DeliveryDTO";
 			Object [] params = {beginPage,perPage};
 			
@@ -262,33 +263,17 @@ public class SalaryCalculationService {
 	        final String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
 	        final String delListUserQuery =loader.getCommonKendoGridQuery("com.banqtech.query.bay.BackendMainQuery",
     				"delListUserQuery");
-	     
-			@SuppressWarnings("unchecked")
-			Consumer<DeliveryDTO> consumer = deliveryDTO -> {
-				List<DeliveryProductDTO> deliveryProducts
-					=(List<DeliveryProductDTO>)coreService.findAll(delListQuery,new Object[] {
-								deliveryDTO.getDeliveryId()
-					}, deliveryProductClassPath);
-				
-				//listiig zuseheer avsan zusegchidiig settelj bna 
-				deliveryProducts.parallelStream().forEach(list->{
-					List<ListUserDTO> listUsers = (List<ListUserDTO>)coreService.findAll(delListUserQuery, 
-							new Object[] {list.getRelId()}, listUserDTOPath);
-					list.setListUsers(listUsers);
-					
-				});
-				//edgeer ajluudad bugded n nemelt ajiliig n ugch bna 
-				deliveryProducts = workService.setDelproductWorks(deliveryProducts,2,userId,null);
-				
-				//listduudiin pvh g setleh
-				deliveryProducts=pvhService.setDelproductDetails(deliveryProducts, 2,userId,
-						new String[] {beginDate,endDate});
-				
-				deliveryDTO.setDeliveryProducts(deliveryProducts);
-				
-			};
+	        Map<String,String> param = new HashMap<String,String>();
+			param.put("delListQuery", delListQuery);
+			param.put("deliveryProductClassPath", deliveryProductClassPath);
+			param.put("delListUserQuery", delListUserQuery);
+			param.put("listUserDTOPath", listUserDTOPath);
+			param.put("userId", String.valueOf(userId));
+			param.put("beginDate",beginDate);
+			param.put("endDate",endDate);
+			
 			// ene heseg dr paraalllel stream ashiglah heregtei
-			orderList.parallelStream().forEach(consumer);
+			orderList.parallelStream().forEach(o->deliveryDTOConsumer.accept(o, param));
 			GridDataDTO gridData = new GridDataDTO(orderList, recordCount);
 			OrderListDTO orderListDTO = new OrderListDTO(0, 0, 0, gridData);
 			return orderListDTO;
@@ -300,7 +285,105 @@ public class SalaryCalculationService {
 		}
 		
 	}
+	/**
+	 * naagch nariin kusok naasan tsaling bodoh , hiisen kusok ajluudiin jagsaalt avah 
+	 * @author Byerikbol Timur 
+	 * date  :  2019-05-10 Baybesik
+	 * @param obj  bootstrap vue jsiin grid component json object  
+	 * @return OrderListDTO  
+	 * 
+	 * ymar negen aldaa garval shuud null    
+	 */
+	public GridDataDTO getGluerKusokWorks (String ctx) {
+		
+		try {
+			JSONObject ctxObj= new JSONObject(ctx);
+			String pvhKusokDTOPath = "com.banqtech.dto.bay.PvhKusokDTO";
+			int perPage = ctxObj.getInt("perPage");
+			int currentPage = ctxObj.getInt("currentPage");
+			int beginPage = (currentPage-1)*perPage;
+			long userId = ctxObj.getLong("userId");
+			String beginDate = ctxObj.getString("beginDate");
+			String endDate = ctxObj.getString("endDate");
+			
+			String kusokWorkQuery = " select \r\n" + 
+					"  d.kusok_id as kusokId , \r\n" + 
+					"  d.user_id as userId ,\r\n" + 
+					
+					"  d.kusok_status as kusokStatus ,\r\n" + 
+					"  d.total_kusok_price as totalKusokPrice , \r\n" + 
+					"  d.order_number as orderNumber , \r\n" + 
+					"  date_format(d.created_date,'%Y-%m-%d %H:%i') as orderDate , \r\n" + 
+					"  CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo\r\n" + 
+					"  from bay_pvh_kusok d \r\n" + 
+					"	left join banqtechcore_user u on d.user_id = u.id  	\r\n" + 
+					"	left join bay_delproduct_rel_detail pvh on d.kusok_id = pvh.pvh_kusok_id \r\n" + 
+					"   left join bay_pvh_user_rel pur on pvh.id = pur.detail_id \r\n" + 
+					"		where  pvh.is_done=2 and \r\n" + 
+					"			d.kusok_status in (1,2) \r\n" + 
+					"			and pur.user_id="+userId+" 	\r\n" + 
+					"			and date(pur.modi_date)>= '"+beginDate+"'  \r\n" + 
+					"			and date(pur.modi_date) <='"+endDate+"'\r\n";
+			
+			String groupQuery = " group by d.kusok_id";
+			String orderQuery = "  order by d.order_number ";
+			
+			kusokWorkQuery =kusokWorkQuery+ groupQuery + orderQuery;
+			String countQuery = "select count(*) from ("+kusokWorkQuery+") t";
+			long recordCount = coreService.getCountingQueryResult(countQuery, null);
+			
+			String recordQuery = kusokWorkQuery+" limit ? , ?"; 	
+			
+			Object [] params = {beginPage,perPage};
+			
+			List<PvhKusokDTO> pvhList =
+					(List<PvhKusokDTO>)coreService.findAll(recordQuery, params, pvhKusokDTOPath);
+			pvhList=pvhService.setKusokDetails(pvhList, userId, new String[] {beginDate,endDate});
+			GridDataDTO gridData = new GridDataDTO(pvhList, recordCount);
+			return gridData;
+		}
+		catch(Exception e) {
+			logger.error("naagchiin kusok ajliig avah uyed aldaa garaa "+e.getMessage());
+			e.printStackTrace();
+			return null;
+		}
+	}
 	
+	
+	@SuppressWarnings("unchecked")
+	BiConsumer<DeliveryDTO,Map<String,String>> deliveryDTOConsumer = (deliveryDTO,params) -> {
+		String beginDate = params.get("beginDate");
+		String endDate = params.get("endDate");
+		
+		String delListQuery = params.get("delListQuery");
+		String deliveryProductClassPath = params.get("deliveryProductClassPath");
+		
+		String delListUserQuery = params.get("delListUserQuery");
+		String listUserDTOPath = params.get("listUserDTOPath");
+		long userId = Long.valueOf(params.get("userId"));
+		
+		List<DeliveryProductDTO> deliveryProducts
+			=(List<DeliveryProductDTO>)coreService.findAll(delListQuery,new Object[] {
+						deliveryDTO.getDeliveryId()
+			}, deliveryProductClassPath);
+		
+		//listiig zuseheer avsan zusegchidiig settelj bna 
+		deliveryProducts.parallelStream().forEach(list->{
+			List<ListUserDTO> listUsers = (List<ListUserDTO>)coreService.findAll(delListUserQuery, 
+					new Object[] {list.getRelId()}, listUserDTOPath);
+			list.setListUsers(listUsers);
+			
+		});
+		//edgeer ajluudad bugded n nemelt ajiliig n ugch bna 
+		deliveryProducts = workService.setDelproductWorks(deliveryProducts,2,userId,null);
+		
+		//listduudiin pvh g setleh
+		deliveryProducts=pvhService.setDelproductDetails(deliveryProducts, 2,userId,
+				new String[] {beginDate,endDate});
+		
+		deliveryDTO.setDeliveryProducts(deliveryProducts);
+		
+	};
 	
 	/**
 	 * zusegchidiin tsaling bodoh , hiisen ajluudiinhan jagsaaltiig avah 
