@@ -46,7 +46,10 @@ public class BackendOrderController {
 				"		r.product_id as deliveryProductId , \r\n" + 
 				"		r.delivery_id as deliveryId , \r\n" + 
 				"		r.product_price as productPrice , \r\n" + 
-				"		r.product_count as productCount,\r\n" + 
+				"		r.product_count as productCount,\r\n" +
+				"		r.done_count as doneCount,\r\n" +
+				"		(r.product_count-r.done_count) as leftCount,\r\n" +
+				
 				"		r.total_price as totalPrice , \r\n" + 
 				"		r.id as relId ,\r\n" + 
 				"		r.is_done as isDone ,\r\n" + 
@@ -63,7 +66,7 @@ public class BackendOrderController {
 				"		left join bay_product_category c on p.cat_id = c.id\r\n" + 
 				"		left join del_warehouse w on w.id = r.warehouse_id\r\n" + 
 				"			where r.delivery_id = ? group by r.id  ";
-	 private static String listPvhQuery = " select \r\n" + 
+	 public static String listPvhQuery = " select \r\n" + 
 				"\r\n" + 
 				"	d.id as detailId , \r\n" + 
 				"	d.rel_id as relId , \r\n" + 
@@ -93,8 +96,8 @@ public class BackendOrderController {
 				"	left join del_warehouse w on d.warehouse_id=w.id\r\n" + 
 				"	\r\n" + 
 				"	where d.rel_id = ? group by d.id  ";
-	 private static String deliveryProductClassPath = "com.banqtech.dto.core.DeliveryProductDTO";
-	 private static String relDetailClassPath = "com.banqtech.dto.core.DelProductRelDetailDTO";
+	 public static String deliveryProductClassPath = "com.banqtech.dto.core.DeliveryProductDTO";
+	 public static String relDetailClassPath = "com.banqtech.dto.core.DelProductRelDetailDTO";
 	 @RequestMapping(value="/neworder",method=RequestMethod.POST)
 	 public @ResponseBody DeliveryDTO getDeliveryForm(@RequestBody String reqJSON) {
 		 DeliveryDTO delivery=null;

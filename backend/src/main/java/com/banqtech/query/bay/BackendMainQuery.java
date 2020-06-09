@@ -1,6 +1,36 @@
 package com.banqtech.query.bay;
 
 public class BackendMainQuery {
+	
+	public static final String searchMainDelProductQuery = 
+				"  SELECT\r\n" + 
+					"		r.product_id as deliveryProductId , \r\n" + 
+					"		r.delivery_id as deliveryId , \r\n" + 
+					"		r.product_price as productPrice , \r\n" + 
+					"		r.product_count as productCount,\r\n" +
+					"		r.done_count as doneCount,\r\n" +
+					"		(r.product_count-r.done_count) as leftCount,\r\n" +
+					
+					"		r.total_price as totalPrice , \r\n" + 
+					"		r.id as relId ,\r\n" + 
+					"		r.is_done as isDone ,\r\n" + 
+					"		m.measure_name as measureName,\r\n" + 
+					"		cl.color_name as colorName,\r\n" + 
+					"		c.cat_name as catName ,\r\n" + 
+					"		w.warehouse_name as wareHouseName ,\r\n" +
+					"		r.warehouse_id as wareHouseId\r\n" +
+					
+					"		from del_deliveryproduct_rel r\r\n" + 
+					"		left join del_delivery_product p on p.id=r.product_id\r\n" + 
+					"		left join bay_product_color cl on p.color_id = cl.id\r\n" + 
+					"		left join bay_product_measure m on p.measure_id=m.id\r\n" + 
+					"		left join bay_product_category c on p.cat_id = c.id\r\n" + 
+					"		left join del_warehouse w on w.id = r.warehouse_id\r\n" +
+					
+					"			where r.delivery_id = ? group by r.id";
+	
+	
+	
 	public static final String slicerSalaryInfoQuery = "  select \r\n " + 
 			"	calculation_id as calcId,\r\n" + 
 			"	bonus_salary as bonusSalary,\r\n" + 
@@ -95,32 +125,36 @@ public class BackendMainQuery {
 			"	from  \r\n" + 
 			"			bay_work_user_rel_confirm c\r\n" + 
 			"			left join bay_work_user_rel r on c.work_user_rel_id=r.work_user_rel_id \r\n" + 
-			"			left join banqtechcore_user u on r.user_id=u.id\r\n" + 
+			"			left join banqtechcore_user u on c.user_id=u.id\r\n" + 
 			"			where  \r\n" + 
-			"				r.user_id !=? \r\n" + 
-			"				and r.work_id=? \r\n" + 
-			"				and r.is_active =1 \r\n" + 
-			"					group by c.user_id  ";
-	public static final String myWorkConfirmationsQuery = " 	select \r\n" + 
+			"				u.id not in\r\n" + 
+			"				(select user_id from bay_work_user_rel where work_id= ? and is_active = 0)\r\n" + 
+			"				and c.is_confirmed=0\r\n" + 
+			"				and r.is_active = 1\r\n" + 
+			"				and r.work_id=?\r\n" + 
+			"				and c.work_user_rel_id \r\n" + 
+			"				in (select work_user_rel_id from bay_work_user_rel where user_id=? )\r\n" + 
+			"				group by u.id   ";
+	public static final String myWorkConfirmationsQuery = " select \r\n" + 
 			"			CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo,\r\n" + 
 			"			r.work_user_rel_id as workUserRelId ,\r\n" + 
-			"			r.done_work_count as doneCount, \r\n" +
-			
+			"			r.done_work_count as doneCount, \r\n" + 
 			"			c.work_confirm_id as confirmId \r\n" + 
 			"			from \r\n" + 
 			"				bay_work_user_rel_confirm c \r\n" + 
 			"				left join bay_work_user_rel r on c.work_user_rel_id=r.work_user_rel_id \r\n" + 
-			"				left join banqtechcore_user u on r.user_id=u.id  \r\n" + 
+			"				left join banqtechcore_user u on r.user_id=u.id\r\n" + 
+			"				left join bay_work_user_rel rr on rr.user_id=c.user_id\r\n" + 
 			"				where  \r\n" + 
 			"					r.done_work_count>0\r\n" + 
-			"					\r\n" + 
 			"					and  r.user_id !=?\r\n" + 
-			"					\r\n" + 
 			"					and c.is_confirmed=0 \r\n" + 
-			"					and r.is_confirmed=0\r\n" + 
 			"					and r.is_active=1\r\n" + 
+			"					and rr.is_active=1\r\n" + 
 			"					and r.work_id=?\r\n" + 
-			"						group by c.user_id   ";
+			"					and c.user_id in \r\n" + 
+			"					(select user_id from bay_work_user_rel \r\n" + 
+			"						where work_id= ? and user_id=? and is_active = 1) group by u.id	  ";
 	
 	private static final String delListQuery = "  SELECT\r\n" + 
 			"		r.product_id as deliveryProductId , \r\n" + 
@@ -183,22 +217,27 @@ public class BackendMainQuery {
 			
 			"CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo\r\n" + 
 			"from bay_list_user_rel ur \r\n" + 
-			"	left join banqtechcore_user u on ur.user_id = u.id where ur.del_product_id=? \r\n" + 
+			"	left join banqtechcore_user u on ur.user_id = u.id where ur.user_id is not null and  ur.del_product_id=? \r\n" + 
 			"	group by ur.rel_id ";
 	
-	private static final String myJudgesQuery = " select \r\n" + 
-			"CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo\r\n" + 
+	private static final String myJudgesQuery = "  select \r\n" + 
+			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo,\r\n" + 
+			"	c.list_user_rel_id\r\n" + 
 			"from \r\n" + 
-			"bay_list_user_rel_confirm c\r\n" + 
-			"left join bay_list_user_rel r on c.list_user_rel_id=r.rel_id\r\n" + 
-			"left join banqtechcore_user u on r.user_id=u.id \r\n" + 
+			"	bay_list_user_rel_confirm c\r\n" + 
+			"	left join bay_list_user_rel r on c.list_user_rel_id=r.rel_id\r\n" + 
+			"	left join banqtechcore_user u on u.id=c.user_id \r\n" + 
 			"where \r\n" + 
-			"	r.user_id !=? \r\n" + 
-			
-			"	and r.del_product_id=?\r\n" + 
+			"	c.is_confirmed=0	\r\n" + 
 			"	and r.is_active =1\r\n" + 
-			"group by c.user_id  ";
+			"	and r.del_product_id =?\r\n" + 
+			"	and u.id not in \r\n" + 
+			"  (select user_id from bay_list_user_rel where del_product_id= ? and is_active = 0)\r\n" + 
+			"	and c.list_user_rel_id \r\n" + 
+			"	in (select rel_id from bay_list_user_rel where user_id=? )\r\n" + 
+			"	group by u.id   ";
 	
+	//"	and r.is_confirmed=0\r\n" +
 	private static final String myConfirmationsQuery = " select \r\n" + 
 			"CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo,\r\n" + 
 			"r.rel_id as relId ,\r\n" + 
@@ -208,17 +247,24 @@ public class BackendMainQuery {
 			"from \r\n" + 
 			"bay_list_user_rel_confirm c\r\n" + 
 			"left join bay_list_user_rel r on c.list_user_rel_id=r.rel_id\r\n" + 
-			"left join banqtechcore_user u on r.user_id=u.id \r\n" + 
+			"left join banqtechcore_user u on r.user_id=u.id \r\n" +
+			//end batlah yostoi hun uuruu idevhitei baih heregtei
+			"left join bay_list_user_rel cr on cr.user_id=c.user_id \r\n" +
+			 
 			"where \r\n" + 
 			"	r.done_count>0 \r\n" + 
 			"	and  r.user_id !=? \r\n" + 
 			"	and c.is_confirmed=0 \r\n" + 
-			"	and r.is_confirmed=0\r\n" +
+			
 			"	and r.is_active=1\r\n" +
+			"	and cr.is_active=1\r\n" +
 			
 			"	and r.del_product_id=?\r\n" +
+			"	and c.user_id in \r\n" + 
+			"	(select user_id from bay_list_user_rel \r\n" + 
+			"		where del_product_id= ? and user_id=? and is_active = 1)" +
 			
-			"group by c.user_id  ";
+			"group by u.id";
 	
 	
 	

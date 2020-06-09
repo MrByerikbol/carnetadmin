@@ -118,13 +118,13 @@ public class PvhService {
 								String currentDoneCountQuery = " select done_pvh_count from bay_pvh_user_rel where pvh_user_rel_id = ? ";
 								int currentDoingCount = jdbcTemplate.queryForObject(currentDoneCountQuery,new Object[] {pvhUserRelId},
 										Integer.class);
-								boolean anyWorkResult = anyWorkService
-										.createAnyWorkSalaryCalculationStuff(currentDoingCount, pvhUserRelId, "pvh");
-								if(!anyWorkResult) {
-									System.err.println("naalt batlah uyed tsalingiin paramiin asuudal garlaa");
-									confirmResult=false;
-									status.setRollbackOnly();
-								}
+//								boolean anyWorkResult = anyWorkService
+//										.createAnyWorkSalaryCalculationStuff(currentDoingCount, pvhUserRelId, "pvh");
+//								if(!anyWorkResult) {
+//									System.err.println("naalt batlah uyed tsalingiin paramiin asuudal garlaa");
+//									confirmResult=false;
+//									status.setRollbackOnly();
+//								}
 								
 								String lastConfirmQuery = " update bay_pvh_user_rel set "
 										+ "confirmed_done_pvh_count=(confirmed_done_pvh_count+done_pvh_count) ,  is_confirmed =  1"
@@ -374,16 +374,16 @@ public class PvhService {
 													
 													+ " ? , done_pvh_count = 0 , is_confirmed=1 where pvh_user_rel_id=? ";
 											
-											jdbcTemplate.update(updateQuery, new Object[] {relUpdatedDonePvhCount,pvhUserRelId});
-											boolean anyWorkResult = anyWorkService
-													.createAnyWorkSalaryCalculationStuff(donePvhCount, pvhUserRelId, "pvh");
-										
-											if(!anyWorkResult) {
-												System.err.println("naagchiin tsalingiin paramiin uyed aldaa garlaa");
-												saveAndDoneResult=false;
-												status.setRollbackOnly();
-												
-											}
+//											jdbcTemplate.update(updateQuery, new Object[] {relUpdatedDonePvhCount,pvhUserRelId});
+//											boolean anyWorkResult = anyWorkService
+//													.createAnyWorkSalaryCalculationStuff(donePvhCount, pvhUserRelId, "pvh");
+//										
+//											if(!anyWorkResult) {
+//												System.err.println("naagchiin tsalingiin paramiin uyed aldaa garlaa");
+//												saveAndDoneResult=false;
+//												status.setRollbackOnly();
+//												
+//											}
 											
 											//tuhain zusegchiin zussen toog tuhain ajild hadgalah
 											String productDelvieryUpdateQuery = " update bay_delproduct_rel_detail set done_count = ?  where id=? ";
@@ -789,11 +789,11 @@ public class PvhService {
 							
 							
 							jdbcTemplate.update(updateQuery,new Object[] {updatedConfirmedDonePvhCount,pvhUserRelId});
-							boolean calcResult= anyWorkService.createAnyWorkSalaryCalculationStuff(doneCount, pvhUserRelId, "pvh");
-							if(!calcResult) {
-								confirmedUsersResult=false;
-								status.setRollbackOnly();
-							}
+//							boolean calcResult= anyWorkService.createAnyWorkSalaryCalculationStuff(doneCount, pvhUserRelId, "pvh");
+//							if(!calcResult) {
+//								confirmedUsersResult=false;
+//								status.setRollbackOnly();
+//							}
 						});
 					}
 					catch (Exception e) {

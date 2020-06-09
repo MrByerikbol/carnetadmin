@@ -71,18 +71,22 @@ public class SlicerController {
 			 JSONObject obj = new JSONObject(rJson);
 			 String flag = obj.getString("type");
 			 long itemId = obj.getLong("itemId");
+			 System.out.println(itemId);
+			 
 			 if(flag.equals("one")) {
 				 String mainCheckerQuery =  " select \r\n" + 
 				 		"	count(rel_id) from bay_list_user_rel \r\n" + 
-				 		"where \r\n" + 
-				 		"	rel_id in (\r\n" + 
-				 		"		select list_user_rel_id from bay_list_user_rel_confirm where user_id = "+loginedUser.getId()+" \r\n" + 
+				 		"	where \r\n" + 
+				 		"		rel_id in (\r\n" + 
+				 		"			select list_user_rel_id from bay_list_user_rel_confirm"+ 
+				 		"				 where is_confirmed=0 and user_id = "+loginedUser.getId()+" \r\n" + 
 				 		"	)\r\n" + 
 				 		"	and del_product_id = ? \r\n" + 
 				 		"	and is_active=1 \r\n" + 
 				 		"	and is_confirmed = 0 \r\n" + 
 				 		"	and done_count >0 \r\n" + 
 				 		"	and user_id !="+loginedUser.getId()+"  ";
+				 //System.out.println(mainCheckerQuery);
 				 // herev batlah humuus n baival 
 				 long mainCheckCount = coreService.getCountingQueryResult(mainCheckerQuery, new Object[] {itemId});
 				 // uuruu bataluulah shaardlagatai baival bas bagaas garch bolohgui
@@ -95,7 +99,6 @@ public class SlicerController {
 				 		"		and done_count >0 \r\n" + 
 				 		"		and user_id= ?\r\n" + 
 				 		"		and del_product_id=?\r\n";
-				 
 				 long unconfirmedJudgeCount = coreService.getCountingQueryResult(haveJudgeQuery, 
 						 new Object[] {loginedUser.getId(),itemId});
 				 
@@ -109,18 +112,6 @@ public class SlicerController {
 						 , itemId);
 				 return takingResult ? "success" : "error";
 			 }
-//			 else { ene bol shuud ter zahialaga dr double hiigdsen yum bsan shde 
-//				 String query = " select id as delProductId from del_deliveryproduct_rel where delivery_id = ? ";
-//				 List delProducts = coreService.getNativeList(query, new Object[] {itemId});
-//				 System.out.println(delProducts.size());
-//				 for (Object pObj:delProducts) {
-//					 Map map =(Map)pObj;
-//					 long dId = Long.valueOf( map.get("delProductId").toString());
-//					 slicerService.takeListToUser(loginedUser.getId()
-//							 , dId);
-//				 }
-//				 return "success";
-//			 }
 			 return "mainError";
 		 }
 		 catch(Exception e) {

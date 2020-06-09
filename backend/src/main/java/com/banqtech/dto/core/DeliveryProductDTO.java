@@ -35,6 +35,7 @@ public class DeliveryProductDTO implements Serializable {
 	int isDone ;
 	boolean hasRelDetail;
 	int doneCount;
+	int leftCount;
 	//ene ajliig avsan humuus
 	List<ListUserDTO> listUsers;
 	//nevtersen hereglegchiin batlah shaardlagatai humuus
@@ -264,6 +265,12 @@ public class DeliveryProductDTO implements Serializable {
 	public void setMyUnconfirmedCount(int myUnconfirmedCount) {
 		this.myUnconfirmedCount = myUnconfirmedCount;
 	}
-
+	public int getLeftCount() {
+		return leftCount;
+	}
+	public void setLeftCount(int leftCount) {
+		this.leftCount = leftCount;
+	}
+	
 	
 }

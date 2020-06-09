@@ -391,16 +391,19 @@ public class WareHouseService {
 			if("list".equals(futureType)) {
 				orderProductQuery=" select\n" + 
 						"	r.product_id as productId ,\n" + 
-						"	r.product_count as productCount \n" + 
+						"	r.product_count as productCount, \n" +
+						"	(case when r.done_count is not null then r.done_count else 0  end) as doneCount \n" +
+
 						" from del_deliveryproduct_rel r \n" + 
-						
 						"	where r.is_done in (0,1) and r.warehouse_id = ?" + 
 						"		group by r.id " ;
 			}
 			if("pvh".equals(futureType)) {
 				orderProductQuery=" select\n" + 
 						"	dt.product_id as productId ,\n" + 
-						"	dt.product_count as productCount \n" + 
+						"	dt.product_count as productCount ,\n" +
+						"	(case when dt.done_count is not null then dt.done_count else 0  end) as doneCount \n" +
+						
 						" from bay_delproduct_rel_detail dt \n" +
 						"	where dt.is_done in (0,1) and dt.warehouse_id = ?\n" + 
 						"		group by dt.id" ;
@@ -408,6 +411,7 @@ public class WareHouseService {
 			
 			List<Map<String,Object>> orderProducts = coreService.getNativeList(orderProductQuery, 
 					new Object[] {wareHouseId});
+			//System.out.println(new Gson().toJson(orderProducts));
 			if(orderProducts.size()>0) {
 				wareHouseProducts.parallelStream().forEach(wProduct->{
 					long wProductCount = Long.valueOf(wProduct.get("productCount").toString());
@@ -416,6 +420,9 @@ public class WareHouseService {
 					for (Map<String,Object> orderList : orderProducts) {
 						long oProductCount = Long.valueOf(orderList.get("productCount").toString());
 						long oProductId = Long.valueOf(orderList.get("productId").toString());
+						long oDoneCount= orderList.get("doneCount")!=null ? Long.valueOf(orderList.get("doneCount").toString()) :0;
+						
+						oProductCount= oProductCount>=oDoneCount ? oProductCount-oDoneCount : 0;
 						
 						//System.out.println("iishee hangalttai orson");
 						if(oProductId==wProductId) {
@@ -426,6 +433,9 @@ public class WareHouseService {
 							//orderList.put("noWareHouse", true);
 						}
 					}
+					
+					
+					
 				});
 			}
 			
