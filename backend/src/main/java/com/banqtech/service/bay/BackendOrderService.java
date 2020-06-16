@@ -41,6 +41,7 @@ public class BackendOrderService {
 				//the main stuff now will begin Baybesik 2019-12-19 {created by Byerikbol.T}
 				SDelivery dbDelivery = getDelivery(deliveryDTO);
 				if(dbDelivery!=null) {
+					dbDelivery.setRegUserId(String.valueOf(coreService.getLoginedUser().getId()));
 					if(dbDelivery.getId()==0) {
 						coreService.saveObject(dbDelivery);
 						LocalDate localDate = LocalDate.now();
@@ -144,6 +145,8 @@ public class BackendOrderService {
 		delivery.setIsLoan(isLoan);
 		delivery.setTotalCash(totalCash);
 		delivery.setLoan(loan);
+		delivery.setTakenCostByCard(deliveryDTO.getTakenCostByCard());
+		delivery.setTakenCostByCash(deliveryDTO.getTakenCostByCash());
 		
 		return delivery;
 	}

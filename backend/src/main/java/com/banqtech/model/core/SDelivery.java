@@ -57,6 +57,11 @@ public class SDelivery {
 	private int isWaiting;
 	private int listStatus;
 	private int pvhStatus;
+	
+	private double takenCostByCash;
+	private double takenCostByCard;
+	
+ 
 	public SDelivery() {
 		
 		
@@ -291,6 +296,23 @@ public class SDelivery {
 	public void setPvhStatus(int pvhStatus) {
 		this.pvhStatus = pvhStatus;
 	}
+	@Column(name="taken_cost_by_cash")
+	public double getTakenCostByCash() {
+		return takenCostByCash;
+	}
+	public void setTakenCostByCash(double takenCostByCash) {
+		this.takenCostByCash = takenCostByCash;
+	}
+	@Column(name="taken_cost_by_card")
+	public double getTakenCostByCard() {
+		return takenCostByCard;
+	}
+	public void setTakenCostByCard(double takenCostByCard) {
+		this.takenCostByCard = takenCostByCard;
+	}
+	
+	
+	
 	
 	
 }

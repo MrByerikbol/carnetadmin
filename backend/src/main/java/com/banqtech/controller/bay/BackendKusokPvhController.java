@@ -97,9 +97,6 @@ public class BackendKusokPvhController {
 	public @ResponseBody PvhKusokListDTO getKusokList(@RequestBody String ctx) {
 		 
 		 try {
-			 
-			 
-			 
 			 return kusokService.getPvhKusokListDTO(ctx);
 		 }
 		 catch(Exception e) {

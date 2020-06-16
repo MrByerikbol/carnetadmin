@@ -155,18 +155,17 @@ public class PvhKusokService {
 			
 			String selectQuery = " select  \r\n" + 
 					"		k.kusok_id as kusokId,\r\n" + 
-					"		(case \r\n" + 
-					"			when k.user_id is null \r\n" + 
-					"				then 0\r\n" + 
-					"				else k.user_id \r\n" + 
-					"		end) as userId ,\r\n" + 
+					"		k.user_id as userId,\r\n" +
 					"		k.kusok_status as kusokStatus ,\r\n" +
 					
 					"		k.order_number as orderNumber,\r\n" + 
 					"		k.total_kusok_price as totalKusokPrice ,\r\n" + 
 					"		date_format(k.created_date,'%Y-%m-%d %H:%i') as createdDate  ";
 			 
-			String query = " from bay_pvh_kusok k left join banqtechcore_user u on k.user_id = u.id where kusok_status in "+dStatusStr+"";
+			String query = " from bay_pvh_kusok k left join banqtechcore_user u on k.user_id = u.id "
+					+ "	where "
+					+ " k.user_id is not null and "
+					+ "kusok_status in "+dStatusStr+"";
 			
 			String filterQuery = null;
 			if(!filter.trim().isEmpty()) {
@@ -241,12 +240,10 @@ public class PvhKusokService {
 				
 				int totalMetr =kusokPvhs.stream().map(pvh->pvh.getProductCount()).reduce(0, Integer::sum);
 				pvhKusok.setTotalMetr(totalMetr);
-				
 				//setting kusok user
 				OrderUserDTO userDTO = (OrderUserDTO)coreService.getSingleObjectById(userQuery,
-							new Object[] {pvhKusok.getUserId()}, userDtoPath);
+						new Object[] {pvhKusok.getUserId()}, userDtoPath);
 				pvhKusok.setOrderUser(userDTO);
-				
 			};
 			
 			pvhList.parallelStream().forEach(consumer);

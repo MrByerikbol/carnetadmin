@@ -224,11 +224,12 @@ public class SlicerService {
 					
 					double productPrice = Double.valueOf(map.get("productPrice").toString());
 					
-					//end aguulahaas hasalt hiine
+					//begining of the chargeOff from warehouse
 					WareHouseProductOutRel outRel=
 							wareHouseService.saveAndGetWareHouseOutHistory(wareHouseId, productId, currentDoingCount, productPrice);
-					
 					System.out.println("wareHouseChargeOfResult "+wareHouseService.chargeOffWareHouse(outRel));
+					//end of the chargeOff from warehouse
+					
 					//end status iin oorchloh	
 					String deliveryIdQuery = "select delivery_id from del_deliveryproduct_rel where id = ?";
 					long deliveryId = jdbcTemplate.queryForObject(deliveryIdQuery, new Object[] {relId} ,Long.class);
@@ -306,8 +307,12 @@ public class SlicerService {
 	public boolean saveDoneCount(long delProductId,
 				int doneCount,long loginedUserId) {
 		try {
-			String relDoneAndListUserIdQuery = " select confirmed_done_count,rel_id as listUserRelId from bay_list_user_rel "
+			String relDoneAndListUserIdQuery = 
+					"  select confirmed_done_count , "
+					+" rel_id as listUserRelId from bay_list_user_rel "
+							
 					+ " where del_product_id = ? and user_id = ?";
+			
 			Map<String,Object> relMap = jdbcTemplate.queryForMap(relDoneAndListUserIdQuery,new Object[] {delProductId,loginedUserId});
 			long listUserRelId = Long.valueOf(relMap.get("listUserRelId").toString());
 			
@@ -331,27 +336,25 @@ public class SlicerService {
 							String finalUpdateQuery = " update bay_list_user_rel set done_count = ? ,is_confirmed=0 where rel_id=?";
 							
 							//herev ene listiig zusch baigaa uur hun baihgui bol shuud confirmed bolood 
-							//aguulahaas hasalt hiigdene 
+							//aguulahaas hasalt hiigdene
+							
 							String lastCheckQuery = " select "
-									+ "	count(confirm_id) from bay_list_user_rel_confirm"
-									+ "  where list_user_rel_id = ? and user_id!=? ";
-							long checkCount = jdbcTemplate.queryForObject(lastCheckQuery, new Object[] {listUserRelId,loginedUserId}, Long.class);
-							boolean allActive=false;
-							if(checkCount>0) { // ter batalgaajuulah humuusn idevhitei esehiin shalgana 
-								String query = " select is_active as isActive from bay_list_user_rel where user_id in ("
-										+ " select user_id from bay_list_user_rel_confirm where list_user_rel_id = "+listUserRelId+") ";
-								
-								List<Map<String,Object>> maps = jdbcTemplate.queryForList(query);
-								for(Map map : maps) {
-									int isActive = Integer.valueOf(map.get("isActive").toString());
-									if(isActive>0) {
-										allActive=true;
-										break;
-									}
-								}
-							}
+									+ "	count(rr.rel_id) "
+									
+									+ " from bay_list_user_rel_confirm c"
+									+ " left join bay_list_user_rel r on c.list_user_rel_id=r.rel_id "
+									+ " left join bay_list_user_rel rr on c.user_id=rr.user_id "
+									
+									+ "  where r.rel_id = ? "
+									+ " and rr.is_active=1 "
+									+ " and rr.user_id != ? "
+									
+									+ " and r.del_product_id = rr.del_product_id ";
+							
+							int checkCount = jdbcTemplate.queryForObject(lastCheckQuery, new Object[] {listUserRelId,loginedUserId}, Integer.class);
+							
 							//batalgaajuulagch baihgui esvel batlagdagsad bugd idevhugui baival
-							if(checkCount==0 || (checkCount>0 && !allActive)) {
+							if(checkCount==0) {
 								//tuahin zusegchiin zussen toog hadgalah
 								String updateQuery = " update bay_list_user_rel set confirmed_done_count="
 										+ " ? , done_count = 0 , is_confirmed=1 where rel_id=? ";
@@ -475,16 +478,17 @@ public class SlicerService {
 			if(doingCount>0) {
 				
 				String checkQuery = " select \r\n" + 
-						"	count(u.id)\r\n" + 
+						"	count(rr.rel_id)\r\n" +
+						
 						"	from bay_list_user_rel_confirm c  \r\n" + 
 						"	left join bay_list_user_rel r on c.list_user_rel_id=r.rel_id\r\n" + 
 						"	left join banqtechcore_user u on c.user_id=u.id\r\n" + 
 						"	left join bay_list_user_rel rr on u.id = rr.user_id\r\n" + 
 						"	where \r\n" + 
 						"		rr.is_active=1\r\n" + 
-						"		and rr.del_product_id=r.del_product_id\r\n" + 
+						"		and rr.del_product_id=r.del_product_id \r\n" +
 						"		and c.is_confirmed=0 \r\n" + 
-						"		and c.list_user_rel_id = ?  ";
+						"		and r.rel_id = ?";
 				//System.out.println("checkQuery "+checkQuery);				
 				long countResult = jdbcTemplate.queryForObject(checkQuery, new Object[] {listUserRelId},Long.class);
 				boolean result = countResult==0 ? false : true;

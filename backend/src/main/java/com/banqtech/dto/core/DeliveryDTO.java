@@ -23,7 +23,10 @@ public class DeliveryDTO implements Serializable{
 	int pvhStatus;
 	String waitingReason;
 	int isWaiting ;
-	
+	double takenCostByCard;
+	double takenCostByCash;
+	long regUserId ;
+	double deliveryLoan;
 	
 	public void setUserInfo(String userInfo) {
 		this.userInfo = userInfo;
@@ -52,6 +55,8 @@ public class DeliveryDTO implements Serializable{
 	public DeliveryDTO(SDelivery delivery) {
 		
 		this.userId=delivery.getUserId();
+		if(delivery.getRegUserId()!=null)
+			this.regUserId=Long.valueOf(delivery.getRegUserId());
 		this.isLoan=delivery.getIsLoan();
 		this.deliveryId=delivery.getId();
 		this.loan=delivery.getLoan();
@@ -60,6 +65,8 @@ public class DeliveryDTO implements Serializable{
 		this.orderNumber=delivery.getOrderNumber();
 		this.listStatus=delivery.getListStatus();
 		this.pvhStatus=delivery.getPvhStatus();
+		this.takenCostByCard=delivery.getTakenCostByCard();
+		this.takenCostByCash=delivery.getTakenCostByCash();
 		if(delivery.getvProducts().size()>0) {
 			this.deliveryProducts=new ArrayList();
 			for(DeliveryProductRel vproduct : delivery.getvProducts()) {
@@ -161,6 +168,28 @@ public class DeliveryDTO implements Serializable{
 	public void setIsWaiting(int isWaiting) {
 		this.isWaiting = isWaiting;
 	}
-	
-	
+	public double getTakenCostByCard() {
+		return takenCostByCard;
+	}
+	public void setTakenCostByCard(double takenCostByCard) {
+		this.takenCostByCard = takenCostByCard;
+	}
+	public double getTakenCostByCash() {
+		return takenCostByCash;
+	}
+	public void setTakenCostByCash(double takenCostByCash) {
+		this.takenCostByCash = takenCostByCash;
+	}
+	public long getRegUserId() {
+		return regUserId;
+	}
+	public void setRegUserId(long regUserId) {
+		this.regUserId = regUserId;
+	}
+	public double getDeliveryLoan() {
+		return deliveryLoan;
+	}
+	public void setDeliveryLoan(double deliveryLoan) {
+		this.deliveryLoan = deliveryLoan;
+	}
 }

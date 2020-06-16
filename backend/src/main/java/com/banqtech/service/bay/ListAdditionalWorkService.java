@@ -27,6 +27,7 @@ import com.banqtech.model.bay.DelProductWorkUserRel;
 import com.banqtech.model.bay.DelProductWorkUserRelConfirm;
 import com.banqtech.query.bay.BackendMainQuery;
 import com.banqtech.service.core.BanqtechCoreService;
+import com.google.gson.Gson;
 
 @Service 
 @Transactional
@@ -115,9 +116,6 @@ public class ListAdditionalWorkService {
 									confirmResult = false;
 									return ;
 								}
-								
-								
-								
 								
 								//begining of the sliced workConfirmation
 								List<Map<String,String>> resultMapList 
@@ -275,6 +273,7 @@ public class ListAdditionalWorkService {
 								+ " where work_id = ? and user_id = ?";
 						
 						Map<String,Object> relMap = jdbcTemplate.queryForMap(relDoneAndWorkUserIdQuery,new Object[] {workId,loginedUserId});
+						
 						long workUserRelId = Long.valueOf(relMap.get("workUserRelId").toString());
 						
 						//ene ajliig umnu busad humuus hiisen bsaniig batalaagui bgaa bol ene uildeliig hiih
@@ -296,9 +295,10 @@ public class ListAdditionalWorkService {
 								if(currentWorkCount>=updatedDoneWorkCount) {
 									
 									int relConfirmedDoneWorkCount = Integer.valueOf(relMap.get("confirmed_done_work_count").toString());
+								
 									int relUpdatedDoneWorkCount = relConfirmedDoneWorkCount+doneWorkCount;
 									
-									if(currentWorkCount>= relUpdatedDoneWorkCount) {
+									if(currentWorkCount>=relUpdatedDoneWorkCount) {
 										String finalUpdateQuery = " update bay_work_user_rel"
 												+ " set done_work_count = ? ,is_confirmed=0 where work_user_rel_id=?";
 										//herev ene ajliig hiih , batlah uur hun bhgui
@@ -306,29 +306,26 @@ public class ListAdditionalWorkService {
 										//shuud hiigdsen too ene hun dr bichegdej bas status n shalgahdah asuudal yarigdana
 										//nevtersen hereglegchiin hiisen batlah shuugchidiig toolj bna 
 										String lastCheckQuery = " select "
-												+ "	count(work_confirm_id) from bay_work_user_rel_confirm"
-												+ "  where work_user_rel_id = ? and user_id!=? ";
+												+ "	count(rr.work_user_rel_id) "
+												+ " from bay_work_user_rel_confirm c"
+												+ " left join bay_work_user_rel r on c.work_user_rel_id=r.work_user_rel_id "
+												+ " left join bay_work_user_rel rr on c.user_id=rr.user_id "
+												
+												+ " where r.work_user_rel_id = ? "
+												+ " and rr.is_active=1 "
+												+ " and rr.user_id != ? "
+												
+												+ " and r.work_id = rr.work_id ";
 										
 										long checkCount = jdbcTemplate.queryForObject(lastCheckQuery, new Object[] {workUserRelId,loginedUserId}, Long.class);
 										
-										boolean allActive=false;
-										if(checkCount>0) { // ter batalgaajuulah humuusn idevhitei esehiin shalgana 
-											String query = " select is_active as isActive from bay_work_user_rel where user_id in ("
-													+ " select user_id from bay_work_user_rel_confirm where work_user_rel_id = "+workUserRelId+") ";
-											
-											List<Map<String,Object>> maps = jdbcTemplate.queryForList(query);
-											for(Map map : maps) {
-												int isActive = Integer.valueOf(map.get("isActive").toString());
-												if(isActive>0) {
-													allActive=true;
-													break;
-												}
-											}
-										}
-										if(checkCount==0 || (checkCount>0 && !allActive)) { // shuugch baihgui esvel bsanch bugd idevhigui bval 
-											//tuahin zusegchiin hiisen ajliin toog hadaglah
+										System.out.println("ene shalgaltiin toolloogo aldaatai ybaad bna " +checkCount);
+										
+										if(checkCount==0) { // shuugch baihgui esvel bsanch bugd idevhigui bval 		
 											String updateQuery = " update bay_work_user_rel set confirmed_done_work_count="
 													+ " ? , done_work_count = 0 , is_confirmed=1 where work_user_rel_id=? ";
+											
+											System.out.println("ene too dutuu orood ireed bna "+relUpdatedDoneWorkCount);
 											coreService.updateRecord(updateQuery, new Object[] {relUpdatedDoneWorkCount,workUserRelId});
 											
 											//for the salary calculation
@@ -351,9 +348,9 @@ public class ListAdditionalWorkService {
 												return ;
 											}
 											
-											//tuhain zusegchiin zussen toog tuhain ajild hadgalah
-											String productDelvieryUpdateQuery = " update bay_delproduct_rel_work set done_work_count = ?  where work_id=? ";
-											coreService.updateRecord(productDelvieryUpdateQuery,
+											
+											String additionalWorkUpdateQuery = " update bay_delproduct_rel_work set done_work_count = ?  where work_id=? ";
+											coreService.updateRecord(additionalWorkUpdateQuery,
 													new Object[] {updatedDoneWorkCount,workId});
 											//tuhain hiigdej baigaa ajliin status uurchluh
 											//tuhain zahialgiin zuseltiin status uurchluh
@@ -375,9 +372,8 @@ public class ListAdditionalWorkService {
 											int workCount = Integer.valueOf(map.get("workCount").toString());
 											long deliveryId = Long.valueOf(map.get("deliveryId").toString());
 											if(updatedDoneWorkCount>0) {
-												int workStatus = workCount==relUpdatedDoneWorkCount ? 2 :
-													workCount>=relUpdatedDoneWorkCount ? 1 : -1;
-													
+												int workStatus = workCount==doneWorkCount ? 2 :
+													workCount>=doneWorkCount ? 1 : -1;
 												if(workStatus==-1) {
 													//System.out.println("endl ireed bna lda ");
 													status.setRollbackOnly();
@@ -386,7 +382,7 @@ public class ListAdditionalWorkService {
 												}
 												else {
 													String mainUpdateQuery = " update bay_delproduct_rel_work set done_work_count = ?,work_status=? where work_id = ? ";
-													jdbcTemplate.update(mainUpdateQuery,new Object[] {relUpdatedDoneWorkCount,workStatus,workId});
+													jdbcTemplate.update(mainUpdateQuery,new Object[] {updatedDoneWorkCount,workStatus,workId});
 													
 													Map<String,Integer> statusMap = slicerService.getDeliveryStatus(deliveryId);
 													//zusegch nariin huvid 
@@ -451,18 +447,18 @@ public class ListAdditionalWorkService {
 					new Object[] {workUserRelId},Integer.class);
 			
 			if(doingCount>0) {
-				
 				String checkQuery = " select \r\n" + 
-						"	count(u.id)\r\n" + 
+						"	count(rr.work_user_rel_id)\r\n" +
+						
 						"	from bay_work_user_rel_confirm c  \r\n" + 
 						"	left join bay_work_user_rel r on c.work_user_rel_id=r.work_user_rel_id\r\n" + 
 						"	left join banqtechcore_user u on c.user_id=u.id\r\n" + 
 						"	left join bay_work_user_rel rr on u.id = rr.user_id\r\n" + 
 						"	where \r\n" + 
 						"		rr.is_active=1\r\n" + 
-						"		and rr.work_id=r.work_id\r\n" + 
+						"		and rr.work_id=r.work_id \r\n" +
 						"		and c.is_confirmed=0 \r\n" + 
-						"		and c.work_user_rel_id = ?  ";
+						"		and r.work_user_rel_id = ?";
 				
 				long countResult = coreService.getCountingQueryResult(checkQuery, new Object[] {workUserRelId});
 				

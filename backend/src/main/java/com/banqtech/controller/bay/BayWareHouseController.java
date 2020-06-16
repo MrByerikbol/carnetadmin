@@ -113,7 +113,7 @@ public class BayWareHouseController {
 			
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " and "
-				 		+ " UPPER(cl.color_name) like UPPER('%"+filter+"%') ";
+				 		+ " UPPER(cl.color_name) like UPPER('%"+filter+"%') or UPPER(c.cat_name) like UPPER('%"+filter+"%')  ";
 			 }
 			 if(filterQuery!=null) {
 				query=query+filterQuery;
@@ -289,7 +289,7 @@ public class BayWareHouseController {
 			
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " and "
-				 		+ " UPPER(cl.color_name) like UPPER('%"+filter+"%') ";
+				 		+ " UPPER(cl.color_name) like UPPER('%"+filter+"%') or UPPER(c.cat_name) like UPPER('%"+filter+"%') ";
 			 }
 			 if(filterQuery!=null) {
 				query=query+filterQuery;

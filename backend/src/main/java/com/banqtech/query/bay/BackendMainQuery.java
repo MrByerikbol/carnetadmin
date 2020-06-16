@@ -1,7 +1,97 @@
 package com.banqtech.query.bay;
 
 public class BackendMainQuery {
+	//begining of the kusok pvh
+	public static final String advancedSearchStatisticKusokPvhSelectQuery = 
+			"select \r\n" + 
+				"	dc.cat_name as catName,	\r\n" + 
+				"	dc.id as catId,	\r\n" + 
+				"	sum(dl.product_count) as productCount,\r\n" + 
+				"	sum(dl.total_price) as productPrice ";
+	public static final String advancedSearchStatisticKusokPvhQuery=
+			" from 	bay_pvh_kusok d \r\n" + 
+			"			 left join bay_delproduct_rel_detail dl on dl.pvh_kusok_id=d.kusok_id\r\n" + 
+			"			 left join del_delivery_product dp on dp.id=dl.product_id\r\n" + 
+			"			 left join bay_product_color dcl on dp.color_id = dcl.id\r\n" + 
+			"			 left join bay_product_category dc on dp.cat_id \r\n" + 
+			"				where \r\n" + 
+			"					kusok_status in bekuSepp  ";
+	//end of the kusok pvh
 	
+	
+	public static final String advancedSearchStatisticPvhSelectQuery= " select \r\n" + 
+			"	 dc.cat_name as catName,	\r\n" + 
+			"	 dc.id as catId,	\r\n" + 
+			"	  (select \r\n" + 
+			"		sum(rd.product_count) from bay_delproduct_rel_detail rd \r\n" + 
+			"			left join del_deliveryproduct_rel sr on rd.rel_id=sr.id   \r\n" + 
+			"			where sr.delivery_id=d.id and sr.id=r.id and rd.id=dl.id) as productCount,\r\n" + 
+			"	  (select \r\n" + 
+			"		sum(rd.total_price) from bay_delproduct_rel_detail rd \r\n" + 
+			"			left join del_deliveryproduct_rel sr on rd.rel_id=sr.id   \r\n" + 
+			"			where sr.delivery_id=d.id and sr.id=r.id and rd.id=dl.id) as productPrice ";
+	
+	
+	public static final String advancedSearchStatisticSelectQuery= " select \r\n" + 
+			"	 c.cat_name as catName,	\r\n"+
+			"	 c.id as catId,	\r\n"+
+			
+			"	 (select sum(product_count) "
+			+ "		from del_deliveryproduct_rel where id=r.id and delivery_id=d.id) as productCount,\r\n" +
+			"	 (select sum(total_price) "
+			+ "		from del_deliveryproduct_rel where id=r.id and delivery_id=d.id) as productPrice\r\n";
+	
+	public static final String advancedSearchStatisticQuery = 
+			"	 from del_delivery d \r\n" + 
+			"	 left join banqtechcore_user u on d.user_id = u.id \r\n" + 
+			"	 left join del_deliveryproduct_rel r on d.id=r.delivery_id\r\n" + 
+			"	 left join del_delivery_product p on p.id=r.product_id\r\n" + 
+			"	 left join bay_product_color cl on p.color_id = cl.id\r\n" + 
+			"	 left join bay_product_measure m on p.measure_id=m.id\r\n" + 
+			"	 left join bay_product_category c on p.cat_id = c.id\r\n" + 
+			"	 left join del_warehouse w on w.id = r.warehouse_id\r\n" + 
+			"	 left join bay_delproduct_rel_detail dl on r.id = dl.rel_id\r\n" + 
+			"	 left join del_delivery_product dp on dp.id=dl.product_id\r\n" + 
+			"	 left join bay_product_color dcl on dp.color_id = dcl.id\r\n" + 
+			"	 left join bay_product_category dc on dp.cat_id \r\n" + 
+
+			" \r\n where del_status in bekuSepp ";
+	
+	public static final String advancedSearchSelectQuery = "  select \r\n" + 
+			"  d.id as deliveryId , \r\n" + 
+			"  d.is_loan as isLoan ,\r\n" + 
+			"  d.user_id as userId ,\r\n" + 
+			"  d.total_cost as totalProductPrice , \r\n" + 
+			"  d.order_number as orderNumber , \r\n" +
+			"  d.taken_cost_by_card as takenCostByCard , \r\n" +
+			"  d.taken_cost_by_cash as takenCostByCash , \r\n" +
+			"  (d.total_cost-(d.taken_cost_by_card+d.taken_cost_by_cash)) as deliveryLoan , \r\n" +
+			"  d.del_status as delStatus , \r\n" +
+			"  date_format(d.created_date,'%Y-%m-%d %H:%i') as orderDate , \r\n" + 
+			"  d.total_cash as totalCash ,\r\n" + 
+			"  (select count(*) from del_deliveryproduct_rel where delivery_id=d.id) as listCount,\r\n" + 
+			"  (select \r\n" + 
+			"		count(*) from bay_delproduct_rel_detail rd \r\n" + 
+			"			left join del_deliveryproduct_rel r on rd.rel_id=r.id   \r\n" + 
+			"			where r.delivery_id=d.id) as pvhCount,\r\n" + 
+			
+			"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
+	public static final String advancedSearchQuery = " from del_delivery d \r\n" + 
+			" left join banqtechcore_user u on d.user_id = u.id \r\n"+
+			" left join del_deliveryproduct_rel r on d.id=r.delivery_id\r\n" + 
+			" left join del_delivery_product p on p.id=r.product_id\r\n" + 
+			" left join bay_product_color cl on p.color_id = cl.id\r\n" + 
+			" left join bay_product_measure m on p.measure_id=m.id\r\n" + 
+			" left join bay_product_category c on p.cat_id = c.id\r\n" + 
+			" left join del_warehouse w on w.id = r.warehouse_id\r\n" +
+			//begining of the pvh
+			" left join bay_delproduct_rel_detail dl on r.id = dl.rel_id\r\n" +
+			" left join del_delivery_product dp on dp.id=dl.product_id\r\n" + 
+			" left join bay_product_color dcl on dp.color_id = dcl.id\r\n" + 
+			" left join bay_product_category dc on dp.cat_id = dc.id\r\n" + 
+
+			" \r\n where del_status in bekuSepp ";
+
 	public static final String searchMainDelProductQuery = 
 				"  SELECT\r\n" + 
 					"		r.product_id as deliveryProductId , \r\n" + 
@@ -77,38 +167,42 @@ public class BackendMainQuery {
 			"	left join banqtechcore_user u on u.id = r.user_id  "
 			+ " where r.detail_id = ? ";
 	
-	public static final String myPvhJudgesQuery = "  select  \r\n" + 
+	public static final String myPvhJudgesQuery = " select  \r\n" + 
 			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo  \r\n" + 
 			"	from  \r\n" + 
 			"			bay_pvh_user_rel_confirm c\r\n" + 
 			"			left join bay_pvh_user_rel r on c.pvh_user_rel_id=r.pvh_user_rel_id \r\n" + 
-			"			left join banqtechcore_user u on r.user_id=u.id\r\n" + 
+			"			left join banqtechcore_user u on c.user_id=u.id\r\n" + 
 			"			where  \r\n" + 
-			"				r.user_id !=? \r\n" + 
+			"			  c.is_confirmed=0\r\n" + 
+			"				and r.is_active=1\r\n" + 
 			"				and r.detail_id=? \r\n" + 
-			"				and r.is_active =1 \r\n" +
-			
-			"					group by c.user_id  ";
-	public static final String myPvhConfirmationsQuery = " 	select \r\n" + 
+			"				and u.id not in \r\n" + 
+			"				(select user_id from bay_pvh_user_rel where detail_id= ? and is_active = 0)\r\n" + 
+			"				and c.pvh_user_rel_id \r\n" + 
+			"				in (select pvh_user_rel_id from bay_pvh_user_rel where user_id=? )	\r\n" + 
+			"					group by u.id ";
+	
+	public static final String myPvhConfirmationsQuery = " select \r\n" + 
 			"			CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo,\r\n" + 
 			"			r.pvh_user_rel_id as pvhUserRelId ,\r\n" + 
-			"			r.done_pvh_count as doneCount, \r\n" +
-			
+			"			r.done_pvh_count as doneCount, \r\n" + 
 			"			c.pvh_confirm_id as confirmId \r\n" + 
 			"			from \r\n" + 
 			"				bay_pvh_user_rel_confirm c \r\n" + 
 			"				left join bay_pvh_user_rel r on c.pvh_user_rel_id=r.pvh_user_rel_id \r\n" + 
 			"				left join banqtechcore_user u on r.user_id=u.id  \r\n" + 
+			"				left join bay_pvh_user_rel cr on cr.user_id=c.user_id \r\n" + 
 			"				where  \r\n" + 
-			"					r.done_pvh_count>0\r\n" + 
-			"					\r\n" + 
-			"					and  r.user_id !=?\r\n" + 
-			"					\r\n" + 
+			"					r.done_pvh_count>0 \r\n" + 
+			"					and r.user_id !=? \r\n" + 
 			"					and c.is_confirmed=0 \r\n" + 
-			"					and r.is_confirmed=0\r\n" + 
 			"					and r.is_active=1\r\n" + 
+			"					and cr.is_active=1\r\n" + 
 			"					and r.detail_id=?\r\n" + 
-			"						group by c.user_id   ";
+			"					and c.user_id in \r\n" + 
+			"					(select user_id from bay_pvh_user_rel \r\n" + 
+			"						where detail_id= ? and user_id=? and is_active = 1) group by u.id  ";
 	
 	public static final String workersQuery = " select\r\n" +
 			"	is_active as isActive, \r\n" +

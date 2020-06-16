@@ -21,6 +21,7 @@ import com.banqtech.dto.bay.UserSalaryDTO;
 import com.banqtech.model.bay.UserSalaryCalculation;
 import com.banqtech.query.bay.BackendMainQuery;
 import com.banqtech.service.core.BanqtechCoreService;
+import com.google.gson.Gson;
 @Service 
 public class SlicerSalaryCalculationService {
 	private static Logger logger = LogManager.getLogger(SlicerSalaryCalculationService.class);
@@ -44,6 +45,7 @@ public class SlicerSalaryCalculationService {
 	public boolean updateUsersParticularWork(UserSalaryDTO userSalary,long dbCalcId) {
 		totalListSalaryList = new ArrayList<Double>();
 		totalWorkSalaryList=new ArrayList<Double>();
+		//System.out.println("main important case might have a bug "+new Gson().toJson(userSalary.getSalaryDetails()));
 		userSalary.getSalaryDetails().forEach(sd->{
 			
 			List<Map<String,Object>> confirms = 
@@ -190,16 +192,15 @@ public class SlicerSalaryCalculationService {
 					double totalWorkSalary=0;
 					boolean partiularWorkUpdated=updateUsersParticularWork(userSalary,dbCalcId);
 					if(!partiularWorkUpdated) {
-						System.out.println("iisheesh hangalttai orood irtsen bhad");
 						status.setRollbackOnly();
 						return ;
 					}
+					System.out.println("must analyse this one "+new Gson().toJson(totalListSalaryList));
 					if(totalListSalaryList.size()>0)
 						totalListSalary=totalListSalaryList.parallelStream().mapToDouble(Double::valueOf).sum();
+					//System.out.println("calculated total list salary "+totalListSalary);
 					if(totalWorkSalaryList.size()>0)
 						totalWorkSalary=totalWorkSalaryList.parallelStream().mapToDouble(Double::valueOf).sum();
-					
-					
 					if(userSalary.getSalaryDetails().size()>0) {
 						//avah yostoi niit tsalin
 						double totalAssignedSalary = (totalListSalary+totalWorkSalary+bonusSalary)-taxSalary;
@@ -323,19 +324,18 @@ public class SlicerSalaryCalculationService {
 						+ " from bay_anywork_confirm where is_calculation_confirmed=0 and list_id = ?"; 			
 				List<Map<String,Object>> anyWorkConfirms =jdbcTemplate.queryForList(queryForConfirmList,
 						new Object[] {userListRelId}); 
-			
 				anyWorkConfirms.parallelStream().forEach(c->{
 					long anyId = Long.valueOf(c.get("anyId").toString());
 					int confirmedDoneCount = Integer.valueOf(c.get("confirmedDoneCount").toString());
-					
 					String memberCountQuery = " select count(any_work_period_id) from bay_anywork_period where any_work_id =? ";
 					long memberCount = jdbcTemplate.queryForObject(memberCountQuery,new Object[]{
 						anyId
 					} ,Long.class);
-					if(memberCount==0)
-						memberCount=1;
-					
+					//System.out.println(memberCountQuery + " anyId " +anyId);
+					//System.out.println("selected memberCount "+memberCount);
+					memberCount=memberCount+1;
 					double assignedSalary=confirmedDoneCount*(unitCalculationCost/memberCount);
+					//System.out.println("the most important "+assignedSalary);
 					Map<String,Object> anyWorkConfirm=new HashMap();
 					anyWorkConfirm.put("anyId", anyId);
 					anyWorkConfirm.put("assignedSalary",assignedSalary);
@@ -368,8 +368,8 @@ public class SlicerSalaryCalculationService {
 					long memberCount = jdbcTemplate.queryForObject(memberCountQuery,new Object[]{
 						anyId
 					} ,Long.class);
-					if(memberCount==0)
-						memberCount=1;
+					
+					memberCount=memberCount+1;
 					double assignedSalary=confirmedDoneCount*(unitCalculationCost/memberCount);
 					Map<String,Object> anyWorkConfirm=new HashMap();
 					anyWorkConfirm.put("anyId", anyId);

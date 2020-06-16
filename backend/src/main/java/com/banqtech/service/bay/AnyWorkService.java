@@ -31,8 +31,6 @@ public class AnyWorkService {
 	@Autowired
 	public NamedParameterJdbcTemplate namedJdbcTemplate;
 	
-	
-	
 	/**
 	 * zusegchidiig zussen toog bagiinhan busad gishuud batlah burt umnu ni zussen toonii tuuhiig hadgalj ybah 
 	 * tuhain zussen toog n batalsan bagiinhan busad gishuudiin medeelel bas hadgaj ybah
@@ -135,7 +133,13 @@ public class AnyWorkService {
 						judgeUsersQuery="select"
 								+ " c.user_id as userId from bay_list_user_rel_confirm c"
 								+ "	left join bay_list_user_rel r on r.rel_id = c.list_user_rel_id "
-									+ "where c.list_user_rel_id = ? and r.is_active=1 and c.modi_date <= ? group by c.user_id";
+								
+								+ "	left join bay_list_user_rel cr on cr.user_id=c.user_id  "
+								
+									+ " where r.rel_id = ? "
+									+ " and cr.is_active=1 "
+									+ " and r.del_product_id=cr.del_product_id "
+									+ " and cr.modi_date <= ? group by c.user_id";
 						
 						
 					}
@@ -143,7 +147,12 @@ public class AnyWorkService {
 						judgeUsersQuery="select"
 								+ " c.user_id as userId from bay_work_user_rel_confirm c"
 								+ "	left join bay_work_user_rel r on r.work_user_rel_id = c.work_user_rel_id "
-									+ "where c.work_user_rel_id = ? and r.is_active=1 and c.created_date <= ? group by c.user_id";
+								+ "	left join bay_work_user_rel cr on cr.user_id=c.user_id  "
+								
+									+ " where r.work_user_rel_id = ? "
+									+ " and cr.is_active=1 "
+									+ " and r.work_id=cr.work_id "
+									+ " and cr.modi_date <= ? group by c.user_id";
 						
 					}
 					
@@ -151,7 +160,12 @@ public class AnyWorkService {
 						judgeUsersQuery="select"
 								+ " c.user_id as userId from bay_pvh_user_rel_confirm c"
 								+ "	left join bay_pvh_user_rel r on r.pvh_user_rel_id = c.pvh_user_rel_id "
-									+ "where c.pvh_user_rel_id = ? and r.is_active=1 and c.created_date <= ? group by c.user_id";
+								+ "	left join bay_pvh_user_rel cr on cr.user_id=c.user_id  "
+								
+									+ " where r.pvh_user_rel_id = ? "
+									+ " and cr.is_active=1 "
+									+ " and r.detail_id=cr.detail_id "
+									+ " and cr.modi_date <= ? group by c.user_id";
 					}
 					final List<Map<String , Object>> judgeUsers=jdbcTemplate.queryForList(judgeUsersQuery, new Object[] {itemId,lastUserAsJudgeDate});
 					String insertConfirmPeriodUserQuery = "insert into "

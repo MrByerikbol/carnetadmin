@@ -199,6 +199,21 @@ public class WareHouseService {
 			 int beginPage = (currentPage-1)*perPage;
 			 String filter=ctxObj.getString("filter");
 			 long wareHouseId = ctxObj.getLong("wareHouseId");
+			 int balanceBeginInt = 0;
+			 int balanceEndInt = 0;
+			 String balanceRangeFilter = null;
+			 try {
+				 balanceBeginInt = ctxObj.getInt("balanceBegin");
+				 balanceEndInt = ctxObj.getInt("balanceEnd");
+				 if(balanceBeginInt<balanceEndInt) {
+					 balanceRangeFilter=" and rel.product_count>="+balanceBeginInt+" and rel.product_count<="+balanceEndInt+"";
+				 }
+				 if(balanceBeginInt==0 && balanceEndInt==0)
+					 balanceRangeFilter=null;
+			 }
+			 catch(Exception e) {
+				 System.err.println("balance range dr asuudal garsan");
+			 }
 			 if(wareHouseId==0) {
 				 
 				 logger.error("aldaa uuslee aguulahiin baraag harahiin tuld zaaval aguulah songoson baih heregtei !!!");
@@ -229,14 +244,16 @@ public class WareHouseService {
 			 String filterQuery = null;
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " and "
-				 		+ " UPPER(p.product_name) like UPPER('%"+filter+"%') or UPPER(c.cat_name) like UPPER('%"+filter+"%') ";
+				 		+ " UPPER(cl.color_name) like UPPER('%"+filter+"%') or UPPER(c.cat_name) like UPPER('%"+filter+"%') ";
 			 }
 			 
 			
 			if(filterQuery!=null) {
 				query=query+filterQuery;
 			}
-			
+			if(balanceRangeFilter!=null) {
+				query=query+balanceRangeFilter;
+			}
 			// ene hesegt sum bodogdoh heregtei
 			String sumQuery  = "select sum(rel.product_count) "+query + " and rel.product_count > 0 "; 
 			double sumOfProductCount = coreService.queryForSum(sumQuery, null);

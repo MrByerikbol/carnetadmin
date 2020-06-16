@@ -335,7 +335,7 @@ public class BanqtechCoreService {
 			
 			return result;
 		} catch (Exception e) {
-			//e.printStackTrace();
+			e.printStackTrace();
 			System.err.println("niilber oloh uyed aldaa garlaa "+e.getMessage());
 			return 0;
 		}

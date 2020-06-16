@@ -22,6 +22,7 @@ import com.banqtech.dto.core.GridDataDTO;
 import com.banqtech.model.bay.DelProductDetail;
 import com.banqtech.model.core.DeliveryProductRel;
 import com.banqtech.model.core.SDelivery;
+import com.banqtech.service.bay.BackendOrderSearchService;
 import com.banqtech.service.bay.BackendOrderService;
 import com.banqtech.service.bay.ClientUserService;
 import com.banqtech.service.bay.LoanService;
@@ -41,6 +42,8 @@ public class BackendOrderController {
 	 public BackendOrderService orderService;
 	 @Autowired 
 	 public WareHouseService wareHouseService;
+	 @Autowired
+	 public BackendOrderSearchService orderSearchService;
 	 private static Logger logger = LogManager.getLogger(BackendOrderController.class);
 	 private static String orderListQuery = "  SELECT\r\n" + 
 				"		r.product_id as deliveryProductId , \r\n" + 
@@ -162,7 +165,6 @@ public class BackendOrderController {
 			 int currentPage = ctxObj.getInt("currentPage");
 			 int beginPage = (currentPage-1)*perPage;
 			 int delStatus = 0;
-			 
 			 String orderType = ctxObj.getString("orderType");
 			 if(orderType.equals("progress")) {
 				 delStatus=1;
@@ -172,12 +174,16 @@ public class BackendOrderController {
 			 }
 			//System.out.println(beginPage + " " +perPage);
 			String selectQuery = 
-					"   select \r\n" + 
-					"	d.id as deliveryId , \r\n" + 
-					"	d.is_loan as isLoan ,\r\n" + 
-					"	d.user_id as userId ,\r\n" + 
+					"  select \r\n" + 
+					"  d.id as deliveryId , \r\n" + 
+					"  d.is_loan as isLoan ,\r\n" + 
+					"  d.user_id as userId ,\r\n" + 
 					"  d.total_cost as totalProductPrice , \r\n" + 
-					"  d.order_number as orderNumber , \r\n" + 
+					"  d.order_number as orderNumber , \r\n" +
+					"  d.taken_cost_by_card as takenCostByCard , \r\n" +
+					"  d.taken_cost_by_cash as takenCostByCash , \r\n" +
+					"  (d.total_cost-(d.taken_cost_by_card+d.taken_cost_by_cash)) as deliveryLoan , \r\n" +
+					
 					"  date_format(d.created_date,'%Y-%m-%d %H:%i') as orderDate , \r\n" + 
 					"	d.total_cash as totalCash ,\r\n" + 
 					"	(select count(*) from del_deliveryproduct_rel where delivery_id=d.id) as listCount,\r\n" + 
@@ -280,8 +286,32 @@ public class BackendOrderController {
 			 return null;
 		 }
 	 }
-	 
-	
+	 /**
+	  * delgerengui hailtaar ugudul avah
+	   
+	  * @param ctx
+	  * @version 1.0
+	  * @Return List<DeliveryDTO> g json string ruu hurvuulj ybuulna 
+	  * 
+	  * */
+	 @RequestMapping(value="/advancedordersearch",method=RequestMethod.POST)
+	 public String getAdvancedSearchResult (@RequestBody String ctx) {
+		 System.out.println("the advanced search request camt with following arguments "+ctx);
+		 return new Gson().toJson(orderSearchService.getSearchResult(ctx)); 
+	 }
+	 /**
+	  * delgerengui hailtaar statisticiin medeelel avah
+	   
+	  * @param ctx
+	  * @version 1.0
+	  * @Return List<DeliveryDTO> g json string ruu hurvuulj ybuulna 
+	  * 
+	  * */
+	 @RequestMapping(value="/getadvancedsearchstatistic",method=RequestMethod.POST)
+	 public String getAdvancedSearchStatisticInfo (@RequestBody String ctx) {
+		 System.out.println("the advanced search statistic request is came with following params "+ctx);
+		 return new Gson().toJson(orderSearchService.getStatisticList(ctx)); 
+	 }
 	 
 	 
 	 /**

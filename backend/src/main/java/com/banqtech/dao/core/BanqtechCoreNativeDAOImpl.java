@@ -415,6 +415,7 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
 			return result;
 		}
 		catch(Exception e) {
+			e.printStackTrace();
 			System.err.println("an error occured when getting single object by id "+e.getMessage());
 			return null;
 		}

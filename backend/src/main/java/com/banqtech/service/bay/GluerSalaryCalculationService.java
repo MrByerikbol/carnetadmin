@@ -322,8 +322,7 @@ public class GluerSalaryCalculationService {
 					long memberCount = jdbcTemplate.queryForObject(memberCountQuery,new Object[]{
 						anyId
 					} ,Long.class);
-					if(memberCount==0)
-						memberCount=1;
+					memberCount=memberCount+1;
 					
 					double assignedSalary=confirmedDoneCount*(unitCalculationCost/memberCount);
 					Map<String,Object> anyWorkConfirm=new HashMap();

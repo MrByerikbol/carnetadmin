@@ -30,6 +30,7 @@ import com.banqtech.dto.core.GridDataDTO;
 import com.banqtech.model.bay.DelProductDetailUserRel;
 import com.banqtech.model.bay.DelProductDetailUserRelConfirm;
 import com.banqtech.model.core.User;
+import com.banqtech.model.core.WareHouseProductOutRel;
 import com.banqtech.query.bay.BackendMainQuery;
 import com.banqtech.service.core.BanqtechCoreService;
 import com.google.gson.Gson;
@@ -71,6 +72,7 @@ public class PvhService {
 	 * @throws any type of exception    
 	 */
 	boolean confirmResult = true;
+	List<Map<String,String>> createdPvhUserRels =null;
 	public boolean confirmDonePvh(long pvhConfirmId) {
 		try {
 			transactionTemplate.execute(new TransactionCallbackWithoutResult() {
@@ -99,7 +101,7 @@ public class PvhService {
 						 
 						long pvhUserRelId = Long.valueOf(relMap.get("pvhUserRelId").toString());
 						//batlagdaj baigaa hunii ID 
-						long USERID = Long.valueOf(relMap.get("userId").toString());
+						long userId = Long.valueOf(relMap.get("userId").toString());
 						//hiigdsen pvh giin ID
 						long detailId = Long.valueOf(relMap.get("detailId").toString());
 						
@@ -118,152 +120,29 @@ public class PvhService {
 								String currentDoneCountQuery = " select done_pvh_count from bay_pvh_user_rel where pvh_user_rel_id = ? ";
 								int currentDoingCount = jdbcTemplate.queryForObject(currentDoneCountQuery,new Object[] {pvhUserRelId},
 										Integer.class);
-//								boolean anyWorkResult = anyWorkService
-//										.createAnyWorkSalaryCalculationStuff(currentDoingCount, pvhUserRelId, "pvh");
-//								if(!anyWorkResult) {
-//									System.err.println("naalt batlah uyed tsalingiin paramiin asuudal garlaa");
-//									confirmResult=false;
-//									status.setRollbackOnly();
-//								}
-								
-								String lastConfirmQuery = " update bay_pvh_user_rel set "
-										+ "confirmed_done_pvh_count=(confirmed_done_pvh_count+done_pvh_count) ,  is_confirmed =  1"
-										+ "  where pvh_user_rel_id = ?";
-								jdbcTemplate.update(lastConfirmQuery, new Object[] {pvhUserRelId});
-								
-								String currentDonePvhCountQuery = " select done_pvh_count from bay_pvh_user_rel where pvh_user_rel_id = ? ";
-								int currentDoingPvhCount = jdbcTemplate.queryForObject(currentDonePvhCountQuery,new Object[] {pvhUserRelId},
-										Integer.class);
-								
-								String lastDoneCountQuery = "update bay_pvh_user_rel set "
-										+ "done_pvh_count=0,is_confirmed =  1  where pvh_user_rel_id = ?";
-								jdbcTemplate.update(lastDoneCountQuery, new Object[] {pvhUserRelId});
-								
-								String isKusokQuery = " select is_kusok from bay_delproduct_rel_detail where id= ? ";
-								int isKusok = jdbcTemplate.queryForObject(isKusokQuery, new Object[] {detailId},Integer.class);
-								
-								String delProductDetailQuery = null ;
-								if(isKusok==0) {
-									delProductDetailQuery="select \r\n" + 
-												" r.delivery_id as deliveryId, \r\n" +
-												" pvh.product_count as productCount, \r\n" +
-												" pvh.done_count as doneCount \r\n" +
-												
-												" from \r\n" + 
-												" del_deliveryproduct_rel r \r\n" + 
-												" left JOIN\r\n" + 
-												" bay_delproduct_rel_detail pvh on r.id=pvh.rel_id\r\n" +
-												
-												" left join bay_pvh_user_rel pur on pvh.id = pur.detail_id\r\n" + 
-												" where pur.pvh_user_rel_id = ?"; 
+
+								//for the salary calculation
+								Map<String,String> newGlues =new HashMap<String,String>();
+								newGlues.put("itemId", String.valueOf(pvhUserRelId));
+								newGlues.put("currentDoingCount", String.valueOf(currentDoingCount));
+								createdPvhUserRels=new ArrayList<>();
+								createdPvhUserRels.add(newGlues);
+								//end of the salary calculation
+								if(!chargeOffWareHouseAndChangeStatus(pvhUserRelId,currentDoingCount,userId)) {
+									status.setRollbackOnly();
+									confirmResult = false;
+									return ;
 								}
-								else {
-									delProductDetailQuery="select \r\n" + 
-											" pvh.product_count as productCount, \r\n" +
-											" pvh.done_count as doneCount \r\n" +
-											" from \r\n" + 
-											" bay_delproduct_rel_detail pvh \r\n" +
-											" left join bay_pvh_user_rel pur on pvh.id = pur.detail_id\r\n" + 
-											" where pur.pvh_user_rel_id = ?"; 
-								}
-								
-								//System.out.println(delProductIdAndDoneCountQuery+ " " +listUserRelId);
-								Map<String,Object> map = jdbcTemplate.queryForMap(delProductDetailQuery,
-											new Object[]{pvhUserRelId});
-								
-								
-								int productCount = Integer.valueOf(map.get("productCount").toString());
-								int doneCount = Integer.valueOf(map.get("doneCount").toString());
-								long deliveryId = isKusok==0 ? Long.valueOf(map.get("deliveryId").toString()) : 0;
-								
-								//int doingCount = Integer.valueOf(map.get("doingCount").toString());
-								
-								int updatedDoneCount=doneCount+currentDoingPvhCount;
-								
-								if(updatedDoneCount>0) {
-									int pvhStatus = productCount==updatedDoneCount ? 2 :
-										productCount>=updatedDoneCount ? 1 : -1;
-										
-									if(pvhStatus==-1) {
-										//System.out.println("endl ireed bna lda ");
-										status.setRollbackOnly();
-										confirmResult=false;
-									}
-									else {
-										String mainUpdateQuery = " update bay_delproduct_rel_detail set done_count = ?,is_done=? where id = ? ";
-										jdbcTemplate.update(mainUpdateQuery,new Object[] {updatedDoneCount,pvhStatus,detailId});
-										if(isKusok==0) {
-											Map<String,Integer> statusMap = slicerService.getDeliveryStatus(deliveryId);
-											//zusegch nariin huvid 
-											int listStatus = statusMap.get("deliveryStatus");
-											
-											if(listStatus==-1) {
-												System.err.println("aldaa uusch zaaval rollback hiih shaardlagatai");
-												status.setRollbackOnly();
-												
-												confirmResult=false;
-											}
-											else {
-												String deliveryUpdateQuery = " update del_delivery set del_status = ? where id = ? ";
-												// end undsen zahialgiin status uurchilj bna 
-												if(statusMap.containsKey("fullStatus")) {
-													int delStatus = statusMap.get("fullStatus");
-													if(delStatus==2) {// zahialga ter chigeere duusna 
-														jdbcTemplate.update(deliveryUpdateQuery,new Object[] {2,deliveryId});
-														
-													}
-												}	
-												else {
-													jdbcTemplate.update(deliveryUpdateQuery,new Object[] {1,deliveryId});
-												}
-												
-											}
-										}
-										else {
-											String kusokIdQuery = " select pvh_kusok_id from bay_delproduct_rel_detail where id = ? ";
-											long kusokId =jdbcTemplate.queryForObject(kusokIdQuery,new Object[] {detailId},Long.class);
-											int kusokStatus = pvhKusokService.getPvhKusokStatus(kusokId);
-											if(kusokStatus==-1) {
-												System.err.println("kusok pvh giin status oloh uyed aldaa garlaa");
-												status.setRollbackOnly();
-												confirmResult=false;
-											}
-											else {//change the kusok status 
-												String kusokStatusQuery = "update bay_pvh_kusok set kusok_status = ? where kusok_id = ?";
-												jdbcTemplate.update(kusokStatusQuery,new Object[] {kusokStatus,kusokId});
-												//busad bagiin naag nart mon 
-												//adil naasnaar bichelt hiigdene
-												boolean memberResult = addDoneCountToConfirmedUsers(currentDoingPvhCount,USERID,detailId);
-												if(memberResult) {
-													//client ruu medeelel ochih heseg service call
-												}
-											}
-											
-											
-										}
-										if(isKusok==0) {
-											boolean isChangedPvhResult = changeOrderPvhStatus(deliveryId);
-											if(!isChangedPvhResult) {
-												System.err.println("pvhStatus uurchluh uyed aldaa garlaa");
-												status.setRollbackOnly();
-												confirmResult=false;
-											}
-											
-											//busad bagiin naag nart mon 
-											//adil naasnaar bichelt hiigdene
-											boolean memberResult = addDoneCountToConfirmedUsers(currentDoingPvhCount,USERID,detailId);
-											if(memberResult) {
-												//client ruu medeelel ochih heseg service call
-											}
-											if(!memberResult) {
-												System.err.println("batalsan bagiin gishuuded "
-														+ " batalsan toogn nemeh uyed aldaa garlaa");
-												status.setRollbackOnly();
-												
-												confirmResult=false;
-											}
-										}
-									}
+								//begining of the sliced workConfirmation
+								List<Map<String,String>> resultMapList 
+									=anyWorkService.createAnyWorkSalaryCalculationStuff(createdPvhUserRels, "pvh");
+								//end of the sliced workConfirmation
+								boolean finalResult = anyWorkService.saveConfirmPeriods(resultMapList);
+								if(!finalResult) {
+									
+									status.setRollbackOnly();
+									confirmResult = false;
+									return ;
 								}
 							}
 						}
@@ -285,7 +164,164 @@ public class PvhService {
 		}
 	}
 	
-	
+	// ene tohioldold naasan pvh aguulahaas hasalt hiigdene
+	// mon tuhain listiig bugd naagdaj duussan esehiig shalgaj tuhain
+	// bay_delproduct_rel_detail iin status iin uurchlunu 
+	public boolean chargeOffWareHouseAndChangeStatus(long pvhUserRelId,int currentDoingCount,long userId) {
+		try {
+			String lastConfirmQuery = " update bay_pvh_user_rel set "
+					+ "confirmed_done_pvh_count=(confirmed_done_pvh_count+done_pvh_count) ,  is_confirmed =  1"
+					+ "  where pvh_user_rel_id = ?";
+			jdbcTemplate.update(lastConfirmQuery, new Object[] {pvhUserRelId});
+			
+			String glueInfoQuery = 
+					" select done_pvh_count as donePvhCount,detail_id as detailId "+
+					" from bay_pvh_user_rel where pvh_user_rel_id = ? ";
+			Map<String,Object> glueInfo = jdbcTemplate.queryForMap(glueInfoQuery,new Object[] {pvhUserRelId});
+			int currentDoingPvhCount = Integer.valueOf(glueInfo.get("donePvhCount").toString());
+			long detailId = Long.valueOf(glueInfo.get("detailId").toString());
+			
+			String lastDoneCountQuery = "update bay_pvh_user_rel set "
+					+ "done_pvh_count=0,is_confirmed =  1  where pvh_user_rel_id = ?";
+			jdbcTemplate.update(lastDoneCountQuery, new Object[] {pvhUserRelId});
+			
+			String isKusokQuery = " select is_kusok from bay_delproduct_rel_detail where id= ? ";
+			int isKusok = jdbcTemplate.queryForObject(isKusokQuery, new Object[] {detailId},Integer.class);
+			
+			String delProductDetailQuery = null ;
+			if(isKusok==0) {
+				delProductDetailQuery="select \r\n" + 
+							" r.delivery_id as deliveryId, \r\n" +
+							" pvh.product_count as productCount, \r\n" +
+							" pvh.warehouse_id as wareHouseId, \r\n" +
+							" pvh.product_price as productPrice, \r\n" +
+							" pvh.product_id as productId, \r\n" +
+							" pvh.done_count as doneCount \r\n" +
+							
+							" from \r\n" + 
+							" del_deliveryproduct_rel r \r\n" + 
+							" left JOIN\r\n" + 
+							" bay_delproduct_rel_detail pvh on r.id=pvh.rel_id\r\n" +
+							
+							" left join bay_pvh_user_rel pur on pvh.id = pur.detail_id\r\n" + 
+							" where pur.pvh_user_rel_id = ?"; 
+			}
+			else {
+				delProductDetailQuery="select \r\n" + 
+						" pvh.product_count as productCount, \r\n" +
+						" pvh.warehouse_id as wareHouseId, \r\n" +
+						" pvh.product_price as productPrice, \r\n" +
+						" pvh.product_id as productId, \r\n" +
+						" pvh.done_count as doneCount \r\n" +
+						" from \r\n" + 
+						" bay_delproduct_rel_detail pvh \r\n" +
+						" left join bay_pvh_user_rel pur on pvh.id = pur.detail_id\r\n" + 
+						" where pur.pvh_user_rel_id = ?"; 
+			}
+			
+			//System.out.println(delProductIdAndDoneCountQuery+ " " +listUserRelId);
+			Map<String,Object> map = jdbcTemplate.queryForMap(delProductDetailQuery,
+						new Object[]{pvhUserRelId});
+			
+			
+			int productCount = Integer.valueOf(map.get("productCount").toString());
+			int doneCount = Integer.valueOf(map.get("doneCount").toString());
+			String productId = map.get("productId").toString();
+			String wareHouseId = map.get("wareHouseId").toString();
+			Double productPrice = Double.valueOf(map.get("productPrice").toString());
+			
+			long deliveryId = isKusok==0 ? Long.valueOf(map.get("deliveryId").toString()) : 0;
+			
+			//int doingCount = Integer.valueOf(map.get("doingCount").toString());
+			
+			int updatedDoneCount=doneCount+currentDoingPvhCount;
+			
+			if(updatedDoneCount>0) {
+				int pvhStatus = productCount==updatedDoneCount ? 2 :
+					productCount>=updatedDoneCount ? 1 : -1;
+					
+				if(pvhStatus==-1) {
+					return false;
+				}
+				else {
+					String mainUpdateQuery = " update bay_delproduct_rel_detail set done_count = ?,is_done=? where id = ? ";
+					jdbcTemplate.update(mainUpdateQuery,new Object[] {updatedDoneCount,pvhStatus,detailId});
+					if(isKusok==0) {
+						Map<String,Integer> statusMap = slicerService.getDeliveryStatus(deliveryId);
+						//zusegch nariin huvid 
+						int listStatus = statusMap.get("deliveryStatus");
+						
+						if(listStatus==-1) {
+							System.err.println("aldaa uusch zaaval rollback hiih shaardlagatai");
+							return false;
+						}
+						else {
+							String deliveryUpdateQuery = " update del_delivery set del_status = ? where id = ? ";
+							// end undsen zahialgiin status uurchilj bna 
+							if(statusMap.containsKey("fullStatus")) {
+								int delStatus = statusMap.get("fullStatus");
+								if(delStatus==2) {// zahialga ter chigeere duusna 
+									jdbcTemplate.update(deliveryUpdateQuery,new Object[] {2,deliveryId});
+									
+								}
+							}	
+							else {
+								jdbcTemplate.update(deliveryUpdateQuery,new Object[] {1,deliveryId});
+							}
+							
+						}
+					}
+					else {
+						String kusokIdQuery = " select pvh_kusok_id from bay_delproduct_rel_detail where id = ? ";
+						long kusokId =jdbcTemplate.queryForObject(kusokIdQuery,new Object[] {detailId},Long.class);
+						int kusokStatus = pvhKusokService.getPvhKusokStatus(kusokId);
+						if(kusokStatus==-1) {
+							System.err.println("kusok pvh giin status oloh uyed aldaa garlaa");
+							return false;
+						}
+						else {//change the kusok status 
+							String kusokStatusQuery = "update bay_pvh_kusok set kusok_status = ? where kusok_id = ?";
+							jdbcTemplate.update(kusokStatusQuery,new Object[] {kusokStatus,kusokId});
+							//busad bagiin naag nart mon 
+							//adil naasnaar bichelt hiigdene
+							boolean memberResult = addDoneCountToConfirmedUsers(currentDoingPvhCount,userId,detailId);
+							if(memberResult) {
+								//client ruu medeelel ochih heseg service call
+							}
+						}
+						
+						
+					}
+					WareHouseProductOutRel outRel=
+							wareHouseService.saveAndGetWareHouseOutHistory(wareHouseId, productId, currentDoingCount, productPrice);
+					System.out.println("wareHouseChargeOfResult "+wareHouseService.chargeOffWareHouse(outRel));
+					if(isKusok==0) {
+						boolean isChangedPvhResult = changeOrderPvhStatus(deliveryId);
+						if(!isChangedPvhResult) {
+							System.err.println("pvhStatus uurchluh uyed aldaa garlaa");
+							return false;
+						}
+						
+						//busad bagiin naagch nart mon 
+						//adil naasnaar bichelt hiigdene
+						boolean memberResult = addDoneCountToConfirmedUsers(currentDoingPvhCount,userId,detailId);
+						if(memberResult) {
+							//client ruu medeelel ochih heseg service call
+						}
+						if(!memberResult) {
+							return false;
+							
+						}
+					}
+				}
+			}
+			return true;
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return false;
+		}
+	}
 	
 	/**
 	 * Zusegchid zussen toogoo tuhain listend oruulah 
@@ -343,47 +379,44 @@ public class PvhService {
 										//herev ene ajliig hiih , batlah uur hun bhgui
 										//bol shuud confirmed bolood 
 										//shuud hiigdsen too ene hun dr bichegdej bas status n shalgahdah asuudal yarigdana
-										
-										
-										
 										//nevtersen hereglegchiin hiisen batlah shuugchidiig toolj bna 
 										String lastCheckQuery = " select "
-												+ "	count(pvh_confirm_id) from bay_pvh_user_rel_confirm"
-												+ "  where pvh_user_rel_id = ? and user_id!=? ";
+												+ "	count(rr.pvh_user_rel_id) "
+												+ " from bay_pvh_user_rel_confirm c"
+												+ " left join bay_pvh_user_rel r on c.pvh_user_rel_id=r.pvh_user_rel_id "
+												+ " left join bay_pvh_user_rel rr on c.user_id=rr.user_id "
+												
+												+ "  where r.pvh_user_rel_id = ? "
+												+ " and rr.is_active=1 "
+												+ " and rr.user_id != ? "
+												+ " and r.detail_id = rr.detail_id ";
 										
 										long checkCount = jdbcTemplate.queryForObject(lastCheckQuery, new Object[] {pvhUserRelId,loginedUserId}, Long.class);
-										
-										boolean allActive=false;
-										
-										if(checkCount>0) { // ter batalgaajuulah humuusn idevhitei esehiin shalgana 
-											String query = " select is_active as isActive from bay_pvh_user_rel where user_id in ("
-													+ " select user_id from bay_pvh_user_rel_confirm where pvh_user_rel_id = "+pvhUserRelId+") ";
-											
-											List<Map<String,Object>> maps = jdbcTemplate.queryForList(query);
-											for(Map map : maps) {
-												int isActive = Integer.valueOf(map.get("isActive").toString());
-												if(isActive>0) {
-													allActive=true;
-													break;
-												}
-											}
-										}
-										if(checkCount==0 || (checkCount>0 && !allActive)) { // shuugch baihgui esvel bsanch bugd idevhigui bval 
+										if(checkCount==0) { // shuugch baihgui esvel bsanch bugd idevhigui bval 
 											//tuahin zusegchiin hiisen ajliin toog hadaglah
 											String updateQuery = " update bay_pvh_user_rel set confirmed_done_pvh_count="
 													
 													+ " ? , done_pvh_count = 0 , is_confirmed=1 where pvh_user_rel_id=? ";
+											coreService.updateRecord(updateQuery, new Object[] {relUpdatedDonePvhCount,pvhUserRelId});
+											//for the salary calculation
+											Map<String,String> newGlues =new HashMap<String,String>();
+											newGlues.put("itemId", String.valueOf(pvhUserRelId));
+											newGlues.put("currentDoingCount", String.valueOf(donePvhCount));
+											List<Map<String,String>> createdPvhUserRels=new ArrayList<>();
+											createdPvhUserRels.add(newGlues);
+											//end of the salary calculation
 											
-//											jdbcTemplate.update(updateQuery, new Object[] {relUpdatedDonePvhCount,pvhUserRelId});
-//											boolean anyWorkResult = anyWorkService
-//													.createAnyWorkSalaryCalculationStuff(donePvhCount, pvhUserRelId, "pvh");
-//										
-//											if(!anyWorkResult) {
-//												System.err.println("naagchiin tsalingiin paramiin uyed aldaa garlaa");
-//												saveAndDoneResult=false;
-//												status.setRollbackOnly();
-//												
-//											}
+											//begining of the glued workConfirmation
+											List<Map<String,String>> resultMapList 
+												=anyWorkService.createAnyWorkSalaryCalculationStuff(createdPvhUserRels, "pvh");
+											//end of the sliced workConfirmation
+											boolean finalResult = anyWorkService.saveConfirmPeriods(resultMapList);
+											if(!finalResult) {
+												status.setRollbackOnly();
+												saveAndDoneResult=false;
+												return ;
+											}
+											//end of the glued workConfirmation
 											
 											//tuhain zusegchiin zussen toog tuhain ajild hadgalah
 											String productDelvieryUpdateQuery = " update bay_delproduct_rel_detail set done_count = ?  where id=? ";
@@ -401,6 +434,9 @@ public class PvhService {
 												delProductDetailQuery="select \r\n" + 
 														" r.delivery_id as deliveryId, \r\n" +
 														" d.product_count as productCount, \r\n" +
+														" d.warehouse_id as wareHouseId, \r\n" +
+														" d.product_id as productId, \r\n" +
+														" d.product_price as productPrice, \r\n" +
 														" d.done_count as doneCount \r\n" +
 														" from \r\n" + 
 														" del_deliveryproduct_rel r \r\n" + 
@@ -413,6 +449,9 @@ public class PvhService {
 												delProductDetailQuery="select \r\n" + 
 														
 														" d.product_count as productCount, \r\n" +
+														" d.warehouse_id as wareHouseId, \r\n" +
+														" d.product_id as productId, \r\n" +
+														" d.product_price as productPrice, \r\n" +
 														" d.done_count as doneCount \r\n" +
 														" from \r\n" + 
 														 
@@ -426,10 +465,16 @@ public class PvhService {
 											
 											int productCount = Integer.valueOf(map.get("productCount").toString());
 											long deliveryId = isKusok==0 ? Long.valueOf(map.get("deliveryId").toString()) : 0; 
+											String wareHouseId=map.get("wareHouseId").toString();
+											String productId=map.get("productId").toString();
+											Double productPrice=Double.valueOf(map.get("productPrice").toString());
+											WareHouseProductOutRel outRel=
+													wareHouseService.saveAndGetWareHouseOutHistory(wareHouseId, productId, donePvhCount, productPrice);
+											System.out.println("wareHouseChargeOfResult "+wareHouseService.chargeOffWareHouse(outRel));
 											
 											if(updatedDoneCount>0) {
-												int pvhStatus = productCount==relUpdatedDonePvhCount ? 2 :
-													productCount>=relUpdatedDonePvhCount ? 1 : -1;
+												int pvhStatus = productCount== updatedDoneCount? 2 :
+													productCount>=updatedDoneCount ? 1 : -1;
 													
 												if(pvhStatus==-1) {
 													//System.out.println("endl ireed bna lda ");
@@ -438,7 +483,7 @@ public class PvhService {
 												}
 												else {
 													String mainUpdateQuery = " update bay_delproduct_rel_detail set done_count = ?,is_done=? where id = ? ";
-													jdbcTemplate.update(mainUpdateQuery,new Object[] {relUpdatedDonePvhCount,pvhStatus,detailId});
+													jdbcTemplate.update(mainUpdateQuery,new Object[] {updatedDoneCount,pvhStatus,detailId});
 													
 													if(isKusok==0) {
 														Map<String,Integer> statusMap = slicerService.getDeliveryStatus(deliveryId);
@@ -491,10 +536,11 @@ public class PvhService {
 											}
 										}
 										else {
-											jdbcTemplate.update(finalUpdateQuery,new Object[] {donePvhCount,pvhUserRelId});
+											jdbcTemplate.update(finalUpdateQuery,new Object[] {relUpdatedDonePvhCount,pvhUserRelId});
 											//ene zusegchiig batlah humuusiin umnu ene zusegchiin hiisen ajliig batalsan bsang batalaagui bolgoj zasah heregtei
 											setJudgesToUnConfirmed(pvhUserRelId, loginedUserId);
 										}
+										
 									}
 								}
 							}
@@ -529,8 +575,17 @@ public class PvhService {
 			if(doingCount>0) {
 				
 				String checkQuery = " select \r\n" + 
-						"	count(pvh_confirm_id)\r\n" + 
-						"	from bay_pvh_user_rel_confirm where  is_confirmed=0 and pvh_user_rel_id = ? ";
+						"	count(rr.pvh_user_rel_id)\r\n" +
+						
+						"	from bay_pvh_user_rel_confirm c  \r\n" + 
+						"	left join bay_pvh_user_rel r on c.pvh_user_rel_id=r.pvh_user_rel_id\r\n" + 
+						"	left join banqtechcore_user u on c.user_id=u.id\r\n" + 
+						"	left join bay_pvh_user_rel rr on u.id = rr.user_id\r\n" + 
+						"	where \r\n" + 
+						"		rr.is_active=1\r\n" + 
+						"		and rr.detail_id=r.detail_id \r\n" +
+						"		and c.is_confirmed=0 \r\n" + 
+						"		and r.pvh_user_rel_id = ?";
 				long countResult = coreService.getCountingQueryResult(checkQuery, new Object[] {pvhUserRelId});
 				
 				boolean result = countResult==0 ? false : true;
@@ -561,6 +616,10 @@ public class PvhService {
 	boolean result = true;
 	public boolean  takePvhToUser(long userId,long detailId) {
 		try {
+			//ene ajliig avah bolomjtoi eseh 
+			if(!slicerService.isPossibleToGetWorkOrInActive(detailId, 3)) {
+				return false;
+			}
 			//umnu ene hun ene pvh g avsan esehiig shalgaj bna 
 			String checkCountQuery = " select count(pvh_user_rel_id) from bay_pvh_user_rel where "
 					+ " user_id = ? and detail_id = ?";
@@ -574,7 +633,8 @@ public class PvhService {
 						try {
 							//bagiin busad gishuudiin medeelel avch bna
 							String confirmQuery = " select  "
-														+ " user_id as userId   "
+														+ " user_id as userId,   "
+														+ " pvh_user_rel_id as pvhUserRelId   "
 														+ " from bay_pvh_user_rel where detail_id = ? "
 														
 														+ " and user_id != ? and is_active = 1";
@@ -610,16 +670,12 @@ public class PvhService {
 											DelProductDetailUserRelConfirm newConfirmer= new DelProductDetailUserRelConfirm();
 											newConfirmer.setUserId(cUserId);
 											newConfirmer.setPvhUserRelId(String.valueOf(newDelProductDetailUserRel.getPvhUserRelId()));
-											
 											em.persist(newConfirmer);
-											
-											// busad bagiin gishuudiin bas batalgaajuulagch 
-											//long delProductId, long currentListUserRelId , long userId
-											mapTeamUsersAsConfirmUsers(detailId,Long.valueOf(newDelProductDetailUserRel.getPvhUserRelId()),userId);
-											
 										}
 									}
 								}
+								
+								mapTeamUsersAsConfirmUsers(detailId,confirmUsers,userId);
 							}
 						}
 						catch(Exception e) {
@@ -678,35 +734,23 @@ public class PvhService {
 			return false;
 		}
 	}
-	
-	
-	
 	//ene shineer ajil avch baigaa hereglegch umnu ni ene bagt bgaa busad zusegch 
 	//nariin shuugch shuugch boloh function 
-	public boolean mapTeamUsersAsConfirmUsers(long delProductDetailId, long currentPvhUserRelId , long userId ) {
+	public boolean mapTeamUsersAsConfirmUsers(long delProductDetailId, List<Map<String,Object>> users , long newTeamMemberId ) {
 		
 		try {
-			String otherUsersOfCurrentPvhQuery = " select \r\n" + 
-					"	pvh_user_rel_id as pvhUserRelId \r\n" + 
-					"	\r\n" + 
-					"	from bay_pvh_user_rel where detail_id = ? and pvh_user_rel_id != ?";
-			
-			List<Map<String,Object>> otherTeamMembers = coreService.getNativeList(otherUsersOfCurrentPvhQuery,
-					new Object[] {delProductDetailId,currentPvhUserRelId});
-			
-			otherTeamMembers.parallelStream().forEach(map->{
+			users.parallelStream().forEach(map->{
 				long otherPvhUserRelId = Long.valueOf(map.get("pvhUserRelId").toString());
-				
 				String checkerQuery = " select count(pvh_confirm_id) from bay_pvh_user_rel_confirm "
 						+ "	where user_id = ? and pvh_user_rel_id = ?";
-				Object [] params = {userId,otherPvhUserRelId};
+				Object [] params = {newTeamMemberId,otherPvhUserRelId};
 				long countResult = coreService.getCountingQueryResult(checkerQuery, params);
 				// ene shineer ajil avch baigaa hereglegch umnu ni ene bagt bgaa busad zusegch 
 				//nariin shuugch baigaagui baih heregtei
 				
 				if(countResult==0) {
 					DelProductDetailUserRelConfirm newPvhConfirmer= new DelProductDetailUserRelConfirm();
-					newPvhConfirmer.setUserId(String.valueOf(userId));
+					newPvhConfirmer.setUserId(String.valueOf(newTeamMemberId));
 					newPvhConfirmer.setPvhUserRelId(String.valueOf(otherPvhUserRelId));
 					coreService.saveObject(newPvhConfirmer);
 				}
@@ -766,7 +810,7 @@ public class PvhService {
 								
 								"from bay_pvh_user_rel \r\n" + 
 								"	where\r\n" + 
-								"	detail_id = ?\r\n" + 
+								"	detail_id = ? and is_active=1\r\n" + 
 								"	and user_id!=? ";
 						
 						List<Map<String,Object>> members = 
@@ -789,11 +833,12 @@ public class PvhService {
 							
 							
 							jdbcTemplate.update(updateQuery,new Object[] {updatedConfirmedDonePvhCount,pvhUserRelId});
-//							boolean calcResult= anyWorkService.createAnyWorkSalaryCalculationStuff(doneCount, pvhUserRelId, "pvh");
-//							if(!calcResult) {
-//								confirmedUsersResult=false;
-//								status.setRollbackOnly();
-//							}
+							if(createdPvhUserRels!=null) {
+								Map<String,String> newGlues = new HashMap<String,String>();
+								newGlues.put("itemId", String.valueOf(pvhUserRelId));
+								newGlues.put("currentDoingCount", String.valueOf(doneCount));
+								createdPvhUserRels.add(newGlues);
+							}
 						});
 					}
 					catch (Exception e) {
@@ -803,9 +848,6 @@ public class PvhService {
 					}
 				}
 			});
-			
-			
-			
 			return confirmedUsersResult;
 		}
 		catch(Exception e) {
@@ -1184,16 +1226,17 @@ public class PvhService {
 					
 			pvh.setMyUnconfirmedCount(myUnconfirmedCount);
 			//ene ajliih hiih nevtersen hereglegchiig shuugchidiig db gees olj bna 
-			
 			List<ListUserDTO> judges = (List<ListUserDTO>)coreService.findAll(myPvhJudgesQuery,
-					new Object[] {userId,pvh.getDetailId()},listUserDTOPath);
+					new Object[] {pvh.getDetailId(),pvh.getDetailId(),userId},listUserDTOPath);
+			//System.out.println("myPvhJudgesQuery "+myPvhJudgesQuery);
 			//ene ajliin shuugchidiig setelj bgaa heseg
 			pvh.setMyJudges(judges);
 		}
 		//ene ajliig hiisen batlagdaagui baigaa humuusiig ene nevtersen hereglegch batlah heregtei 
 		// ter humuusiig db gees shuuj avch bna 
 		List<ListUserDTO> confirmations = (List<ListUserDTO>)coreService.findAll(myPvhConfirmationsQuery,
-				new Object[] {userId,pvh.getDetailId()},listUserDTOPath);
+				new Object[] {userId,pvh.getDetailId(),pvh.getDetailId(),userId},listUserDTOPath);
+		//System.out.println("myPvhConfirmationsQuery "+myPvhConfirmationsQuery);
 		//ene hunii shuuh humuusiig setelj bgaa heseg
 		pvh.setMyConfirmations(confirmations);
 	};
