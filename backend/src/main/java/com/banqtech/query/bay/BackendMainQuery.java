@@ -10,12 +10,13 @@ public class BackendMainQuery {
 				"	sum(dl.total_price) as productPrice ";
 	public static final String advancedSearchStatisticKusokPvhQuery=
 			" from 	bay_pvh_kusok d \r\n" + 
+			"			 left join banqtechcore_user u on d.user_id=u.id\r\n" +		
 			"			 left join bay_delproduct_rel_detail dl on dl.pvh_kusok_id=d.kusok_id\r\n" + 
 			"			 left join del_delivery_product dp on dp.id=dl.product_id\r\n" + 
 			"			 left join bay_product_color dcl on dp.color_id = dcl.id\r\n" + 
 			"			 left join bay_product_category dc on dp.cat_id \r\n" + 
 			"				where \r\n" + 
-			"					kusok_status in bekuSepp  ";
+			"					kusok_status in bekuSepp and dl.is_kusok=1 and dc.id=?  ";
 	//end of the kusok pvh
 	
 	

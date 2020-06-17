@@ -25,6 +25,7 @@ import com.banqtech.model.core.SDelivery;
 import com.banqtech.service.bay.BackendOrderSearchService;
 import com.banqtech.service.bay.BackendOrderService;
 import com.banqtech.service.bay.ClientUserService;
+import com.banqtech.service.bay.LoanOrderService;
 import com.banqtech.service.bay.LoanService;
 import com.banqtech.service.bay.WareHouseService;
 import com.banqtech.service.core.BanqtechCoreService;
@@ -42,6 +43,8 @@ public class BackendOrderController {
 	 public BackendOrderService orderService;
 	 @Autowired 
 	 public WareHouseService wareHouseService;
+	 @Autowired
+	 LoanOrderService loanOrderService ;
 	 @Autowired
 	 public BackendOrderSearchService orderSearchService;
 	 private static Logger logger = LogManager.getLogger(BackendOrderController.class);
@@ -156,11 +159,13 @@ public class BackendOrderController {
 	 @RequestMapping(value="/orderlist",method=RequestMethod.POST)
 	 public String getOrderList(@RequestBody String ctx) {
 		 try {
+			 System.out.println(ctx);
 			 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
 				 return "norole";
 		 	 }
 			 
 			 JSONObject ctxObj = new JSONObject(ctx);
+			 
 			 int perPage = ctxObj.getInt("perPage");
 			 int currentPage = ctxObj.getInt("currentPage");
 			 int beginPage = (currentPage-1)*perPage;
@@ -172,8 +177,9 @@ public class BackendOrderController {
 			 if(orderType.equals("done")) {
 				 delStatus=2;
 			 }
-			//System.out.println(beginPage + " " +perPage);
-			String selectQuery = 
+			 
+			 //System.out.println(beginPage + " " +perPage);
+			 String selectQuery = 
 					"  select \r\n" + 
 					"  d.id as deliveryId , \r\n" + 
 					"  d.is_loan as isLoan ,\r\n" + 
@@ -196,7 +202,8 @@ public class BackendOrderController {
 			 
 			String query = " from del_delivery d \r\n" + 
 								" left join banqtechcore_user u on d.user_id = u.id where del_status = "+delStatus+" ";
-			 
+			String sortType =  ctxObj.isNull("sortType") ? null : ctxObj.getString("sortType");
+			
 			String filter=ctxObj.getString("filter");
 			String filterQuery = null;
 			if(!filter.trim().isEmpty()) {
@@ -232,7 +239,7 @@ public class BackendOrderController {
 				query = query + dateQuery;
 			}
 			String groupQuery = " group by d.id ";
-			String orderQuery = "  order by d.id ";
+			String orderQuery = sortType==null ?  "  order by d.id  " : "  order by d.id "+sortType+" " ;
 			
 			query =selectQuery+ query+ groupQuery + orderQuery;
 			String countQuery = "select count(*) from ("+query+") t";
@@ -296,7 +303,7 @@ public class BackendOrderController {
 	  * */
 	 @RequestMapping(value="/advancedordersearch",method=RequestMethod.POST)
 	 public String getAdvancedSearchResult (@RequestBody String ctx) {
-		 System.out.println("the advanced search request camt with following arguments "+ctx);
+		 //System.out.println("the advanced search request camt with following arguments "+ctx);
 		 return new Gson().toJson(orderSearchService.getSearchResult(ctx)); 
 	 }
 	 /**
@@ -623,4 +630,37 @@ public class BackendOrderController {
 					  return "error";	
 		  }
 	 }
+	 
+	 
+	 /**
+	  * zahialgiin zeel tulultiin jagsaalt avah
+	  * @param String ctx bootstap table generated json string
+	  * @return herev aldaa uusehgui bol 'success' aldaa uusvel 'error' butsaana
+	  * */
+	 @RequestMapping(value="/orderloanlist",method=RequestMethod.POST)
+	 public GridDataDTO getOrderLoanList(@RequestBody String ctx ) throws Exception{
+		  try {
+			  return loanOrderService.getOrderLoanList(ctx);
+		  } 
+		  catch(Exception e) {
+			  logger.error("zahialgiin jagsaalt avah uyed aldaa garlaa: "+ e.getMessage()); 
+			  return null;
+		  }
+	 }
+	 /**
+	  * zahialgiin zeel tulultiin jagsaalt avah
+	  * @param String ctx bootstap table generated json string
+	  * @return herev aldaa uusehgui bol 'success' aldaa uusvel 'error' butsaana
+	  * */
+	 @RequestMapping(value="/postorderloan",method=RequestMethod.POST)
+	 public String postOrderLoan(@RequestBody String newOrderLoanJson ) throws Exception{
+		  try {
+			  return loanOrderService.saveOrUpdateOrderLoan(newOrderLoanJson) ? "success" : "error";
+		  } 
+		  catch(Exception e) {
+			  logger.error("zahialgiin jagsaalt avah uyed aldaa garlaa: "+ e.getMessage()); 
+			  return "error";
+		  }
+	 }
+	 
 }

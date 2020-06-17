@@ -207,7 +207,16 @@ public class ReferenceController {
 				 
 				 mappedClass="com.banqtech.dto.bay.WorkPriceRef";
 			 }
-			 
+			 if("orderLoan".equals(type)) {
+				 query ="select loan_id as loanId,"
+						+ " user_id as userId ,"
+				 		+ " taken_loan_by_card as takenLoanByCard ,"
+				 		+ " taken_loan_by_cash as takenLoanByCash , "
+				 		+ " loan_desc as loanDesc from "
+					 		+ " bay_order_loan where loan_id = ? ";
+				 
+				 mappedClass="com.banqtech.dto.bay.OrderLoanDTO";
+			 }
 			 if("listWorkPrice".equals(type)) {
 				 query =" select \n" + 
 				 		"p.id as id , \n" + 
@@ -407,7 +416,14 @@ public class ReferenceController {
     	if(newJSONArray.length()>0 && !type.trim().isEmpty()) {
     		String delIndexes=null;
     		for (int i=0;i<newJSONArray.length();i++) {
-    			long id = newJSONArray.getJSONObject(i).getLong("id");
+    			long id=0;
+    			if(type.equals("bay_order_loan")) {
+    				id= newJSONArray.getJSONObject(i).getLong("loanId");
+    			}
+    			else {
+    				id= newJSONArray.getJSONObject(i).getLong("id");
+    			}
+    			 
     			if(i==0) {
     				delIndexes=String.valueOf(id);
     			}
@@ -416,8 +432,8 @@ public class ReferenceController {
     			}
     		}
     		if(delIndexes!=null) {
-    			System.out.println(delIndexes);
-    			String deleteQuery = "delete from "+type+" where id in ("+delIndexes+")";
+    			String primaryKey=type.equals("bay_order_loan") ? "loan_id" : "id";
+    			String deleteQuery = "delete from "+type+" where "+primaryKey+" in ("+delIndexes+")";
     			banqtechCoreService.deleteRecord(deleteQuery, null);
     			
     		}

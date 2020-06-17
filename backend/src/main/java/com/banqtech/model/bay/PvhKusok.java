@@ -32,8 +32,9 @@ public class PvhKusok{
 	private Date modiDate;
 	private String orderNumber ;
 	private List<DelProductDetail> relDetails;
-	
 	private int kusokStaus;
+	private double takenCostByCash;
+	private double takenCostByCard; 
 	
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -110,6 +111,20 @@ public class PvhKusok{
 	}
 	public void setKusokStaus(int kusokStaus) {
 		this.kusokStaus = kusokStaus;
+	}
+	@Column(name="taken_cost_by_cash")
+	public double getTakenCostByCash() {
+		return takenCostByCash;
+	}
+	public void setTakenCostByCash(double takenCostByCash) {
+		this.takenCostByCash = takenCostByCash;
+	}
+	@Column(name="taken_cost_by_card")
+	public double getTakenCostByCard() {
+		return takenCostByCard;
+	}
+	public void setTakenCostByCard(double takenCostByCard) {
+		this.takenCostByCard = takenCostByCard;
 	}
 	
 }
