@@ -9,6 +9,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -57,6 +58,10 @@ public class BackendOrderController {
 	 BanqtechCoreService coreService;
 	 @Autowired
 	 CurrentDayCalculationService currentDayCalculationService;
+	 @Autowired
+	 SlicerService slicerService;
+	 @Autowired
+	 JdbcTemplate jdbcTemplate;
 	 private static Logger logger = LogManager.getLogger(BackendOrderController.class);
 	 private static String orderListQuery = "  SELECT\r\n" + 
 				"		r.product_id as deliveryProductId , \r\n" + 
@@ -161,7 +166,41 @@ public class BackendOrderController {
 			 //System.out.println("iishee shaagaad irvelch");
 			 return "norole";
 	 	 }
+		 long dbId = newDelivery.getDeliveryId();
 		 orderService.saveOrUpdateOrder(newDelivery);
+		 //herev zasch baival 
+		 if(dbId>0) {
+			//herev zasch baigaa tohioldold eronhii zahialgiin status shalgah heregtei
+			String hql = " from SDelivery where id=?0 ";
+			SDelivery dbDelivery = (SDelivery)banqtechCoreService.getCurrentById(hql,dbId);
+			
+			if(dbDelivery.getId()>0) {
+				//System.out.println("always came");
+				Map<String,Integer> map = slicerService.getDeliveryStatus(dbDelivery.getId());
+				if(map.containsKey("fullStatus")) {
+					int result = map.get("fullStatus");
+					if(result==2) {
+						System.out.println("conditional came");
+						dbDelivery.setDelStatus(result);
+						dbDelivery.setPvhStatus(result);
+						dbDelivery.setListStatus(result);
+					}
+				}
+				//list status
+				if(map.containsKey("deliveryStatus")) {
+					int result = map.get("deliveryStatus");
+					dbDelivery.setListStatus(result);	
+				}
+				//pvh status
+				if(map.containsKey("pvhStatus")) {
+					int result = map.get("pvhStatus");
+					dbDelivery.setPvhStatus(result);
+					
+				}
+				coreService.updateObject(dbDelivery);
+				
+			}
+		 }
 		 return "success";
 	 } 
 	 

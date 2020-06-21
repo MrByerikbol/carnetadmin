@@ -153,6 +153,7 @@ public class DeliveryProductDTO implements Serializable {
 			this.totalPrice=pRel.getTotalPrice();
 			this.relId=pRel.getId();
 			this.isDone=pRel.getIsDone();
+			this.doneCount=pRel.getDoneCount();
 			if(pRel.getListWorks().size()>0) {
 				this.listWorks=new ArrayList();
 				pRel.getListWorks().parallelStream().forEach(listWork->{
