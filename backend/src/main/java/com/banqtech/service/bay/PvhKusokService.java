@@ -73,6 +73,8 @@ public class PvhKusokService {
 			}
 			
 			newPvhKusok.setUserId(String.valueOf(pvhKusokDTO.getUserId()));
+			newPvhKusok.setTakenCostByCard(pvhKusokDTO.getTakenCostByCard());
+			newPvhKusok.setTakenCostByCash(pvhKusokDTO.getTakenCostByCash());
 			newPvhKusok.setTotalKusokPrice(this.getTotalPriceOfPvh(pvhKusokDTO.getRelDetails()));
 			if(newPvhKusok.getKusokId()==0) {
 				coreService.saveObject(newPvhKusok);

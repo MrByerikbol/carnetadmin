@@ -6,15 +6,21 @@ public class BackendMainQuery {
 			"select \r\n" + 
 				"	dc.cat_name as catName,	\r\n" + 
 				"	dc.id as catId,	\r\n" + 
-				"	sum(dl.product_count) as productCount,\r\n" + 
+				"	sum(dl.product_count) as productCount,\r\n" +
+				"	(case when wp.work_price is not null "
+				+ "		then sum(wp.work_price * dl.product_count) "
+				+ "		else 0	"
+				+ " end) as workPrice,\r\n" +
 				"	sum(dl.total_price) as productPrice ";
+		
 	public static final String advancedSearchStatisticKusokPvhQuery=
 			" from 	bay_pvh_kusok d \r\n" + 
 			"			 left join banqtechcore_user u on d.user_id=u.id\r\n" +		
 			"			 left join bay_delproduct_rel_detail dl on dl.pvh_kusok_id=d.kusok_id\r\n" + 
 			"			 left join del_delivery_product dp on dp.id=dl.product_id\r\n" + 
 			"			 left join bay_product_color dcl on dp.color_id = dcl.id\r\n" + 
-			"			 left join bay_product_category dc on dp.cat_id \r\n" + 
+			"			 left join bay_product_category dc on dp.cat_id \r\n" +
+			"			 left join bay_work_price wp on wp.id = dl.work_price_id \r\n" +
 			"				where \r\n" + 
 			"					kusok_status in bekuSepp and dl.is_kusok=1 and dc.id=?  ";
 	//end of the kusok pvh
@@ -30,7 +36,19 @@ public class BackendMainQuery {
 			"	  (select \r\n" + 
 			"		sum(rd.total_price) from bay_delproduct_rel_detail rd \r\n" + 
 			"			left join del_deliveryproduct_rel sr on rd.rel_id=sr.id   \r\n" + 
-			"			where sr.delivery_id=d.id and sr.id=r.id and rd.id=dl.id) as productPrice ";
+			"			where sr.delivery_id=d.id and sr.id=r.id and rd.id=dl.id) as productPrice ,\r\n"+
+			
+			"	 (select \r\n" + 
+			"		(case when\r\n" + 
+			"			wp.work_price is not null \r\n" + 
+			"				then wp.work_price*rd.product_count\r\n" + 
+			"				else 0\r\n" + 
+			"		end) \r\n" + 
+			"		from bay_delproduct_rel_detail rd \r\n" + 
+			"		left join del_deliveryproduct_rel sr on rd.rel_id=sr.id\r\n" + 
+			"		left join bay_work_price wp on wp.id=rd.work_price_id	\r\n" + 
+			"		where sr.delivery_id=d.id and sr.id=r.id and rd.id=dl.id)\r\n" + 
+			"			as workPrice ";
 	
 	
 	public static final String advancedSearchStatisticSelectQuery= " select \r\n" + 
@@ -40,7 +58,8 @@ public class BackendMainQuery {
 			"	 (select sum(product_count) "
 			+ "		from del_deliveryproduct_rel where id=r.id and delivery_id=d.id) as productCount,\r\n" +
 			"	 (select sum(total_price) "
-			+ "		from del_deliveryproduct_rel where id=r.id and delivery_id=d.id) as productPrice\r\n";
+			+ "		from del_deliveryproduct_rel where id=r.id and delivery_id=d.id) as productPrice,\r\n"
+			+" 	 0 as workPrice	";
 	
 	public static final String advancedSearchStatisticQuery = 
 			"	 from del_delivery d \r\n" + 
@@ -75,7 +94,7 @@ public class BackendMainQuery {
 			"		count(*) from bay_delproduct_rel_detail rd \r\n" + 
 			"			left join del_deliveryproduct_rel r on rd.rel_id=r.id   \r\n" + 
 			"			where r.delivery_id=d.id) as pvhCount,\r\n" + 
-			
+			"	CONCAT_WS('-',ou.lastname,ou.firstname) as regUserInfo,  \r\n"+
 			"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
 	public static final String advancedSearchQuery = " from del_delivery d \r\n" + 
 			" left join banqtechcore_user u on d.user_id = u.id \r\n"+
@@ -85,6 +104,7 @@ public class BackendMainQuery {
 			" left join bay_product_measure m on p.measure_id=m.id\r\n" + 
 			" left join bay_product_category c on p.cat_id = c.id\r\n" + 
 			" left join del_warehouse w on w.id = r.warehouse_id\r\n" +
+			" left join banqtechcore_user ou on d.reg_user_id = ou.id "+
 			//begining of the pvh
 			" left join bay_delproduct_rel_detail dl on r.id = dl.rel_id\r\n" +
 			" left join del_delivery_product dp on dp.id=dl.product_id\r\n" + 
@@ -251,7 +271,7 @@ public class BackendMainQuery {
 			"					(select user_id from bay_work_user_rel \r\n" + 
 			"						where work_id= ? and user_id=? and is_active = 1) group by u.id	  ";
 	
-	private static final String delListQuery = "  SELECT\r\n" + 
+	public static final String delListQuery = "  SELECT\r\n" + 
 			"		r.product_id as deliveryProductId , \r\n" + 
 			"		r.delivery_id as deliveryId , \r\n" + 
 			"		r.product_price as productPrice , \r\n" + 
@@ -302,7 +322,7 @@ public class BackendMainQuery {
 			
 			+ "             and r.delivery_id = ? group by r.id  ";
 	
-	private static final String delListUserQuery = " select \r\n" +
+	public static final String delListUserQuery = " select \r\n" +
 			
 			"ur.del_product_id as relId , \r\n" + 
 			"ur.user_id as userId , \r\n" +

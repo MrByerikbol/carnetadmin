@@ -1,6 +1,8 @@
 package com.banqtech.controller.bay;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import org.apache.logging.log4j.LogManager;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.banqtech.dto.bay.ListUserDTO;
 import com.banqtech.dto.bay.OrderListDTO;
 import com.banqtech.dto.bay.UserLoanDTO;
 import com.banqtech.dto.core.DelProductRelDetailDTO;
@@ -22,11 +25,14 @@ import com.banqtech.dto.core.GridDataDTO;
 import com.banqtech.model.bay.DelProductDetail;
 import com.banqtech.model.core.DeliveryProductRel;
 import com.banqtech.model.core.SDelivery;
+import com.banqtech.query.bay.BackendMainQuery;
 import com.banqtech.service.bay.BackendOrderSearchService;
 import com.banqtech.service.bay.BackendOrderService;
 import com.banqtech.service.bay.ClientUserService;
+import com.banqtech.service.bay.CurrentDayCalculationService;
 import com.banqtech.service.bay.LoanOrderService;
 import com.banqtech.service.bay.LoanService;
+import com.banqtech.service.bay.SlicerService;
 import com.banqtech.service.bay.WareHouseService;
 import com.banqtech.service.core.BanqtechCoreService;
 import com.google.gson.Gson;
@@ -47,6 +53,10 @@ public class BackendOrderController {
 	 LoanOrderService loanOrderService ;
 	 @Autowired
 	 public BackendOrderSearchService orderSearchService;
+	 @Autowired
+	 BanqtechCoreService coreService;
+	 @Autowired
+	 CurrentDayCalculationService currentDayCalculationService;
 	 private static Logger logger = LogManager.getLogger(BackendOrderController.class);
 	 private static String orderListQuery = "  SELECT\r\n" + 
 				"		r.product_id as deliveryProductId , \r\n" + 
@@ -64,13 +74,13 @@ public class BackendOrderController {
 				"		c.cat_name as catName ,\r\n" + 
 				"		w.warehouse_name as wareHouseName ,\r\n" +
 				"		r.warehouse_id as wareHouseId\r\n" +
-				
 				"		from del_deliveryproduct_rel r\r\n" + 
 				"		left join del_delivery_product p on p.id=r.product_id\r\n" + 
 				"		left join bay_product_color cl on p.color_id = cl.id\r\n" + 
 				"		left join bay_product_measure m on p.measure_id=m.id\r\n" + 
 				"		left join bay_product_category c on p.cat_id = c.id\r\n" + 
 				"		left join del_warehouse w on w.id = r.warehouse_id\r\n" + 
+				
 				"			where r.delivery_id = ? group by r.id  ";
 	 public static String listPvhQuery = " select \r\n" + 
 				"\r\n" + 
@@ -86,6 +96,12 @@ public class BackendOrderController {
 				"			then 0\r\n" + 
 				"			else d.work_price_id \r\n" + 
 				"	end) as workPriceId, " + 
+				"	(case\r\n" + 
+				"		when wp.work_price is null \r\n" + 
+				"			then 0\r\n" + 
+				"			else wp.work_price \r\n" + 
+				"	end) as workPrice, " +
+				
 				"	d.is_done as isDone ,\r\n" + 
 				"	cl.color_name as colorName ,\r\n" + 
 				"	m.measure_name as measureName , \r\n" + 
@@ -99,7 +115,8 @@ public class BackendOrderController {
 				"	left join bay_product_category c on c.id = p.cat_id\r\n" + 
 				"	left join bay_product_color   cl on cl.id = p.color_id\r\n" + 
 				"	left join bay_product_measure m on m.id = p.measure_id\r\n" + 
-				"	left join del_warehouse w on d.warehouse_id=w.id\r\n" + 
+				"	left join del_warehouse w on d.warehouse_id=w.id\r\n" +
+				"	left join bay_work_price wp on d.work_price_id=wp.id\r\n" +
 				"	\r\n" + 
 				"	where d.rel_id = ? group by d.id  ";
 	 public static String deliveryProductClassPath = "com.banqtech.dto.core.DeliveryProductDTO";
@@ -197,11 +214,13 @@ public class BackendOrderController {
 					"		count(*) from bay_delproduct_rel_detail rd \r\n" + 
 					"			left join del_deliveryproduct_rel r on rd.rel_id=r.id   \r\n" + 
 					"			where r.delivery_id=d.id) as pvhCount,\r\n" + 
-					
+					"	CONCAT_WS('-',ou.lastname,ou.firstname) as regUserInfo,  \r\n"+
 					"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
 			 
 			String query = " from del_delivery d \r\n" + 
-								" left join banqtechcore_user u on d.user_id = u.id where del_status = "+delStatus+" ";
+								" left join banqtechcore_user u on d.user_id = u.id "+
+								" left join banqtechcore_user ou on d.reg_user_id = ou.id "+
+								" where del_status = "+delStatus+" ";
 			String sortType =  ctxObj.isNull("sortType") ? null : ctxObj.getString("sortType");
 			
 			String filter=ctxObj.getString("filter");
@@ -258,12 +277,18 @@ public class BackendOrderController {
 			//System.out.println("orderListQuery "+orderListQuery);
 			String relDetailClassPath = "com.banqtech.dto.core.DelProductRelDetailDTO";
 			//System.out.println("listPvhQuery "+listPvhQuery);
-			
+			final String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
 			Consumer<DeliveryProductDTO> pvhConsumer= deliveryProduct -> {
 				List<DelProductRelDetailDTO> relDetails =
 						(List<DelProductRelDetailDTO>)banqtechCoreService.findAll(listPvhQuery,new Object[] {
 							deliveryProduct.getRelId()
 						}, relDetailClassPath);
+				relDetails.forEach(pvh->{
+					//ene ajliig hiih humuusiig oloh
+					List<ListUserDTO> pvhWorkers = (List<ListUserDTO>)coreService.findAll(BackendMainQuery.pvhWorkersQuery,
+							new Object[] {pvh.getDetailId()},listUserDTOPath);
+					pvh.setListUsers(pvhWorkers);
+				});
 				deliveryProduct.setRelDetails(relDetails);
 			};  
 			
@@ -272,6 +297,13 @@ public class BackendOrderController {
 					=(List<DeliveryProductDTO>)banqtechCoreService.findAll(orderListQuery,new Object[] {
 								deliveryDTO.getDeliveryId()
 					}, deliveryProductClassPath);
+				
+				//listiig zuseheer avsan zusegchidiig settelj bna 
+				deliveryProducts.parallelStream().forEach(list->{
+					List<ListUserDTO> listUsers = (List<ListUserDTO>)coreService.findAll(BackendMainQuery.delListUserQuery, 
+							new Object[] {list.getRelId()}, listUserDTOPath);
+					list.setListUsers(listUsers);
+				});
 				
 				//listiin pvh g setelj baigaa heseg
 				deliveryProducts.parallelStream().forEach(pvhConsumer);
@@ -662,5 +694,47 @@ public class BackendOrderController {
 			  return "error";
 		  }
 	 }
+	 
+	 //for the current day calculation
+	 /**
+	  * zahialgiin zeel tulultiin jagsaalt avah
+	  * @date 2020-06-21 Baybesik
+	  * @author Timur uli Byerikbol
+	  * @param String beginDate tootsoo hiih ehnii udur
+	  * @param String endDate tootsoo hiin suuliin udur
+	  * @return Map<String,Object> tuhain uduriin tootsoonii medeeleliig butsaana 
+	  * @Exception buh turliin aldaanuudiig barina barigdval shuud null butsaana 
+	  * */
+	 @RequestMapping(value="/getcurrentdaycalc",method=RequestMethod.POST)
+	 public Map<String,Map<String,Object>> getCurrentDayCalculationInfo(@RequestBody String param ){
+		  try {
+			  System.out.println("==current day calculation is started== "+param);
+			  JSONObject jsonObj = new JSONObject(param);
+			  String beginDate = jsonObj.getString("beginDate");
+			  String endDate = jsonObj.getString("endDate");
+			  Map<String,Map<String,Object>> calcInfo = new HashMap<String,Map<String,Object>>();
+			  //begining of the delivery
+			  calcInfo.put("deliveryCalc",
+					  currentDayCalculationService
+					  .getCurrentDayCalculationInfo("del_delivery", "delivery", beginDate, endDate));
+			  //begining of the kusok
+			  calcInfo.put("kusokCalc",
+					  currentDayCalculationService
+					  .getCurrentDayCalculationInfo("bay_pvh_kusok", "kusok", beginDate, endDate));
+			  //begining loan pay back
+			  calcInfo.put("loanCalc",
+					  currentDayCalculationService
+					  .getCurrentDayCalculationInfo("bay_order_loan", "loan", beginDate, endDate));
+			  
+			  return calcInfo;
+		  } 
+		  catch(Exception e) {
+			  logger.error("tuhain uduriin cassin tootsoonii medeelel avhad aldaa uuslee: "+ e.getMessage()); 
+			  return null;
+		  }
+	 }
+	 
+	 
+	 
 	 
 }

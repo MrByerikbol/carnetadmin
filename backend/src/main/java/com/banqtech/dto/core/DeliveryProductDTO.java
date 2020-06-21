@@ -36,6 +36,7 @@ public class DeliveryProductDTO implements Serializable {
 	boolean hasRelDetail;
 	int doneCount;
 	int leftCount;
+	
 	//ene ajliig avsan humuus
 	List<ListUserDTO> listUsers;
 	//nevtersen hereglegchiin batlah shaardlagatai humuus

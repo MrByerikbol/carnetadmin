@@ -810,7 +810,7 @@ public class SlicerService {
 			
 			String deliveryProductClassPath = "com.banqtech.dto.core.DeliveryProductDTO";
 			BanqtechClassLoader loader = new BanqtechClassLoader();
-	        final String  delListQuery = loader.getCommonKendoGridQuery("com.banqtech.query.bay.BackendMainQuery",
+	        final  String  delListQuery = loader.getCommonKendoGridQuery("com.banqtech.query.bay.BackendMainQuery",
 	    				"delListQuery");
 	        final String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
 	        final String delListUserQuery =loader.getCommonKendoGridQuery("com.banqtech.query.bay.BackendMainQuery",
@@ -828,10 +828,10 @@ public class SlicerService {
 								deliveryDTO.getDeliveryId()
 					}, deliveryProductClassPath);
 				
-				//listiig zuseheer avsan zusegchidiig settelj bna 
-				deliveryProducts.parallelStream().forEach(list->{
-					List<ListUserDTO> listUsers = (List<ListUserDTO>)coreService.findAll(delListUserQuery, 
-							new Object[] {list.getRelId()}, listUserDTOPath);
+					//listiig zuseheer avsan zusegchidiig settelj bna 
+					deliveryProducts.parallelStream().forEach(list->{
+						List<ListUserDTO> listUsers = (List<ListUserDTO>)coreService.findAll(delListUserQuery, 
+								new Object[] {list.getRelId()}, listUserDTOPath);
 					list.setListUsers(listUsers);
 					
 				});

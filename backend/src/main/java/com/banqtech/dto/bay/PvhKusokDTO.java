@@ -17,6 +17,8 @@ public class PvhKusokDTO implements Serializable{
 	int kusokStatus;
 	String userInfo;
 	String orderDate ;
+	double takenCostByCash;
+	double takenCostByCard; 
 	
 	OrderUserDTO orderUser ;
 	List<DelProductRelDetailDTO> relDetails;
@@ -32,7 +34,8 @@ public class PvhKusokDTO implements Serializable{
 		this.kusokId=dbPvhKusok.getKusokId();
 		this.userId=Long.valueOf(dbPvhKusok.getUserId());
 		this.kusokStatus=dbPvhKusok.getKusokStaus();
-		
+		this.takenCostByCard=dbPvhKusok.getTakenCostByCard();
+		this.takenCostByCash=dbPvhKusok.getTakenCostByCash();
 		if (userId>0) {
 			User user = dbPvhKusok.getUser();
 			String firstName = user.getFirstName();
@@ -131,6 +134,20 @@ public class PvhKusokDTO implements Serializable{
 	public void setOrderDate(String orderDate) {
 		this.orderDate = orderDate;
 	}
-	
 
+	public double getTakenCostByCash() {
+		return takenCostByCash;
+	}
+
+	public void setTakenCostByCash(double takenCostByCash) {
+		this.takenCostByCash = takenCostByCash;
+	}
+
+	public double getTakenCostByCard() {
+		return takenCostByCard;
+	}
+
+	public void setTakenCostByCard(double takenCostByCard) {
+		this.takenCostByCard = takenCostByCard;
+	}
 }

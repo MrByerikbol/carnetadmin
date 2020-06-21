@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import com.banqtech.controller.bay.BackendOrderController;
+import com.banqtech.dto.bay.ListUserDTO;
 import com.banqtech.dto.bay.OrderListDTO;
 import com.banqtech.dto.core.DelProductRelDetailDTO;
 import com.banqtech.dto.core.DeliveryDTO;
@@ -39,6 +40,7 @@ public class BackendOrderSearchService {
 						"select "
 						+ " t.catName as catName ,\r\n"
 						+ " sum(t.productCount) as productCount,\r\n"
+						+ " sum(t.workPrice) as workPrice,\r\n"
 						+ " sum(t.productPrice) as totalOrderPrice from ( " + getQueryBody(ctx,true,true,0) 
 						+ " group by dl.id " +") t where t.catId="+catId+" group by t.catId";
 				pvhCatId=catId;
@@ -50,6 +52,7 @@ public class BackendOrderSearchService {
 							"select "
 							+ " t.catName as catName ,\r\n"
 							+ " sum(t.productCount) as productCount,\r\n"
+							+ " sum(t.workPrice) as workPrice,\r\n"
 							+ " sum(t.productPrice) as totalOrderPrice from ( " + getQueryBody(ctx,true,false,0) 
 							+ " group by r.id " +") t group by t.catId";
 					
@@ -61,6 +64,7 @@ public class BackendOrderSearchService {
 							"select "
 							+ " t.catName as catName ,\r\n"
 							+ " sum(t.productCount) as productCount,\r\n"
+							+ " sum(t.workPrice) as workPrice,\r\n"
 							+ " sum(t.productPrice) as totalOrderPrice from ( " + getQueryBody(ctx,true,true,pvhCatId) 
 							+ " group by dl.id " +") t where t.catId="+pvhCatId+" group by t.catId";
 					
@@ -72,6 +76,7 @@ public class BackendOrderSearchService {
 							"select "
 							+ " t.catName as catName ,\r\n"
 							+ " sum(t.productCount) as productCount,\r\n"
+							+ " sum(t.workPrice) as workPrice,\r\n"
 							+ " sum(t.productPrice) as totalOrderPrice from ( " + getQueryBody(ctx,true,false,0) 
 							+ " group by r.id " +") t where t.catId="+catId+" group by t.catId";
 				}	
@@ -91,6 +96,8 @@ public class BackendOrderSearchService {
 						r.put("catName", "kusokPVH");
 						r.put("productCount", m.get("productCount"));
 						r.put("totalOrderPrice", m.get("totalOrderPrice"));
+						r.put("workPrice", m.get("workPrice"));
+					
 						statisticInfo.add(r);
 					}
 				);
@@ -137,6 +144,7 @@ public class BackendOrderSearchService {
 		String statisticQuery = "select "
 				+ " t.catName as catName ,\r\n"
 				+ " sum(t.productCount) as productCount,\r\n"
+				+ " sum(t.workPrice) as workPrice,\r\n"
 				+ " sum(t.productPrice) as totalOrderPrice from ( " + getKusokQueryBody(ctx)  
 				+ " group by dl.id " +") t where t.catId="+pvhCatId+" group by t.catId";
 		return statisticQuery;
@@ -359,20 +367,32 @@ public class BackendOrderSearchService {
 			return null;
 		}
 	}
-	
+	final String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
 	Consumer<DeliveryProductDTO> pvhConsumer= deliveryProduct -> {
 		List<DelProductRelDetailDTO> relDetails =
 				(List<DelProductRelDetailDTO>)banqtechCoreService.findAll(BackendOrderController.listPvhQuery,new Object[] {
 					deliveryProduct.getRelId()
 				}, BackendOrderController.relDetailClassPath);
+		relDetails.forEach(pvh->{
+			//ene ajliig hiih humuusiig oloh
+			List<ListUserDTO> pvhWorkers = (List<ListUserDTO>)banqtechCoreService.findAll(BackendMainQuery.pvhWorkersQuery,
+					new Object[] {pvh.getDetailId()},listUserDTOPath);
+			pvh.setListUsers(pvhWorkers);
+		});
 		deliveryProduct.setRelDetails(relDetails);
 	};  
 	Consumer<DeliveryDTO> consumer = deliveryDTO -> {
+		
 		List<DeliveryProductDTO> deliveryProducts
 			=(List<DeliveryProductDTO>)banqtechCoreService.findAll(BackendMainQuery.searchMainDelProductQuery,new Object[] {
 						deliveryDTO.getDeliveryId()
 			}, BackendOrderController.deliveryProductClassPath);
-		
+		//listiig zuseheer avsan zusegchidiig settelj bna 
+		deliveryProducts.parallelStream().forEach(list->{
+			List<ListUserDTO> listUsers = (List<ListUserDTO>)banqtechCoreService.findAll(BackendMainQuery.delListUserQuery, 
+					new Object[] {list.getRelId()}, listUserDTOPath);
+			list.setListUsers(listUsers);
+		});
 		//listiin pvh g setelj baigaa heseg
 		deliveryProducts.parallelStream().forEach(pvhConsumer);
 		//zahialgiin list g setelj baigaa heseg

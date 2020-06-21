@@ -27,6 +27,7 @@ public class DeliveryDTO implements Serializable{
 	double takenCostByCash;
 	long regUserId ;
 	double deliveryLoan;
+	String regUserInfo;
 	
 	public void setUserInfo(String userInfo) {
 		this.userInfo = userInfo;
@@ -192,4 +193,11 @@ public class DeliveryDTO implements Serializable{
 	public void setDeliveryLoan(double deliveryLoan) {
 		this.deliveryLoan = deliveryLoan;
 	}
+	public String getRegUserInfo() {
+		return regUserInfo;
+	}
+	public void setRegUserInfo(String regUserInfo) {
+		this.regUserInfo = regUserInfo;
+	}
+	
 }
