@@ -27,6 +27,7 @@ public class DelProductRelDetailDTO implements Serializable{
 	String wareHouseName ;
 	int isDone ;
 	double workPrice ;
+	
 	long catId ;
 	long colorId ;
 	long measureId ;
