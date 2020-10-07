@@ -1,5 +1,7 @@
 package com.banqtech.service.bay;
 import java.util.List;
+import java.util.Map;
+
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -123,6 +125,8 @@ public class LoanOrderService {
 							" where date(l.created_date) ='"+beginDate+"'" :
 							" where date(l.created_date) >='"+beginDate+"' and  date(l.created_date) <= '"+endDate+"'";
 				}
+				//main Stream getting false
+				
 				dateQuery = dateRange;
 			}
 			if(dateQuery!=null) {
@@ -136,6 +140,7 @@ public class LoanOrderService {
 			List resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
 			String countQuery = "select count(*) from ("+query+") t";
 			long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);
+			//private String lastName; private String fistName ;
 			return new GridDataDTO(resultList,recordCount);
 			 
 		 }
@@ -144,4 +149,46 @@ public class LoanOrderService {
 			 return null;
 		 }
 	}
+	
+	/**
+	  * @author Byerikbol
+	  * date 2020 - 10 - 07 Astana
+	  * zeel avsan hunii zeeliin niilber dung haruulah , bas zeeliinhen deed hemjeeg haritsuulj haruulah
+	  *  
+	  * @param userId zeel avsan tuhain hereglegchiin id  
+	  * @version 1.0
+	  * @exception ymarch turliin exception barih ba shuud 0 butsaana  
+	  * @Return Map<String,Double> zeeliin medeeleliig aguulsan map 
+	  * 
+	  * */ 
+	public Map<String,Object> getParticularUserLoanSum (long userId) {
+		System.out.println("tuhain hereglegchiin zeeliin medeelel avah huselt irlee "+userId);
+		try {
+			String currentUserLoanQuery = " select\n"
+					+ "	CONCAT_WS(\"-\",u.lastname,u.firstname) as userInfo, \n"
+					+ "	u.loan_limit as loanLimit, \n"
+					+ "	sum(ol.loan) - (sum(ol.taken_loan_by_cash) + sum(ol.taken_loan_by_card)) as loanBalance,\n"
+					+ "	u.loan_limit - (sum(ol.loan) - (sum(ol.taken_loan_by_cash) + sum(ol.taken_loan_by_card))) as loanDiff\n"
+					+ "from \n"
+					+ "	bay_order_loan ol \n"
+					+ "	left join banqtechcore_user u on u.id = ol.user_id \n"
+					+ "	where user_id = ? \n"
+					+ "	group by ol.user_id  ";
+			
+			Map<String,Object> loanInfo = jdbcTemplate.queryForMap(currentUserLoanQuery, new Object[]{userId});
+			
+			return loanInfo;
+			
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return null;
+		}
+		
+	}
+	
+	
+	
+	
+	
 }

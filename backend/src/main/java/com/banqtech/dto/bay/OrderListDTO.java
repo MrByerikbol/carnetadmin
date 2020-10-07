@@ -1,6 +1,7 @@
 package com.banqtech.dto.bay;
 
 import java.io.Serializable;
+import java.util.Map;
 
 import com.banqtech.dto.core.GridDataDTO;
 
@@ -10,6 +11,7 @@ public class OrderListDTO implements Serializable{
 	int sumOfOrderList = 0;
 	
 	GridDataDTO gridData ;
+	Map<String,Object> clientLoanInformation;
 	
 	public OrderListDTO() {}
 	public OrderListDTO(double sumOfOrderPrice, int sumOfOrderPvh, int sumOfOrderList, GridDataDTO gridData) {
@@ -50,5 +52,12 @@ public class OrderListDTO implements Serializable{
 	public void setGridData(GridDataDTO gridData) {
 		this.gridData = gridData;
 	}
+	public Map<String, Object> getClientLoanInformation() {
+		return clientLoanInformation;
+	}
+	public void setClientLoanInformation(Map<String, Object> clientLoanInformation) {
+		this.clientLoanInformation = clientLoanInformation;
+	}
+	
 
 }

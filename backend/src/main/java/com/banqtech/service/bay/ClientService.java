@@ -36,6 +36,7 @@ public class ClientService {
 	@Autowired
 	PvhService pvhService;
 	@Autowired
+	LoanOrderService loanOrderService;
 	JdbcTemplate jdbcTemplate;
 	
 	/**
@@ -196,6 +197,8 @@ public class ClientService {
 			}
 			
 			OrderListDTO orderListDTO = new OrderListDTO(0, 0, 0, gridData);
+			orderListDTO.setClientLoanInformation(loanOrderService.getParticularUserLoanSum(loginedUser.getId()));
+			
 			return orderListDTO;
 		}
 		catch(Exception e) {

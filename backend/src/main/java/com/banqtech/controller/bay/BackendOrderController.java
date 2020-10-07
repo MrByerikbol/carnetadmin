@@ -773,6 +773,29 @@ public class BackendOrderController {
 		  }
 	 }
 	 
+	 /**
+	  * belgili bir clienttin nesie algan ahbaratin koru
+	  * @author Timur uli Berikol Astana 2020-10-07
+	  * @param userId nesiesin koreu hajet cliettin bazadagi id 
+	  * @return eger hate shihsa null nemese ahbaratti json retinde jiberedi
+	  * */
+	 
+	 @RequestMapping(value="/currentloaninfo",method=RequestMethod.POST)
+	 public Map<String,Object> getCurrentLoanInfo(@RequestBody String loanJson){
+		  try {
+			  long userId = new JSONObject(loanJson).getLong("userId");
+			  System.out.println("jeke client nesie ahbaratin aluga request keldi "+userId);
+			  //System.out.println(new Gson().toJson(loanOrderService.getParticularUserLoanSum(userId)));
+			  return loanOrderService.getParticularUserLoanSum(userId);
+			  
+		  } 
+		  catch(Exception e) {
+			  logger.error("zahialgiin jagsaalt avah uyed aldaa garlaa: "+ e.getMessage()); 
+			  return null;
+		  }
+	 }
+	 
+	 
 	 
 	 
 	 
