@@ -37,7 +37,7 @@ public class WareHouse implements Serializable{
 	public void setWareHouseName(String wareHouseName) {
 		this.wareHouseName = wareHouseName;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="wareHouse", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="wareHouse", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<WareHouseProductRel> getvProducts() {
 		return vProducts;
@@ -45,7 +45,7 @@ public class WareHouse implements Serializable{
 	public void setvProducts(List<WareHouseProductRel> vProducts) {
 		this.vProducts = vProducts;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="wareHouse", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="wareHouse", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<WareHouseProductOutRel> getvOutProducts() {
 		return vOutProducts;
@@ -53,7 +53,7 @@ public class WareHouse implements Serializable{
 	public void setvOutProducts(List<WareHouseProductOutRel> vOutProducts) {
 		this.vOutProducts = vOutProducts;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="wareHouse", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="wareHouse", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<WareHouseProductStaticRel> getvStaticProducts() {
 		return vStaticProducts;

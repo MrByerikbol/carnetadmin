@@ -106,7 +106,7 @@ public class Menu implements Serializable{
         this.icon = icon;
     }
 
-    @OneToMany(fetch=FetchType.LAZY, mappedBy="menu", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OneToMany(fetch=FetchType.LAZY, mappedBy="menu", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
     
     public List<RoleMenuRel> getVroles() {
@@ -140,7 +140,7 @@ public class Menu implements Serializable{
         this.createduser_id = createduser_id;
     }
 
-    @OneToMany(fetch=FetchType.LAZY, mappedBy="parent", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OneToMany(fetch=FetchType.LAZY, mappedBy="parent", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
    
     public List<Menu> getChildren() {

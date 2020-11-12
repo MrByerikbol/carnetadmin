@@ -90,7 +90,7 @@ public class PvhKusok{
 		this.userId = userId;
 	}
 	@OneToMany(fetch=FetchType.LAZY, mappedBy="pvhKusok",
-			cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+			cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<DelProductDetail> getRelDetails() {
 		return relDetails;

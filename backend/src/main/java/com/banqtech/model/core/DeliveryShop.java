@@ -68,7 +68,7 @@ public class DeliveryShop {
 		this.modiDate = modiDate;
 	}
 	
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="deliveryShop", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="deliveryShop", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<SDelivery> getDeliveries() {
 		return deliveries;

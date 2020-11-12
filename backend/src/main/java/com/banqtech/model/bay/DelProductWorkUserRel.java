@@ -120,10 +120,7 @@ public class DelProductWorkUserRel {
 	public void setIsConfirmed(int isConfirmed) {
 		this.isConfirmed = isConfirmed;
 	}
-	
-
-	
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="workUserRel", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="workUserRel", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
 	@OrderBy("work_confirm_id asc")
 	public List<DelProductWorkUserRelConfirm> getConfirms() {
 		return confirms;
@@ -153,7 +150,7 @@ public class DelProductWorkUserRel {
 		this.delProductWork = delProductWork;
 	}
 	
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="workWork", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="workWork", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
 	@OrderBy("any_id asc")
 	public List<AnyWorkConfirm> getAnyConfirms() {
 		return anyConfirms;

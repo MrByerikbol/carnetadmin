@@ -97,7 +97,7 @@ public class DeliveryProductRel implements Serializable{
 	public void setTotalPrice(double totalPrice) {
 		this.totalPrice = totalPrice;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="delProductRel", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="delProductRel", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<DelProductDetail> getDetails() {
 		return details;
@@ -106,7 +106,7 @@ public class DeliveryProductRel implements Serializable{
 		this.details = details;
 	}
 	
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="delProduct", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="delProduct", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<DelProductWork> getListWorks() {
 		return listWorks;
@@ -114,7 +114,7 @@ public class DeliveryProductRel implements Serializable{
 	public void setListWorks(List<DelProductWork> listWorks) {
 		this.listWorks = listWorks;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="delProduct", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="delProduct", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<ListUserRel> getvUsers() {
 		return vUsers;

@@ -202,6 +202,23 @@ public class SlicerController {
 		 } 
 	}
 	
+	@RequestMapping(value="/getstatistic",method=RequestMethod.POST)
+	public @ResponseBody List getSlicedCount(@RequestBody String rJson) {
+		 try {
+			 //System.out.println(rJson);
+			 JSONObject obj = new JSONObject(rJson);
+			 String beginDate = obj.getString("beginDate");
+			 String endDate = obj.getString("endDate");
+			 return slicerService.getCurrentUserSlicedListCount(beginDate, endDate);
+		 }
+		 catch(Exception e) {
+			 e.printStackTrace();
+			 logger.error(" kesushi kesken listtisin algan kezde hate shihti "+ e.getMessage());
+			 
+			 return null;
+		 } 
+	}
+	
 	
 	
 	

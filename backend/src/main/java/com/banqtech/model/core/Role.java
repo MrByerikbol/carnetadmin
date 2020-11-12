@@ -42,7 +42,7 @@ public class Role {
 
 
 
-    @OneToMany(fetch=FetchType.LAZY, mappedBy="role", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OneToMany(fetch=FetchType.LAZY, mappedBy="role", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
    
     public List<UserRoleRel> getVusers() {
@@ -52,7 +52,7 @@ public class Role {
     public void setVusers(List<UserRoleRel> vusers) {
         this.vusers = vusers;
     }
-    @OneToMany(fetch=FetchType.LAZY, mappedBy="role", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OneToMany(fetch=FetchType.LAZY, mappedBy="role", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 
     public List<RoleMenuRel> getVmenus() {

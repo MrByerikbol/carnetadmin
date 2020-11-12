@@ -164,17 +164,32 @@ public class LoanOrderService {
 	public Map<String,Object> getParticularUserLoanSum (long userId) {
 		System.out.println("tuhain hereglegchiin zeeliin medeelel avah huselt irlee "+userId);
 		try {
-			String currentUserLoanQuery = " select\n"
-					+ "	CONCAT_WS(\"-\",u.lastname,u.firstname) as userInfo, \n"
-					+ "	u.loan_limit as loanLimit, \n"
-					+ "	sum(ol.loan) - (sum(ol.taken_loan_by_cash) + sum(ol.taken_loan_by_card)) as loanBalance,\n"
-					+ "	u.loan_limit - (sum(ol.loan) - (sum(ol.taken_loan_by_cash) + sum(ol.taken_loan_by_card))) as loanDiff\n"
-					+ "from \n"
-					+ "	bay_order_loan ol \n"
-					+ "	left join banqtechcore_user u on u.id = ol.user_id \n"
-					+ "	where user_id = ? \n"
-					+ "	group by ol.user_id  ";
+			String currentUserLoanQuery = "  select \r\n"
+					+ "	dl.kuserInfo,\r\n"
+					+ "	u.loan_limit as loanLimit ,\r\n"
+					+ "	(case\r\n"
+					+ "		when li.totalLoanPaid is null \r\n"
+					+ "			then \r\n"
+					+ "				sum(dl.delLoan)\r\n"
+					+ "			else \r\n"
+					+ "			sum(dl.delLoan)-sum(li.totalLoanPaid) \r\n"
+					+ "	 end) \r\n"
+					+ "	as sumOfLoan,\r\n"
+					+ "	(case\r\n"
+					+ "		when li.totalLoanPaid is null \r\n"
+					+ "			then \r\n"
+					+ "				u.loan_limit - sum(dl.delLoan)\r\n"
+					+ "			else \r\n"
+					+ "			u.loan_limit - (sum(dl.delLoan)-sum(li.totalLoanPaid))\r\n"
+					+ "	 end) \r\n"
+					+ "	as possLoan\r\n"
+					+ "	\r\n"
+					+ "from \r\n"
+					+ "banqtechcore_user u \r\n"
+					+ "	left join bay_delivery_loan dl on u.id = dl.dUserId\r\n"
+					+ "	left join bay_loan_info li on u.id=li.luserId where u.id= ? ";
 			
+			//System.out.println(currentUserLoanQuery);
 			Map<String,Object> loanInfo = jdbcTemplate.queryForMap(currentUserLoanQuery, new Object[]{userId});
 			
 			return loanInfo;

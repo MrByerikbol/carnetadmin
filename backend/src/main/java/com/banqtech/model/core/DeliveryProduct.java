@@ -57,7 +57,7 @@ public class DeliveryProduct {
 	public void setProductPrice(double productPrice) {
 		this.productPrice = productPrice;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="deliveryProduct", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="deliveryProduct", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<DeliveryProductRel> getvDeliveries() {
 		return vDeliveries;
@@ -65,7 +65,7 @@ public class DeliveryProduct {
 	public void setvDeliveries(List<DeliveryProductRel> vDeliveries) {
 		this.vDeliveries = vDeliveries;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="deliveryProduct", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="deliveryProduct", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<WareHouseProductRel> getvWareHouses() {
 		return vWareHouses;
@@ -97,7 +97,7 @@ public class DeliveryProduct {
 	public void setProductOutPrice(double productOutPrice) {
 		this.productOutPrice = productOutPrice;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="product", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="product", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<WareHouseProductOutRel> getvOutWareHouses() {
 		return vOutWareHouses;
@@ -105,7 +105,7 @@ public class DeliveryProduct {
 	public void setvOutWareHouses(List<WareHouseProductOutRel> vOutWareHouses) {
 		this.vOutWareHouses = vOutWareHouses;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="product", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="product", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<WareHouseProductStaticRel> getvStaticWareHouses() {
 		return vStaticWareHouses;
@@ -113,7 +113,7 @@ public class DeliveryProduct {
 	public void setvStaticWareHouses(List<WareHouseProductStaticRel> vStaticWareHouses) {
 		this.vStaticWareHouses = vStaticWareHouses;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="product", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="product", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<DelProductDetail> getvDelProductRels() {
 		return vDelProductRels;

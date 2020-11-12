@@ -129,7 +129,7 @@ public class AnyWorkConfirm {
 	public void setWorkWork(DelProductWorkUserRel workWork) {
 		this.workWork = workWork;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="anyWorkConfirm", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="anyWorkConfirm", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("any_work_period_id asc")
 	public List<AnyWorkPeriod> getAnyWorkPeriods() {
 		return anyWorkPeriods;

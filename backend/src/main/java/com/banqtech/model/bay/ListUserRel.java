@@ -101,7 +101,7 @@ public class ListUserRel {
 		this.doneCount = doneCount;
 	}
 	
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="listUserRel", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="listUserRel", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
 	@OrderBy("confirm_id asc")
 	public List<ListUserRelConfirm> getConfirms() {
 		return confirms;
@@ -109,7 +109,7 @@ public class ListUserRel {
 	public void setConfirms(List<ListUserRelConfirm> confirms) {
 		this.confirms = confirms;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="listWork", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="listWork", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
 	@OrderBy("any_id asc")
 	public List<AnyWorkConfirm> getAnyConfirms() {
 		return anyConfirms;

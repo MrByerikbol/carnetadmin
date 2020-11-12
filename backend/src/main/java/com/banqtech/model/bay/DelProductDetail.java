@@ -205,7 +205,7 @@ public class DelProductDetail implements Serializable{
 	public void setDoneCount(int doneCount) {
 		this.doneCount = doneCount;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="productDetail", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="productDetail", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("pvh_user_rel_id asc")
 	public List<DelProductDetailUserRel> getvUsers() {
 		return vUsers;

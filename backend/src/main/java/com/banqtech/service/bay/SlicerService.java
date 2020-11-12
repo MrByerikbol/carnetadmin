@@ -1321,5 +1321,22 @@ public class SlicerService {
 			return false;
 		}
 	}
+	public List getCurrentUserSlicedListCount(String beginDate , String endDate) {
+		String sql = " select \r\n"
+				+ "	pc.cat_name as catName ,\r\n"
+				+ "	sum(l.confirmed_done_count) as doneCount  \r\n"
+				+ "	\r\n"
+				+ "from bay_list_user_rel l\r\n"
+				+ "	left join del_deliveryproduct_rel dp on l.del_product_id=dp.id\r\n"
+				+ "	left join del_delivery_product p on p.id = dp.product_id\r\n"
+				+ "	left join bay_product_category pc on p.cat_id = pc.id \r\n"
+				+ "	left join banqtechcore_user u on l.user_id=u.id\r\n"
+				+ "		where u.id = ? and date(l.modi_date) >= ? and date(l.modi_date) <= ?\r\n"
+				+ "		\r\n"
+				+ "			group by pc.id order by pc.cat_name ";
+		
+		return jdbcTemplate
+				.queryForList(sql,new Object[] {coreService.getLoginedUser().getId(),beginDate,endDate});
+	}
 	
 }

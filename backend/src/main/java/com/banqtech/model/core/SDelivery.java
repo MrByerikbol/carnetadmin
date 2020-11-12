@@ -144,7 +144,7 @@ public class SDelivery {
 	}
 	
 	
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="delivery", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="delivery", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<UserLoan> getUserLoans() {
 		return userLoans;
@@ -166,7 +166,7 @@ public class SDelivery {
 	public void setDeliveryShopId(String deliveryShopId) {
 		this.deliveryShopId = deliveryShopId;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="delivery", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="delivery", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<DeliveryProductRel> getvProducts() {
 		return vProducts;
@@ -176,7 +176,7 @@ public class SDelivery {
 	}
 	
 	
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="delivery", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="delivery", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("waiting_id asc")
 	public List<DeliveryWaiting> getWaitings() {
 		return waitings;

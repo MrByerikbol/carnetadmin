@@ -32,7 +32,7 @@ public class BayWareHouseController {
 	//sayhan tsenegelsen baraan
 	@RequestMapping(value="/to_old",method=RequestMethod.POST)
 	public void toOld(@RequestBody String jsonStr) throws Exception {
-		 if(banqtechCoreService.hasRole(new String[] {"ADMIN"})) {
+		 if(banqtechCoreService.hasRole(new String[] {"ADMIN","OPERATOR"})) {
 			 JSONObject obj = new JSONObject(jsonStr);
 			 long wareHouseId = obj.getLong("wareHouseId");
 			 String type = obj.getString("type").trim();
@@ -46,7 +46,7 @@ public class BayWareHouseController {
 	@RequestMapping(value="/getwarehouseproducts",method=RequestMethod.POST)
 	public Object getWareHouseProducts(@RequestBody String jsonStr) throws Exception {
 		//logger.info("aguulahiin baraanii jagsaalt avah huselt ");
-		if(!banqtechCoreService.hasRole(new String[] {"ADMIN"})) {logger.error("erhiin tuvshin hureltsehgui bna"); return "no_role";}
+		if(!banqtechCoreService.hasRole(new String[] {"ADMIN","OPERATOR"})) {logger.error("erhiin tuvshin hureltsehgui bna"); return "no_role";}
 		return new Gson().toJson(wareHouseService.getWareHouseProductStaticList(jsonStr));
 	}
 	//aguulahiin tsenegleltiin tuuh avah api (OK)
@@ -54,7 +54,7 @@ public class BayWareHouseController {
 	public Object getChargeList(@RequestBody String ctx) {
 		try {
 			 logger.info("orlogiin tuuh avah api huselt irlee gj");
-			 if(!banqtechCoreService.hasRole(new String[] {"ADMIN"})) {
+			 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","OPERATOR"})) {
 				 logger.error("hereglegchiin erhiin tuvshin hureltsehgui bna ");
 				 return "norole";
 		 	 }
@@ -153,7 +153,7 @@ public class BayWareHouseController {
 	@RequestMapping(value="/getrecentproducts",method=RequestMethod.POST)
 	public Object getRecentProducts(@RequestBody String ctx) {
 		try {
-			 if(!banqtechCoreService.hasRole(new String[] {"ADMIN"})) {
+			 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","OPERATOR"})) {
 				 logger.error("hereglegchiin erhiin tuvshin hureltsehgui bna ");
 				 return "norole";
 		 	 }
@@ -230,7 +230,7 @@ public class BayWareHouseController {
 	public Object getChargeOffList(@RequestBody String ctx) {
 		try {
 			 logger.info("orlogiin tuuh avah api huselt irlee gj");
-			 if(!banqtechCoreService.hasRole(new String[] {"ADMIN"})) {
+			 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","OPERATOR"})) {
 				 logger.error("hereglegchiin erhiin tuvshin hureltsehgui bna ");
 				 return "norole";
 		 	 }
@@ -326,7 +326,7 @@ public class BayWareHouseController {
 	@RequestMapping(value="/getrecentchargeoffproducts",method=RequestMethod.POST)
 	public Object getRecentChargeOffProducts(@RequestBody String ctx) {
 		try {
-			 if(!banqtechCoreService.hasRole(new String[] {"ADMIN"})) {
+			 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","OPERATOR"})) {
 				 logger.error("hereglegchiin erhiin tuvshin hureltsehgui bna ");
 				 return "norole";
 		 	 }

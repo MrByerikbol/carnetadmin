@@ -132,7 +132,7 @@ public class User {
         this.createduser_id = createduser_id;
     }
 
-    @OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
     public List<UserRoleRel> getVroles() {
         return vroles;
@@ -143,7 +143,7 @@ public class User {
     }
     
     
-    @OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+    @OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<PvhKusok> getPvhKusoks() {
 		return pvhKusoks;
@@ -151,7 +151,7 @@ public class User {
 	public void setPvhKusoks(List<PvhKusok> pvhKusoks) {
 		this.pvhKusoks = pvhKusoks;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("waiting_id asc")
 	public List<DeliveryWaiting> getWaitings() {
 		return waitings;
@@ -229,7 +229,7 @@ public class User {
 	public void setCustomerId(String customerId) {
 		this.customerId = customerId;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<SDelivery> getDeliveries() {
 		return deliveries;
@@ -237,7 +237,7 @@ public class User {
 	public void setDeliveries(List<SDelivery> deliveries) {
 		this.deliveries = deliveries;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="rUser", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="rUser", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<SDelivery> getRdeliveries() {
 		return rdeliveries;
@@ -246,7 +246,7 @@ public class User {
 		this.rdeliveries = rdeliveries;
 	}
 	
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<DeliveryCalculation> getDeliveryCalculations() {
 		return deliveryCalculations;
@@ -254,7 +254,7 @@ public class User {
 	public void setDeliveryCalculations(List<DeliveryCalculation> deliveryCalculations) {
 		this.deliveryCalculations = deliveryCalculations;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<UserLoan> getUserLoans() {
 		return userLoans;
@@ -263,7 +263,7 @@ public class User {
 		this.userLoans = userLoans;
 	}
 	
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("rel_id asc")
 	public List<ListUserRel> getvLists() {
 		return vLists;
@@ -271,7 +271,7 @@ public class User {
 	public void setvLists(List<ListUserRel> vLists) {
 		this.vLists = vLists;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("work_confirm_id asc")
 	public List<DelProductWorkUserRelConfirm> getvWorkConfirmers() {
 		return vWorkConfirmers;
@@ -279,7 +279,7 @@ public class User {
 	public void setvWorkConfirmers(List<DelProductWorkUserRelConfirm> vWorkConfirmers) {
 		this.vWorkConfirmers = vWorkConfirmers;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("rel_id asc")
 	public List<DelProductWorkUserRel> getvWorks() {
 		return vWorks;
@@ -289,7 +289,7 @@ public class User {
 	}
 	
 	
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("rel_id asc")
 	public List<AnyWorkPeriod> getAnyWorkPeriods() {
 		return anyWorkPeriods;
@@ -297,7 +297,7 @@ public class User {
 	public void setAnyWorkPeriods(List<AnyWorkPeriod> anyWorkPeriods) {
 		this.anyWorkPeriods = anyWorkPeriods;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("calculation_id asc")
 	public List<UserSalaryCalculation> getSalaries() {
 		return salaries;
@@ -305,7 +305,7 @@ public class User {
 	public void setSalaries(List<UserSalaryCalculation> salaries) {
 		this.salaries = salaries;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("pvh_user_rel_id asc")
 	public List<DelProductDetailUserRel> getvProductDetails() {
 		return vProductDetails;
@@ -313,7 +313,7 @@ public class User {
 	public void setvProductDetails(List<DelProductDetailUserRel> vProductDetails) {
 		this.vProductDetails = vProductDetails;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("pvh_confirm_id asc")
 	public List<DelProductDetailUserRelConfirm> getvProductDetailConfirmers() {
 		return vProductDetailConfirmers;
@@ -325,7 +325,7 @@ public class User {
 	
 	
 	
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("any_id asc")
 	public List<AnyWorkConfirm> getAnyWorkConfirms() {
 		return anyWorkConfirms;

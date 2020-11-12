@@ -54,7 +54,7 @@ public class ProductCategory {
 	public void setCreatedDate(Date createdDate) {
 		this.createdDate = createdDate;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="category", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="category", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("id asc")
 	public List<DeliveryProduct> getProducts() {
 		return products;

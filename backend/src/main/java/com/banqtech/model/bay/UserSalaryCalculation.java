@@ -220,7 +220,7 @@ public class UserSalaryCalculation {
 		this.pvhSalarySum = pvhSalarySum;
 	}
 	@OneToMany(fetch=FetchType.LAZY, mappedBy="userSalaryCalculation",
-				cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+				cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
     @OrderBy("any_id asc")
 	public List<AnyWorkConfirm> getAnyWorkConfirms() {
 		return anyWorkConfirms;

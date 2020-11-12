@@ -124,7 +124,7 @@ public class DelProductDetailUserRel {
 	public void setUser(User user) {
 		this.user = user;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="productDetailUserRel", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="productDetailUserRel", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
 	@OrderBy("pvh_user_rel_id asc")
 	public List<DelProductDetailUserRelConfirm> getConfirms() {
 		return confirms;
@@ -132,7 +132,7 @@ public class DelProductDetailUserRel {
 	public void setConfirms(List<DelProductDetailUserRelConfirm> confirms) {
 		this.confirms = confirms;
 	}
-	@OneToMany(fetch=FetchType.LAZY, mappedBy="pvhWork", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=true)
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="pvhWork", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
 	@OrderBy("any_id asc")
 	public List<AnyWorkConfirm> getAnyConfirms() {
 		return anyConfirms;
