@@ -115,7 +115,7 @@ public class WareHouseController {
 	@RequestMapping(value="/addproducttowarehouse",method=RequestMethod.POST)
 	public String addProductToWareHouse(@RequestBody String productJSON ) throws Exception{
 		 System.out.println("request for add product to warehouse "+productJSON);
-		 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER"})) {
+		 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
 			 //System.out.println("iishee shaagaad irvelch");
 			 return "norole";
 	 	 }
@@ -141,7 +141,7 @@ public class WareHouseController {
 	@RequestMapping(value="/chargeoffwarehouse",method=RequestMethod.POST)
 	public String chargeOffWareHouseProduct(@RequestBody String productJSON ) throws Exception{
 		 System.out.println("request charge off product from warehouse "+productJSON);
-		 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER"})) {
+		 if(!banqtechCoreService.hasRole(new String[] {"ADMIN","MANAGER","OPERATOR"})) {
 			 //System.out.println("iishee shaagaad irvelch");
 			 return "norole";
 	 	 }

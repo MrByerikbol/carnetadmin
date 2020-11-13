@@ -1,5 +1,7 @@
 package com.banqtech.controller.bay;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -26,6 +28,8 @@ import com.google.gson.Gson;
 public class BayWareHouseController {
 	@Autowired 
 	WareHouseService wareHouseService;
+	@Autowired
+	SimpleDateFormat defaultDateFormat;
 	@Autowired	
 	BanqtechCoreService banqtechCoreService;
 	private static Logger logger = LogManager.getLogger(SpringBootVuejsApplication.class);
@@ -405,6 +409,10 @@ public class BayWareHouseController {
 		long measureId = obj.getLong("measureId");
 		
 		return wareHouseService.findProduct(catId, colorId, measureId);
+	}
+	@RequestMapping(value="/getcurrentdate",method=RequestMethod.GET)
+	public String getCurrentDate() {
+		return defaultDateFormat.format(new Date());
 	}
 
 	
