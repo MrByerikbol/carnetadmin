@@ -132,15 +132,18 @@ public class SalaryCalculationService {
 		}
 		String anyWorkConfirmDTOPath = "com.banqtech.dto.bay.AnyWorkConfirmDTO";
 		//System.out.println(anyWorkQuery);
-		Object [] params = 
-				dateRange==null? new Object[] {workUserRel.getWorkUserRelId()} 
-					:new Object[] {beginDate,endDate,workUserRel.getWorkUserRelId()};
-				
-		List<AnyWorkConfirmDTO> anyWorkConfirms = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
-				params, anyWorkConfirmDTOPath);
+		if(!beginDate.trim().isEmpty() && !endDate.trim().isEmpty()) {
+			Object [] params = 
+					dateRange==null? new Object[] {workUserRel.getWorkUserRelId()} 
+						:new Object[] {beginDate,endDate,workUserRel.getWorkUserRelId()};
+					
+			List<AnyWorkConfirmDTO> anyWorkConfirms = (List<AnyWorkConfirmDTO>)coreService.findAll(anyWorkQuery,
+					params, anyWorkConfirmDTOPath);
+			
+			anyWorkConfirms.parallelStream().forEach(anyWorkConfirmConsumer);
+			workUserRel.setAnyWorkConfirms(anyWorkConfirms);
+		}
 		
-		anyWorkConfirms.parallelStream().forEach(anyWorkConfirmConsumer);
-		workUserRel.setAnyWorkConfirms(anyWorkConfirms);
 	};
 	
 	// zunduu zasvar heregtei

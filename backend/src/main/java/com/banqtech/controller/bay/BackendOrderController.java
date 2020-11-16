@@ -794,7 +794,21 @@ public class BackendOrderController {
 			  return null;
 		  }
 	 }
-	 
+	 @RequestMapping(value="/loginedloaninfo",method=RequestMethod.POST)
+	 public Map<String,Object> getLogniedClientLoanInfo(){
+		  try {
+			  
+			  System.out.println("client ozinnin nesie ahbaratin aladi ");
+			  //System.out.println(new Gson().toJson(loanOrderService.getParticularUserLoanSum(userId)));
+			  return loanOrderService.getParticularUserLoanSum(coreService.getLoginedUser().getId());
+			  
+			  
+		  } 
+		  catch(Exception e) {
+			  logger.error("zahialgiin jagsaalt avah uyed aldaa garlaa: "+ e.getMessage()); 
+			  return null;
+		  }
+	 }
 	 
 	 
 	 
