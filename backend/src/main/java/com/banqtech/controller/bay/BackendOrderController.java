@@ -783,10 +783,14 @@ public class BackendOrderController {
 	 @RequestMapping(value="/currentloaninfo",method=RequestMethod.POST)
 	 public Map<String,Object> getCurrentLoanInfo(@RequestBody String loanJson){
 		  try {
-			  long userId = new JSONObject(loanJson).getLong("userId");
+			  JSONObject lJSON=new JSONObject(loanJson);
+			  long userId = lJSON.getLong("userId");
+			  String beginDate = lJSON.getString("beginDate");
+			  String endDate = lJSON.getString("endDate");
+			  
 			  System.out.println("jeke client nesie ahbaratin aluga request keldi "+userId);
 			  //System.out.println(new Gson().toJson(loanOrderService.getParticularUserLoanSum(userId)));
-			  return loanOrderService.getParticularUserLoanSum(userId);
+			  return loanOrderService.getParticularUserLoanSum(userId,beginDate,endDate);
 			  
 		  } 
 		  catch(Exception e) {
@@ -800,7 +804,8 @@ public class BackendOrderController {
 			  
 			  System.out.println("client ozinnin nesie ahbaratin aladi ");
 			  //System.out.println(new Gson().toJson(loanOrderService.getParticularUserLoanSum(userId)));
-			  return loanOrderService.getParticularUserLoanSum(coreService.getLoginedUser().getId());
+			  return loanOrderService.getParticularUserLoanSum(coreService.getLoginedUser().getId(),
+					  "no-date","no-date");
 			  
 			  
 		  } 

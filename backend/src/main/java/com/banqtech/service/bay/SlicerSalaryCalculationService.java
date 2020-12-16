@@ -290,7 +290,24 @@ public class SlicerSalaryCalculationService {
 			return null;
 		}
 	}
-
+	
+	public List getConstSalaryList() {
+		return jdbcTemplate.queryForList("select \r\n"
+				+ "	s.const_price_id as constId , \r\n"
+				+ "	s.const_price as constPrice , \r\n"
+				+ "	c.cat_name as catName ,\r\n"
+				+ "	 date_format(s.modi_date,'%Y-%m-%d %H:%i') as lastModiDate\r\n"
+				+ "from \r\n"
+				+ "	bay_const_salary s \r\n"
+				+ "		left join bay_product_category c on s.product_cat_id = c.id ");
+	}
+	public boolean updateConstSalaryPrice(double constSalary,long constId) {
+		String updateQuery = " update bay_const_salary set const_price=?"
+				+ " where const_price_id = ?  ";
+		jdbcTemplate.update(updateQuery,new Object[]{constSalary,constId});
+		
+		return true;
+	}
 
 	/**
 	 * tuhain listiig tuhain ajilchin zussen 

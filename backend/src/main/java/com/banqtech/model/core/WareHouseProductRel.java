@@ -1,6 +1,8 @@
 package com.banqtech.model.core;
 
 import java.io.Serializable;
+
+import java.time.LocalDateTime;
 import java.util.Date;
 
 import javax.persistence.Column;
@@ -27,7 +29,8 @@ public class WareHouseProductRel implements Serializable{
 	String productId;
 	int productCount;
 	int preCount;
-	Date createdDate;
+	LocalDateTime createdDate;
+	
 	Date modiDate ;
 	Date chargeDate;
 	double productPrice;
@@ -80,14 +83,12 @@ public class WareHouseProductRel implements Serializable{
 	public void setProductCount(int productCount) {
 		this.productCount = productCount;
 	}
-	@CreationTimestamp
-	@Temporal(TemporalType.TIMESTAMP)
-	@Column(name="created_date")
-	public Date getCreatedDate() {
+	@Column(name="created_date",nullable = false, updatable=false)
+	public LocalDateTime getCreatedDate() {
 		return createdDate;
 	}
 
-	public void setCreatedDate(Date createdDate) {
+	public void setCreatedDate(LocalDateTime createdDate) {
 		this.createdDate = createdDate;
 	}
 	@UpdateTimestamp

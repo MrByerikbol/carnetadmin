@@ -1,7 +1,11 @@
 package com.banqtech.controller.core;
 
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -123,13 +127,16 @@ public class WareHouseController {
 		 long productId = obj.getLong("productId");
 		 int productCount = obj.getInt("productCount");
 		 long wareHouseId = obj.getLong("wareHouseId");
-		 String chargeDate = obj.getString("chargeDate");
+		 //String chargeDate = obj.getString("chargeDate");
 		 double productPrice = obj.getDouble("productPrice");
 		 WareHouseProductRel newRel = new WareHouseProductRel();
+		 Instant instant = Instant.now();
+		 
+		 newRel.setCreatedDate(LocalDateTime.ofInstant(instant, ZoneOffset.UTC));
 		 newRel.setWareHouseId(String.valueOf(wareHouseId));
 		 newRel.setProductId(String.valueOf(productId)); 
 		 newRel.setProductCount(productCount);
-		 newRel.setChargeDate(new SimpleDateFormat("yyyy-MM-dd").parse(chargeDate));
+		 newRel.setChargeDate(new Date());
 		 newRel.setProductPrice(productPrice);
 		 newRel.setIsNew(1);
 		 wareHouseService.createOrUpdateWareHouseStaticProduct(newRel);

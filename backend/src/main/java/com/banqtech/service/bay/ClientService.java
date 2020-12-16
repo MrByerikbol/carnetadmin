@@ -197,7 +197,7 @@ public class ClientService {
 			}
 			
 			OrderListDTO orderListDTO = new OrderListDTO(0, 0, 0, gridData);
-			orderListDTO.setClientLoanInformation(loanOrderService.getParticularUserLoanSum(loginedUser.getId()));
+			orderListDTO.setClientLoanInformation(loanOrderService.getParticularUserLoanSum(loginedUser.getId(),"no-date","no-date"));
 			
 			return orderListDTO;
 		}

@@ -392,6 +392,7 @@ public class WareHouseService {
 		coreService.saveObject(wareHouseOutRel);
 		return wareHouseOutRel;
 	}
+	
 	/**
 	 * aguulahiin baraanuud zahialaga hiigdej duussanii daraah uldegdeliig bodoh function
 	 * @author Byerikbol Timur 

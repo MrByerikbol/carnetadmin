@@ -1,4 +1,5 @@
 package com.banqtech.service.bay;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -87,9 +88,9 @@ public class LoanOrderService {
 			 
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " where "
-				 		+ " UPPER(u.firstname) like UPPER('%"+filter+"%') or"
+				 		+ " (UPPER(u.firstname) like UPPER('%"+filter+"%') or"
 				 		+ " UPPER(u.phonenumber) like UPPER('%"+filter+"%') or"
-				 		+ " UPPER(u.lastname) like UPPER('%"+filter+"%') ";
+				 		+ " UPPER(u.lastname) like UPPER('%"+filter+"%') )";
 				 
 			 }
 			 
@@ -132,11 +133,11 @@ public class LoanOrderService {
 			if(dateQuery!=null) {
 				query = query + dateQuery;
 			}
-			String groupQuery = " group by u.id ";
-			String orderQuery = "  order by l.loan ";
+			String groupQuery = " group by l.loan_id ";
+			String orderQuery = "  order by l.created_date desc,u.firstname ";
 			query = query+ groupQuery + orderQuery;
 			String recordQuery = query+" limit ? , ?"; 	
-			//System.out.println(recordQuery);
+			System.out.println(recordQuery);
 			List resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
 			String countQuery = "select count(*) from ("+query+") t";
 			long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);
@@ -161,7 +162,7 @@ public class LoanOrderService {
 	  * @Return Map<String,Double> zeeliin medeeleliig aguulsan map 
 	  * 
 	  * */ 
-	public Map<String,Object> getParticularUserLoanSum (long userId) {
+	public Map<String,Object> getParticularUserLoanSum (long userId,String beginDate,String endDate) {
 		System.out.println("tuhain hereglegchiin zeeliin medeelel avah huselt irlee "+userId);
 		try {
 			String currentUserLoanQuery = "  select \r\n"
@@ -189,8 +190,64 @@ public class LoanOrderService {
 					+ "	left join bay_delivery_loan dl on u.id = dl.dUserId\r\n"
 					+ "	left join bay_loan_info li on u.id=li.luserId where u.id= ? ";
 			
+			double sumLoan = 0;
+			double sumLoanBack=0;
+			if(beginDate.equals("no-date") && endDate.equals("no-date")) {
+				String sumLoanQuery = " select \r\n"
+						+ "	sum(total_cost-(taken_cost_by_card+taken_cost_by_cash))\r\n"
+						+ "	from del_delivery where user_id = ? ";
+				try {
+					sumLoan=jdbcTemplate.queryForObject(sumLoanQuery,new Object[] {userId}, Double.class);
+				}
+				catch(Exception e) {
+					System.err.println("alda uussen niilber oldoogui");
+					sumLoan=0;
+				}
+				
+				String sumLoanBackQuery = " select \r\n"
+						+ "sum(taken_loan_by_cash+taken_loan_by_card)\r\n"
+						+ "from bay_order_loan where user_id = ?";
+				try {
+					sumLoanBack=jdbcTemplate.queryForObject(sumLoanBackQuery,new Object[] {userId}, Double.class);
+				}
+				catch(Exception e) {
+					System.err.println("alda uussen niilber oldoogui");
+					sumLoanBack=0;
+				}
+						
+			}
+			else {
+				String sumLoanQuery = " select \r\n"
+						+ "	sum(total_cost-(taken_cost_by_card+taken_cost_by_cash))\r\n"
+						+ "	from del_delivery where user_id = ? and date(created_date)>=?"
+						+ "	 and date(created_date)<=? ";
+				try {
+					sumLoan=jdbcTemplate.queryForObject(sumLoanQuery,new Object[] {userId,beginDate,endDate}, Double.class);
+				}
+				catch(Exception e) {
+					System.err.println("alda uussen niilber oldoogui");
+					sumLoan=0;
+				}
+				
+				String sumLoanBackQuery = " select \r\n"
+						+ "sum(taken_loan_by_cash+taken_loan_by_card)\r\n"
+						+ "from bay_order_loan where user_id = ?"
+						+ "	 and date(created_date)>=? and date(created_date)<= ? ";
+				try {
+					sumLoanBack=jdbcTemplate.queryForObject(sumLoanBackQuery,new Object[] {userId,beginDate,endDate},
+							Double.class);
+				}
+				catch(Exception e) {
+					System.err.println("alda uussen niilber oldoogui");
+					sumLoanBack=0;
+				}
+				
+			}
+			
 			//System.out.println(currentUserLoanQuery);
 			Map<String,Object> loanInfo = jdbcTemplate.queryForMap(currentUserLoanQuery, new Object[]{userId});
+			loanInfo.put("sumLoan", sumLoan);
+			loanInfo.put("sumLoanBack", sumLoanBack);
 			
 			return loanInfo;
 			

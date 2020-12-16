@@ -199,5 +199,42 @@ public class SalaryCalculationController {
 		 }
 		 
 	}
+	 /**
+	  * zusegchidiin bolon naagdchdiin togtmol tsalin zasah
+	  * @Return String herev zuv baival success buruu baival error
+	  * 
+	  * */
+	@RequestMapping(value="/getconstsalary",method=RequestMethod.POST)
+	public @ResponseBody List getConstSalary() {
+		
+		 try {
+			 System.out.println("for const salary");
+			 
+			 return slicerSalaryCalculationService.getConstSalaryList();
+		 }
+		 catch(Exception e) {
+			 //e.printStackTrace();
+			 logger.error("db slicer salary info problem  "+ e.getMessage());
+			 
+			 return null;
+		 }
+		 
+	}
+	@RequestMapping(value="/updateconstsalary",method=RequestMethod.POST)
+	public @ResponseBody String updateConstSalary(@RequestBody String json) {
+		try {
+			JSONObject obj = new JSONObject(json);
+			double constSalary = obj.getDouble("constSalary");
+			long constId = obj.getLong("constId");
+			return slicerSalaryCalculationService.updateConstSalaryPrice(constSalary, constId) ? "success" :
+					"error";
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return "error";
+		}
+		
+		
+	}
 	
 }

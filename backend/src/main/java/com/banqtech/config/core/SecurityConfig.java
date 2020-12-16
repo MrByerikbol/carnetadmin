@@ -43,7 +43,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
         	.cors().and().csrf().disable()
 	        .anonymous().disable()
 	        .authorizeRequests()
-	        .antMatchers("/api-docs/**","/uploads/**").permitAll();    		
+	        .antMatchers("/api-docs/**","/uploads/**","/login**").permitAll();    		
     }
 
     @Override
