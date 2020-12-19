@@ -135,7 +135,7 @@ public class BayWareHouseController {
 			 query = selectQuery+query+ groupQuery + orderQuery;
 			 String recordQuery = query+" limit ? , ?"; 
 			 
-			 System.out.println(recordQuery);
+			 //System.out.println(recordQuery);
 			 List<Map<String,Object>> resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
 			 String countQuery = "select count(*) from ("+query+") t";
 			 long recordCount = banqtechCoreService.getCountingQueryResult(countQuery, null);

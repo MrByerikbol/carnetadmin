@@ -1,13 +1,18 @@
 package com.banqtech.service.bay;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +32,8 @@ public class WareHouseService {
 	private static Logger logger = LogManager.getLogger(WareHouseService.class);
 	@Autowired
 	BanqtechCoreService coreService;
-	
+	@Autowired
+	JdbcTemplate jdbcTemplate;
 	
 	/**
 	 * Aguulahiin etseiin uldegdeliig bodoj oloh herev ter baraa ene aguulhad bhgui bol shineer uusgene 
@@ -264,7 +270,7 @@ public class WareHouseService {
 			String groupQuery = null;
 			String orderQuery = null;
 			groupQuery = " group by rel.id  ";
-			orderQuery = " order by p.product_name ";
+			orderQuery = " order by cl.color_name ";
 			if(groupQuery!=null) {
 				query = query + groupQuery;
 			}
@@ -295,6 +301,33 @@ public class WareHouseService {
 			 System.err.println("aguulahiin etsesiin uldegdeliig butsaah uyed aldaa garaa "+ e.getMessage());
 			 return null;
 		 }
+	}
+	public List getProductFutureCount () {
+		try {
+			String curBalOfProductQuery= " select product_count from "
+					+ " bay_warehouse_product_static_rel ";
+			String wareHouseQuery = " select id from del_warehouse ";
+			List<Map<String,Object>> wareHouses = jdbcTemplate.queryForList(wareHouseQuery);
+			List<Map<String,Object>> products = new ArrayList<Map<String,Object>>();
+			
+			for (Map<String,Object> w:wareHouses) {
+				long wareHouseId = Long.valueOf(w.get("id").toString());
+				String productQuery = " select product_id as productId ,"
+						+ "	product_count as productCount ,"
+						+ " warehouse_id as wareHouseId from bay_warehouse_product_static_rel where warehouse_id=? ";
+				List<Map<String,Object>> ps = jdbcTemplate.queryForList(productQuery,new Object[] {wareHouseId});
+				ps = this.calculateProductFutureCount(ps,wareHouseId ,"list");
+				ps = this.calculateProductFutureCount(ps,wareHouseId ,"pvh");
+				products = Stream.of(products, ps)
+                        .flatMap(Collection::stream)
+                        .collect(Collectors.toList());
+			}
+			return products;
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return null;
+		}
 	}
 	
 	
@@ -465,6 +498,12 @@ public class WareHouseService {
 			return null;
 		}
 	}
+	
+	
+	
+	
+	
+	
 	
 	
 }

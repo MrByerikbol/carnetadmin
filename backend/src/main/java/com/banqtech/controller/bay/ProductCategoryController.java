@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -19,6 +20,8 @@ import com.banqtech.service.core.BanqtechCoreService;
 public class ProductCategoryController {
 	@Autowired	
 	BanqtechCoreService banqtechCoreService;
+	@Autowired
+	JdbcTemplate jdbcTemplate;
 	
 	@RequestMapping(value="/addproductcategory",method=RequestMethod.POST)
  	public String addShop(@RequestBody ProductCategory newProductCategory ) {
@@ -272,5 +275,30 @@ public class ProductCategoryController {
 			 return null;
 		 }
 	}
+	
+	@RequestMapping(value="/updateprice",method=RequestMethod.POST)
+	public String updateProductPriceByCategory(@RequestBody String jsn) {
+		try {
+			JSONObject obj = new JSONObject(jsn);
+			int actionType = obj.getInt("actionType");
+			double price = obj.getDouble("price");
+			long catId=obj.getLong("catId");
+			
+			String actionQuery  = actionType==1 ? " product_out_price = product_out_price+"+price+" "
+					: " product_out_price = product_out_price-"+price+" ";
+			String updateQuery = " update del_delivery_product set "+actionQuery+" where cat_id=? ";
+			jdbcTemplate.update(updateQuery,new Object[] {catId});
+			
+			return "success";
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return "error";
+		}
+	}
+	
+	
+	
+	
 	
 }

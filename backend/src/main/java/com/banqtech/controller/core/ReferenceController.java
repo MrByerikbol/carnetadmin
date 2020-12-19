@@ -10,10 +10,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.banqtech.dto.core.GridDataDTO;
 import com.banqtech.model.core.DeliveryProduct;
+import com.banqtech.service.bay.WareHouseService;
 import com.banqtech.service.core.BanqtechCoreService;
 import com.google.gson.Gson;
 
@@ -22,6 +24,8 @@ import com.google.gson.Gson;
 public class ReferenceController {
 	 @Autowired	
 	 BanqtechCoreService banqtechCoreService;
+	 @Autowired
+	 WareHouseService wareHouseService;
 	 @RequestMapping(value="/refs/{type}",method=RequestMethod.GET)
 	 public String getRefs(@PathVariable int type) {
 		 //System.out.println("the refs request is came");
@@ -645,6 +649,20 @@ public class ReferenceController {
 		
 	}
 	
+	@RequestMapping(value="/getfuturecount",method=RequestMethod.GET)
+	public List getCurrentProductFutureCount() {
+		try {
+			System.out.println("huselt irsen shvv");
+		
+			List result = wareHouseService.getProductFutureCount();
+			//System.out.println(new Gson().toJson(result));
+			return result;
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return null;
+		}
+	}
 	
 	//daraa n ashiglah function 
 //	@Autowired
