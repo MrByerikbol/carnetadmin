@@ -10,6 +10,7 @@ import org.apache.logging.log4j.Logger;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -806,6 +807,20 @@ public class BackendOrderController {
 			  //System.out.println(new Gson().toJson(loanOrderService.getParticularUserLoanSum(userId)));
 			  return loanOrderService.getParticularUserLoanSum(coreService.getLoginedUser().getId(),
 					  "no-date","no-date");
+			  
+			  
+		  } 
+		  catch(Exception e) {
+			  logger.error("zahialgiin jagsaalt avah uyed aldaa garlaa: "+ e.getMessage()); 
+			  return null;
+		  }
+	 }
+	 @RequestMapping(value="/searchuser/{info}",method=RequestMethod.GET)
+	 public List getUserList(@PathVariable String info){
+		  try {
+			  System.out.println("client ahbarat alatin request ");
+			  
+			  return orderService.getClient(info);
 			  
 			  
 		  } 

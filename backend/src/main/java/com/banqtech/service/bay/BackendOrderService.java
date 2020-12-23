@@ -35,7 +35,8 @@ public class BackendOrderService {
 	LoanService loanService;
 	@Autowired
 	WareHouseService wareHouseService;
-	
+	@Autowired
+	JdbcTemplate jdbcTemplate;
 	public boolean saveOrUpdateOrder(DeliveryDTO deliveryDTO) {
 		try {
 			List<DeliveryProductDTO> lists = deliveryDTO.getDeliveryProducts();
@@ -395,5 +396,39 @@ public class BackendOrderService {
 		}
 		
 	}
+	
+	public List<Map<String,Object>> getClient(String info){
+		try {
+			String searchQuery = 
+					" select\r\n"
+					+ "u.id as userId ,  \r\n"
+					+ "concat(u.firstname ,' - ',u.lastname,' - ',u.phonenumber) as userInfo\r\n"
+					+ "\r\n"
+					+ "from \r\n"
+					+ "	banqtechcore_user u\r\n"
+					+ "	left join banqtechcore_userrolerel rel on u.id=rel.user_id\r\n"
+					+ "	left join banqtechcore_role r on rel.role_id=r.id\r\n"
+					+ "		where\r\n"
+					+ "		\r\n"
+					+ "		r.name = 'CLIENT'\r\n"
+					+ "	  \r\n"
+					+ "		and (\r\n"
+					+ "		 \r\n"
+					+ "		upper(u.firstname) like upper('%"+info+"%') or \r\n"
+					+ "		upper(u.lastname) like upper('%"+info+"%') or \r\n"
+					+ "		upper(u.phonenumber) like upper('%"+info+"%'))\r\n"
+					+ "		\r\n"
+					+ "			order by firstname  ";
+			//System.out.println(ыу);
+			return jdbcTemplate.queryForList(searchQuery);
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return null;
+		}
+	}
+	
+	
+	
 	
 }
