@@ -1,5 +1,9 @@
 
 package com.banqtech.service.core;
+import java.nio.file.Files;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
@@ -340,6 +344,27 @@ public class BanqtechCoreService {
 			return 0;
 		}
 	}
-
+	public  String getFileExtension(String absolutePath) {
+        
+        if(absolutePath.lastIndexOf(".") != -1 && absolutePath.lastIndexOf(".") != 0)
+        return absolutePath.substring(absolutePath.lastIndexOf(".")+1);
+        else return "";
+    }
+	public String getRenamedName(String fileName) {
+		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm-ss");  
+    	LocalDateTime now = LocalDateTime.now();
+    	String formattedStr = dtf.format(now);
+    	String fileNameWihtoutEx = fileName.substring(0,fileName.lastIndexOf('.'));
+    	//rename
+    	String ext1 = getFileExtension(fileName);
+    	String renamedName=fileNameWihtoutEx+"-"+formattedStr+"."+ext1;
+    	return renamedName ;
+	}
+	public String genCurrentDateString() {
+		DateTimeFormatter dtf = DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm-ss");  
+    	LocalDateTime now = LocalDateTime.now().atZone(ZoneId.systemDefault()).toLocalDateTime();
+    	String formattedStr = dtf.format(now);
+    	return formattedStr;
+	}
 	
 }

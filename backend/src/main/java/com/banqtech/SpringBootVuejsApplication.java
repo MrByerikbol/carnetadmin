@@ -2,9 +2,7 @@ package com.banqtech;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
-
 import javax.sql.DataSource;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,10 +10,16 @@ import org.springframework.beans.factory.config.MethodInvokingFactoryBean;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.core.context.SecurityContextHolder;
+import com.banqtech.config.core.FileStorageProperties;
 @SpringBootApplication
+
+@EnableConfigurationProperties({
+    FileStorageProperties.class
+})
 //@EnableTransactionManagement
 public class SpringBootVuejsApplication extends SpringBootServletInitializer implements CommandLineRunner{
 	private static Logger logger = LogManager.getLogger(SpringBootVuejsApplication.class);
@@ -49,6 +53,7 @@ public class SpringBootVuejsApplication extends SpringBootServletInitializer imp
 	    methodInvokingFactoryBean.setTargetClass(SecurityContextHolder.class);
 	    methodInvokingFactoryBean.setTargetMethod("setStrategyName");
 	    methodInvokingFactoryBean.setArguments(new String[]{SecurityContextHolder.MODE_INHERITABLETHREADLOCAL});
+	    
 	    return methodInvokingFactoryBean;
 	}
 	
@@ -69,9 +74,4 @@ public class SpringBootVuejsApplication extends SpringBootServletInitializer imp
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		return formatter;
 	}
-	
-	
-	
-	
-	
 }

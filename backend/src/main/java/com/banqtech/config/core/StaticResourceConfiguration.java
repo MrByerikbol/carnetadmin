@@ -23,7 +23,7 @@ public class StaticResourceConfiguration implements WebMvcConfigurer {
       registry
         .addResourceHandler("/**/*.css", "/**/*.html", "/**/*.js", "/**/*.jsx", "/**/*.jpg","/**/*.svg","/**/*.png", "/**/*.ttf", "/**/*.woff", "/**/*.woff2")
         .setCachePeriod(Integer.MAX_VALUE)
-        .addResourceLocations("classpath:/public/","classpath:/static/");
+        .addResourceLocations("classpath:/public/","classpath:/images/");
 
       registry.addResourceHandler("/", "/**")
         .setCachePeriod(Integer.MAX_VALUE)

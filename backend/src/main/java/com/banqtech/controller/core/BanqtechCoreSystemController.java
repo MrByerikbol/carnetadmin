@@ -1,5 +1,10 @@
 package com.banqtech.controller.core;
 
+import java.io.FileOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
@@ -17,10 +22,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.banqtech.config.core.FileStorageProperties;
 import com.banqtech.dto.core.UserDTO;
 import com.banqtech.dto.core.UserDeliveryStatistic;
 import com.banqtech.model.core.Menu;
@@ -43,6 +51,8 @@ public class BanqtechCoreSystemController {
     private PasswordEncoder passwordEncoder;
     @Autowired
     private TokenStore tokenStore;
+    @Autowired
+    FileStorageProperties fileProperties;
 
     //get logineduser delivery statistic controller
     @RequestMapping(value="/getstatistic",method=RequestMethod.GET)
@@ -171,17 +181,18 @@ public class BanqtechCoreSystemController {
         	return null;
         }
     }
-    @RequestMapping(path="/core/postuser" , method=RequestMethod.POST, produces = "application/json")
-    public String postSystemUser(@RequestBody String jsonString){
+    @RequestMapping(path="/core/postuser" , method=RequestMethod.POST)
+    public String postSystemUser(@RequestBody String userInfo){
+    	
     	try {
     		if(!banqtechCoreService.hasRole(new String[] {"ADMIN"})) {
     			return "norole";
     		}
     		
     		
-    		System.out.println("the new user request is came "+jsonString);
+    		System.out.println("the new user request is came "+userInfo);
     		
-    		JSONObject obj = new JSONObject(jsonString);
+    		JSONObject obj = new JSONObject(userInfo);
         	if(!obj.isNull("userPhone") && !obj.isNull("userEmail") &&
         			!obj.isNull("userPassword") && 
         			!obj.isNull("userRoleId") && !obj.isNull("userId")) {
@@ -211,11 +222,13 @@ public class BanqtechCoreSystemController {
         		String firstName = obj.getString("firstName");
         		String lastName = obj.getString("lastName");
         		String phonenumber = obj.getString("userPhone");
+        		String imagePath = obj.getString("imagepath");
+        		String shortIntroduction = obj.isNull("shortIntroduction") ? "" : obj.getString("shortIntroduction");
         		long userRoleId = obj.getLong("userRoleId");
         		int userType = obj.getInt("userType");
         		double loanLimit = obj.getDouble("loanLimit");
         		User new_user=null;
-        		
+        		String oldImage = null;
         		if(userId==0) {
         			new_user = new User();
         			//new_user.setId(Long.valueOf(0));
@@ -223,11 +236,13 @@ public class BanqtechCoreSystemController {
         		else {
         			String hql="from User where id=?0";
         			new_user = (User)banqtechCoreService.getCurrentById(hql, userId);
+        			oldImage=new_user.getImagepath();
         		}
         		new_user.setFirstName(firstName);
         		new_user.setLastName(lastName);
         		new_user.setUserType(userType);
         		new_user.setLoanLimit(loanLimit);
+        		new_user.setShortIntroduction(shortIntroduction);
         		
         		new_user.setPhonenumber(phonenumber);
         		if(password!=null)
@@ -236,14 +251,44 @@ public class BanqtechCoreSystemController {
 
     			new_user.setUsername(usernameAndmail);
     			new_user.setEmail(usernameAndmail);
+    			Path rootPath = Paths.get(fileProperties.getUploadDir()+"/avators");
+    			Files.createDirectories(rootPath);//avator sahtaitin folder joh bolsa folder jasaydi
+    			if(imagePath!=null && !imagePath.isEmpty()) {
+    				String base64UserImageStr = imagePath.replace("data:image/png;base64,", "")
+        					.replace("data:image/jpeg;base64,", "")
+        					.replace("data:image/jpg;base64,", "")
+        					.replace("data:image/gif;base64,", "");
+        			
+        			
+    				String fileName =banqtechCoreService.genCurrentDateString()+"avator.jpg";
+    				System.out.println("iishee bol shaagaad l orood irne de "+fileName);
+    				byte[] userImageBytes = javax.xml.bind.DatatypeConverter.parseBase64Binary(base64UserImageStr);
+    				FileOutputStream fos = new FileOutputStream(rootPath.toAbsolutePath().toString()+"/" + fileName);
+    				fos.write(userImageBytes);
+    				fos.flush();
+    				fos.close();
+    				//bazaga atin sahtau
+    				new_user.setImagepath(fileName);
+    			}
+    			
+    			
         		if(new_user.getId()==null
         				|| new_user.getId()==0) {
         			banqtechCoreService.saveObject(new_user);
         		}
         		else {
+        			if(oldImage!=null && !oldImage.isEmpty()) {//bul jagdaida eski fildi joyu kerek
+        				
+        				
+        				if(oldImage!=null && !oldImage.isEmpty()) {
+        					Path oldFileLocation = Paths.get(rootPath.toAbsolutePath().toString()).resolve(oldImage);
+        					if(!Files.isDirectory(oldFileLocation)) {
+        						System.out.println("Aldingi eski file joyildi "+Files.deleteIfExists(oldFileLocation));
+        					}
+        				}
+        			}
         			banqtechCoreService.updateObject(new_user);
         		}
-        		
         		String deleteQuery = "delete from banqtechcore_userrolerel where user_id = ? ";
         		
         		banqtechCoreService.deleteRecord(deleteQuery, new Object[] {userId});
@@ -284,12 +329,13 @@ public class BanqtechCoreSystemController {
 					String userEmail = currentUser.getEmail();
 					int userType= currentUser.getUserType();
 					double loanLimit = currentUser.getLoanLimit();
+					String shortIntroduction = currentUser.getShortIntroduction();
 					String singleFieldQuery = "select role_id from banqtechcore_userrolerel where user_id=? ";
 					long userRoleId 
 						= Integer.parseInt(banqtechCoreService.getCurrentFieldQuery(singleFieldQuery, new Object[] {sUserId}));
 					
 					return new Gson().toJson(new UserDTO(sUserId,firstName,
-							lastName,userPhone,userEmail,userRoleId,userType,loanLimit));
+							lastName,userPhone,userEmail,userRoleId,userType,loanLimit,shortIntroduction));
 					
 					
 				}
@@ -300,7 +346,7 @@ public class BanqtechCoreSystemController {
 			}
 			
     	}
-    	return new Gson().toJson(new UserDTO(0,"","","","",0,0,0));
+    	return new Gson().toJson(new UserDTO(0,"","","","",0,0,0,""));
     }
     @RequestMapping(value="/deleterecord",method=RequestMethod.POST)
     public void deleteRecods(@RequestBody String jsonStr) throws Exception {

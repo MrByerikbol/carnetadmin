@@ -14,6 +14,7 @@ import javax.persistence.OrderBy;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
+import javax.persistence.Transient;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -23,11 +24,13 @@ public class ProductCategory {
 
 	private long id ;
 	private String catName ;
+	private String catNameRu=null;
 	private Date createdDate ;
 	private Date modiDate;
-	private long userId ;
-	private long updateUserId;
+	private String userId ;
+	private String updateUserId;
 	List<DeliveryProduct> products;
+	private String productCount ;
 	
 	@Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -72,18 +75,33 @@ public class ProductCategory {
 		this.modiDate = modiDate;
 	}
 	@Column(name="user_id")
-	public long getUserId() {
+	public String getUserId() {
 		return userId;
 	}
-	public void setUserId(long userId) {
+	public void setUserId(String userId) {
 		this.userId = userId;
 	}
 	@Column(name="update_user_id")
-	public long getUpdateUserId() {
+	public String getUpdateUserId() {
 		return updateUserId;
 	}
-	public void setUpdateUserId(long updateUserId) {
+	public void setUpdateUserId(String updateUserId) {
 		this.updateUserId = updateUserId;
 	}
+	@Column(name="cat_name_ru")
+	public String getCatNameRu() {
+		return catNameRu;
+	}
+	public void setCatNameRu(String catNameRu) {
+		this.catNameRu = catNameRu;
+	}
+	@Transient
+	public String getProductCount() {
+		return productCount;
+	}
+	public void setProductCount(String productCount) {
+		this.productCount = productCount;
+	}
+	
 	
 }

@@ -76,6 +76,8 @@ public class User {
     
     private List<UserSalaryCalculation> salaries;
     private List<AnyWorkConfirm> anyWorkConfirms;
+    private List<DeliveryProduct> products ;
+    private String shortIntroduction ;
     
     @Id
     @GeneratedValue(strategy= GenerationType.AUTO)
@@ -368,5 +370,22 @@ public class User {
 	public void setUserType(int userType) {
 		this.userType = userType;
 	}
-
+	@Column(name="short_introduction")
+	public String getShortIntroduction() {
+		return shortIntroduction;
+	}
+	public void setShortIntroduction(String shortIntroduction) {
+		this.shortIntroduction = shortIntroduction;
+	}
+	
+	@OneToMany(fetch=FetchType.LAZY, mappedBy="user", cascade={javax.persistence.CascadeType.ALL}, orphanRemoval=false)
+    @OrderBy("id asc")
+	public List<DeliveryProduct> getProducts() {
+		return products;
+	}
+	public void setProducts(List<DeliveryProduct> products) {
+		this.products = products;
+	}
+	
+	
 }

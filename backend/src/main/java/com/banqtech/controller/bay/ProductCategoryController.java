@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,14 +28,17 @@ public class ProductCategoryController {
  	public String addShop(@RequestBody ProductCategory newProductCategory ) {
 		User loginedUser = banqtechCoreService.getLoginedUser();
 		if(newProductCategory.getId()==0) {
-			newProductCategory.setUserId(loginedUser.getId());
+			newProductCategory.setUserId(String.valueOf(loginedUser.getId()));
 			banqtechCoreService.saveObject(newProductCategory);
 		}
 		else {
-			String hql="from ProductCategory where id=?0";
-			ProductCategory uCat=(ProductCategory)banqtechCoreService.getCurrentById(hql, newProductCategory.getId());
+			String sql = "select id as id, cat_name as catName , cat_name_ru as catNameRu "
+					+ "from bay_product_category where id=? ";
+			ProductCategory uCat=
+					(ProductCategory)jdbcTemplate.queryForObject(sql,new Object[] {newProductCategory.getId()} ,new BeanPropertyRowMapper(ProductCategory.class));
 			uCat.setCatName(newProductCategory.getCatName());
-			newProductCategory.setUpdateUserId(loginedUser.getId());
+			uCat.setCatNameRu(newProductCategory.getCatNameRu());
+			newProductCategory.setUpdateUserId(String.valueOf(loginedUser.getId()));
 			banqtechCoreService.updateObject(uCat);
 		}	 
 		return "success";
@@ -62,6 +66,7 @@ public class ProductCategoryController {
 			 String query = " select \r\n" + 
 			 		"	c.id as id , \r\n" + 
 			 		"	c.cat_name as catName , \r\n" + 
+			 		"	c.cat_name_ru as catNameRu , \n" + 
 			 		"	count(p.id) as productCount \r\n" + 
 			 		"	from bay_product_category c \r\n" + 
 			 		"	left join del_delivery_product p on p.cat_id = c.id ";
@@ -251,6 +256,7 @@ public class ProductCategoryController {
 			 		"p.id as id , \n" + 
 			 		"p.work_name as workName , \n" + 
 			 		"c.cat_name as catName , \n" + 
+			 		
 			 		"p.work_price as workPrice , \n" + 
 			 		"p.worker_price as workerPrice  \n" + 
 			 		"from \n" + 

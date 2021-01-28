@@ -5,9 +5,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
+
 
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,7 +65,7 @@ public class BanqtechCoreSystemNewController {
 	@RequestMapping(path="/core/postuser",method=RequestMethod.POST,consumes = { "multipart/form-data" })
 	@ResponseBody
 	public  Object postUser (@RequestParam("userFile")  MultipartFile multiPartFile ,
-			@RequestParam("userData") @Valid @NotNull @NotBlank String userData) {
+			@RequestParam("userData") String userData) {
 		try {
 			
 			//System.out.println("this is multipartrequest "+multiPartFile.getOriginalFilename() + " userData " +userData );
