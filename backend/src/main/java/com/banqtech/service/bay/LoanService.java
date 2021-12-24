@@ -18,7 +18,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 import com.banqtech.dto.bay.UserLoanDTO;
 import com.banqtech.model.bay.UserLoan;
-import com.banqtech.model.bay.UserLoanOut;
 import com.banqtech.service.core.BanqtechCoreService;
 
 @Service

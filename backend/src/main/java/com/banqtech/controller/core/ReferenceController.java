@@ -1,8 +1,15 @@
 package com.banqtech.controller.core;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,8 +18,11 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+
+import com.banqtech.config.core.FileStorageProperties;
 import com.banqtech.dto.core.GridDataDTO;
 import com.banqtech.model.bay.ProductImage;
+import com.banqtech.model.bay.ProductRef;
 import com.banqtech.model.core.DeliveryProduct;
 import com.banqtech.service.bay.ProductService;
 import com.banqtech.service.bay.WareHouseService;
@@ -28,6 +38,12 @@ public class ReferenceController {
 	 WareHouseService wareHouseService;
 	 @Autowired
 	 ProductService productService;
+	 @Autowired
+	 FileStorageProperties fileStorageProperties;
+	 @Autowired 
+	 JdbcTemplate jdbcTemplate;
+	 
+	 
 	 @RequestMapping(value="/refs/{type}",method=RequestMethod.GET)
 	 public String getRefs(@PathVariable int type) {
 		 //System.out.println("the refs request is came");
@@ -89,7 +105,7 @@ public class ReferenceController {
 		 //baraannii turuliin jagsaalt
 		 if(type==7) {
 			 query = " select id as catId , "
-			 		+ " cat_name as catName"
+			 		+ " cat_name as catName,cat_code as catCode "
 			 		+ " from bay_product_category order by cat_name  ";
 		 }
 		 if(type==8) {
@@ -178,6 +194,7 @@ public class ReferenceController {
 		 String mappedClass=null;
 		 
 		 if(!type.trim().isEmpty() && id>0) {
+			 List<Map<String,Object>> colorCats=null;
 			 if("shop".equals(type)) {
 				 mappedClass="com.banqtech.model.core.DeliveryShop";
 				 query ="select id as id , name as name ,phone as phone , address as address from"
@@ -219,19 +236,21 @@ public class ReferenceController {
 			 }
 			 if("productCategory".equals(type)) {
 				 query ="select id as id , cat_name as catName,"
-				 			+ " cat_name_ru as catNameRu	from"
+				 			+ " cat_name_ru as catNameRu,cat_code as catCode from"
 					 		+ " bay_product_category where id = ? ";
 				 
 				 mappedClass="com.banqtech.model.core.ProductCategory";
 			 }
 			 if("productColor".equals(type)) {
-				 query ="select id as refId, color_name as refName  from"
+				 query ="select id as refId, color_name as refName , color_code as colorCode,color_image as colorImage,is_menu as isMenu,menu_name as menuName from"
 					 		+ " bay_product_color where id = ? ";
+				 String colorCatQuery = " select cat_id as catId from bay_cat_color_rel where color_id = ? ";
+				 colorCats = jdbcTemplate.queryForList(colorCatQuery,new Object[] {id});
 				 
 				 mappedClass="com.banqtech.model.bay.ProductRef";
 			 }
 			 if("productMeasure".equals(type)) {
-				 query ="select id as refId, measure_name as refName,cat_id as catId  from"
+				 query ="select id as refId, measure_name as refName,cat_id as catId,measure_code as measureCode  from"
 					 		+ " bay_product_measure where id = ? ";
 				 
 				 mappedClass="com.banqtech.model.bay.ProductRef";
@@ -266,8 +285,22 @@ public class ReferenceController {
 				 
 				 mappedClass="com.banqtech.dto.bay.ListWorkPriceRef";
 			 }
-			 object=	banqtechCoreService.getSingleObjectById(query, 
+			 if(colorCats==null) {
+				 object=	banqtechCoreService.getSingleObjectById(query, 
 					 		new Object[] {id},mappedClass);
+			 }
+			 else {
+				 ProductRef refObject=	(ProductRef)banqtechCoreService.getSingleObjectById(query, 
+					 		new Object[] {id},mappedClass);
+				 List<Long> dbCats = new ArrayList<Long>();
+				 colorCats.forEach(c->{
+					 dbCats.add(Long.valueOf(c.get("catId").toString()));
+				 });
+				 refObject.setColorCats(dbCats);
+				 
+				 return refObject;
+			 }
+			 
 		 }
 		 
 		 return object;
@@ -277,7 +310,7 @@ public class ReferenceController {
 	 public String addProduct(@RequestParam("productImages") MultipartFile[] productImages, 
 			 @RequestParam("productInfo") String productInfo) {
 		 try {
-			 System.out.println(productImages.length);
+			 //System.out.println(productImages.length);
 			 return productService.saveProduct(productImages,productInfo);
 		 }
 		 catch(Exception e) {
@@ -365,7 +398,7 @@ public class ReferenceController {
 	@RequestMapping(value="/productlist",method=RequestMethod.POST)
 	public Object getProductList(@RequestBody String ctx) {
 		 try {
-			 //System.out.println("ctx "+ctx);
+			 System.out.println("ctx "+ctx);
 			 JSONObject ctxObj = new JSONObject(ctx);
 			 int perPage = ctxObj.getInt("perPage");
 			 int currentPage = ctxObj.getInt("currentPage");
@@ -404,7 +437,7 @@ public class ReferenceController {
 			 
 			 
 			 String recordQuery = query+"	group by p.id order by col.color_name  desc limit ? , ?"; 		
-			 
+			 System.out.println("product list query "+recordQuery);
 			 List resultList= banqtechCoreService.getNativeList(recordQuery, new Object[] {beginPage,perPage});
 			 String countQuery = "select count(*) from ("+query+") t";
 			 
@@ -430,11 +463,17 @@ public class ReferenceController {
     		String delIndexes=null;
     		for (int i=0;i<newJSONArray.length();i++) {
     			long id=0;
+    			
+    			
+    			
     			if(type.equals("bay_order_loan")) {
     				id= newJSONArray.getJSONObject(i).getLong("loanId");
     			}
     			else {
     				id= newJSONArray.getJSONObject(i).getLong("id");
+    				if(type.equals("del_delivery_product")) {
+        				productService.deleteProductImageByProductId(id);
+        			}
     			}
     			 
     			if(i==0) {
@@ -508,34 +547,53 @@ public class ReferenceController {
 			long refId = obj.getLong("refId");
 			String refName = obj.getString("refName");
 			long catId = !obj.isNull("catId") ? obj.getLong("catId") : 0; 
+			//System.out.println("this is the cat id of request "+catId);
 			String insertQuery = null;
 			if("color".equals(refType)) {
-				if(refId==0) {
-					insertQuery = "insert into bay_product_color (color_name) values (?)";
-					System.out.println("inserted record "+banqtechCoreService.insertObjectAndGetId(insertQuery, new Object[] {refName}));
-				}
-				else {
-					insertQuery = "update bay_product_color set color_name= ? where id = ?";
-					banqtechCoreService.updateRecord(insertQuery, new Object[] {refName , refId});
-				}
-			}
-			if("measure".equals(refType)) {
-				if(catId>0) {
+				String colorCode = obj.getString("colorCode");
+				String colorImage = obj.getString("colorImage");
+				
+				int isMenu =  obj.getInt("isMenu");
+				String menuName = obj.getString("menuName");
+				
+    			if(colorImage!=null && !colorImage.isEmpty()) {
+    				
+    				JSONArray colorCats = obj.getJSONArray("colorCats");
+    				
 					if(refId==0) {
-						insertQuery = "insert into bay_product_measure (cat_id,measure_name) values (?,?)";
-						System.out.println("inserted record "+banqtechCoreService.insertObjectAndGetId(insertQuery, new Object[]
-								{catId,refName}));
+						insertQuery = "insert into bay_product_color (color_name,color_code,color_image,is_menu,menu_name) values (?,?,?,?,?)";
+						long newColorId=banqtechCoreService.insertObjectAndGetId(insertQuery, new Object[]
+								{refName,colorCode,colorImage,isMenu,menuName});
+						if(isMenu==0)
+							insertColorCatRel(colorCats, newColorId);
 					}
 					else {
-						insertQuery = "update bay_product_measure set cat_id=?,measure_name= ? where id = ?";
+						insertQuery = "update bay_product_color set color_name= ?,color_code=?,color_image=?,is_menu=?,menu_name=? where id = ?";
 						banqtechCoreService.updateRecord(insertQuery, new Object[] 
-								{catId,refName,refId});
+								{refName,colorCode,colorImage,isMenu,menuName,refId});
+						if(isMenu==0)
+							insertColorCatRel(colorCats, refId);
 					}
 				}
 				
-				
-				//setCat();
 			}
+			if("measure".equals(refType)) {
+				String measureCode = obj.getString("measureCode");
+				if(catId>0) {
+					//System.out.println("catid is bigger than zero "+catId);
+					if(refId==0) {
+						insertQuery = "insert into bay_product_measure (cat_id,measure_name,measure_code) values (?,?,?)";
+						System.out.println("inserted record "+banqtechCoreService.insertObjectAndGetId(insertQuery, new Object[]
+								{catId,refName,measureCode}));
+					}
+					else {
+						insertQuery = "update bay_product_measure set cat_id=?,measure_name= ?,measure_code=? where id = ?";
+						banqtechCoreService.updateRecord(insertQuery, new Object[] 
+								{catId,refName,measureCode,refId});
+					}
+				}
+			}
+			
 			return "success";
 		}
 		catch(Exception e) {
@@ -544,6 +602,25 @@ public class ReferenceController {
 			return "error";
 		}
 		
+	}
+	public boolean insertColorCatRel (JSONArray cats,long colorId) {
+		try {
+			String delQuery = " delete from bay_cat_color_rel where color_id = ? ";
+			jdbcTemplate.update(delQuery,new Object[] {colorId});
+			String insertQuery = " insert into bay_cat_color_rel (cat_id,color_id) values(?,?) ";
+			if(cats.length()>0) {
+				for (int i=0;i<cats.length();i++) {
+					long catId = cats.getLong(i);
+					jdbcTemplate.update(insertQuery,new Object[] {catId,colorId});
+				}
+			}
+			
+			return true ;
+		}
+		catch(Exception e) {
+			e.printStackTrace();
+			return false;
+		}
 	}
 	
 	/**

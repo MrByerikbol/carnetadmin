@@ -4,13 +4,11 @@ import java.io.FileOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import javax.servlet.http.HttpServletRequest;
 
-import org.apache.commons.codec.language.bm.PhoneticEngine;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,23 +20,19 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 
 import com.banqtech.config.core.FileStorageProperties;
 import com.banqtech.dto.core.UserDTO;
 import com.banqtech.dto.core.UserDeliveryStatistic;
-import com.banqtech.model.core.Menu;
 import com.banqtech.model.core.Role;
 import com.banqtech.model.core.RoleMenuRel;
 import com.banqtech.model.core.User;
 import com.banqtech.model.core.UserRoleRel;
+import com.banqtech.service.bay.web.ClientOrderService;
 import com.banqtech.service.core.BanqtechCoreService;
 import com.google.gson.Gson;
-import com.google.gson.JsonArray;
 
 @RestController
 @RequestMapping("/admin")
@@ -53,7 +47,8 @@ public class BanqtechCoreSystemController {
     private TokenStore tokenStore;
     @Autowired
     FileStorageProperties fileProperties;
-
+    @Autowired
+    ClientOrderService clientOrderService;
     //get logineduser delivery statistic controller
     @RequestMapping(value="/getstatistic",method=RequestMethod.GET)
     public String getUserDeliveryStatistic() {
@@ -299,6 +294,11 @@ public class BanqtechCoreSystemController {
 				
 				System.out.println("before new user role");   				
 				banqtechCoreService.saveObject(new_rel);
+				
+				JSONObject puser=new JSONObject(userInfo);
+				puser.put("userId", new_user.getId());
+				clientOrderService.postWareHouseUsers(new Gson().toJson(puser));
+				
         		return "success";	
         	}
             return "error";

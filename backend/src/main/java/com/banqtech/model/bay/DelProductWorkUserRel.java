@@ -2,6 +2,7 @@ package com.banqtech.model.bay;
 
 import java.util.Date;
 import java.util.List;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -19,7 +20,6 @@ import javax.persistence.TemporalType;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import com.banqtech.dto.core.DelProductRelDetailDTO;
 import com.banqtech.model.core.User;
 @Entity
 @Table(name = "bay_work_user_rel")

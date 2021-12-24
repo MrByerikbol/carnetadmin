@@ -1,11 +1,12 @@
 package com.banqtech.service.bay;
+import java.io.File;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -20,6 +21,7 @@ import com.banqtech.exception.bay.FileStorageException;
 import com.banqtech.exception.bay.MyFileNotFoundException;
 import com.banqtech.model.bay.ProductImage;
 import com.banqtech.model.core.DeliveryProduct;
+import com.banqtech.service.bay.web.WebService;
 import com.banqtech.service.core.BanqtechCoreService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 @Service
@@ -27,6 +29,8 @@ public class ProductService {
 	private final Path fileStorageLocation;
 	@Autowired
 	BanqtechCoreService coreService;
+	@Autowired
+	WebService webService;
 	@Autowired
 	JdbcTemplate jdbcTemplate;
 	@Autowired
@@ -72,6 +76,7 @@ public class ProductService {
 					//now we can upload the images 
 					System.out.println("iishee shaagaad orood irlee gj ");
 					Path newPath = Paths.get(fileStorageLocation.toAbsolutePath().toString());
+					
     	            for(MultipartFile file : files){
     	            	String fileName = file.getOriginalFilename();
     	            	System.out.println("ene herev bolj baival tegeedl no shvv de ");
@@ -86,6 +91,12 @@ public class ProductService {
                     	productImage.setProductId(String.valueOf(newProduct.getId()));
                     	coreService.saveObject(productImage);
                     	
+                    	//watermarking the product image
+                    	Resource resource = loadFileAsResource(productImage.getImageId());
+                    	String firstName=jdbcTemplate.queryForObject("select firstname from banqtechcore_user where id=?",new Object[] {newProduct.getUserId()},String.class);
+        				File wfile = resource.getFile();
+        				webService.waterMarkImage("www.baybesik.kz",firstName ,wfile, wfile, coreService.getFileExtension(renamedName));
+        				
     	            }
     	            return "success";
 				}
@@ -118,6 +129,21 @@ public class ProductService {
 		}
 		catch(Exception e ) {
 			e.printStackTrace();
+			return false;
+		}
+	}
+	public boolean deleteProductImageByProductId(long productId) {
+		try {
+			String sql = " select image_id from bay_product_image where product_id = ? ";
+			List<Map<String,Object>> images = jdbcTemplate.queryForList(sql,new Object[] {productId});
+			for(Map map:images) {
+				deleteProductImage(Long.valueOf(map.get("image_id").toString()));
+			}
+			return true;
+			
+		}
+		catch(Exception e) {
+			System.err.println("baraanii zurag ustah uyed aldaa garlaa");
 			return false;
 		}
 	}
@@ -163,6 +189,7 @@ public class ProductService {
                 return resource;
             } else {
                 throw new MyFileNotFoundException("file taua almadih goy " + fileName);
+              
             }
         } catch (MalformedURLException ex) {
             throw new MyFileNotFoundException("File taua almadih " , ex);

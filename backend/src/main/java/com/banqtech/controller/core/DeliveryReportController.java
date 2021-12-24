@@ -1,6 +1,5 @@
 package com.banqtech.controller.core;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import org.json.JSONObject;
@@ -10,11 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.banqtech.dto.core.DeliveryListDTO;
 import com.banqtech.dto.core.GridDataDTO;
 import com.banqtech.dto.core.ReportDTO;
 import com.banqtech.service.core.BanqtechCoreService;
-import com.google.gson.Gson;
 
 @RestController()
 @RequestMapping("/admin/delivery/report")

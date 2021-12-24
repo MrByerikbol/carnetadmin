@@ -23,7 +23,6 @@ import org.springframework.util.LinkedCaseInsensitiveMap;
 
 import com.banqtech.config.core.BanqtechClassLoader;
 import com.banqtech.model.core.DataSourceResult;
-import com.banqtech.model.core.User2;
 @Repository("banqtechcorenativedao")
 @SuppressWarnings("rawtypes")
 @Transactional

@@ -18,7 +18,6 @@ import javax.persistence.Transient;
 
 import com.banqtech.model.bay.DelProductDetail;
 import com.banqtech.model.bay.ProductImage;
-import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity

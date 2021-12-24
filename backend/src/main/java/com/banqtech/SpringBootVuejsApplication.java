@@ -2,7 +2,9 @@ package com.banqtech;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+
 import javax.sql.DataSource;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +16,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.client.RestTemplate;
+
 import com.banqtech.config.core.FileStorageProperties;
 @SpringBootApplication
 
@@ -73,5 +77,9 @@ public class SpringBootVuejsApplication extends SpringBootServletInitializer imp
 	public SimpleDateFormat defaultDateFormat() {
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		return formatter;
+	}
+	@Bean
+	public RestTemplate getRestTemplate() {
+		return new RestTemplate();
 	}
 }

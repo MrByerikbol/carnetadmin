@@ -2,7 +2,6 @@ package com.banqtech.controller.bay;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,7 +10,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.banqtech.dto.bay.PvhKusokListDTO;
-import com.banqtech.model.core.User;
 import com.banqtech.service.bay.PvhKusokGluerService;
 import com.banqtech.service.bay.PvhService;
 import com.banqtech.service.core.BanqtechCoreService;

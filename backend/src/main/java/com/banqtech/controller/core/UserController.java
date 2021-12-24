@@ -1,12 +1,14 @@
 package com.banqtech.controller.core;
 
-import com.banqtech.model.core.User;
-import com.banqtech.service.core.UserService;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import com.banqtech.model.core.User;
+import com.banqtech.service.core.UserService;
 
 @RestController
 @RequestMapping("/admin")

@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 
 import com.banqtech.model.core.DataSourceResult;
-import com.banqtech.model.core.User2;
 
 
 public interface BanqtechCoreNativeDAO {

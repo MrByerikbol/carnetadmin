@@ -2,7 +2,6 @@ package com.banqtech.service.bay;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -24,7 +23,6 @@ import com.banqtech.model.core.WareHouseProductOutRel;
 import com.banqtech.model.core.WareHouseProductRel;
 import com.banqtech.model.core.WareHouseProductStaticRel;
 import com.banqtech.service.core.BanqtechCoreService;
-import com.google.gson.Gson;
 
 @Service
 @Transactional

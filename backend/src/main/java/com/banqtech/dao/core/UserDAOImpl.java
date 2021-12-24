@@ -1,13 +1,12 @@
 package com.banqtech.dao.core;
 
-import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
-
-import com.banqtech.model.core.User;
-
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
+
+import org.springframework.stereotype.Repository;
+
+import com.banqtech.model.core.User;
 
 
 @Repository("userdao")

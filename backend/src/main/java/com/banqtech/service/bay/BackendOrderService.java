@@ -23,7 +23,6 @@ import com.banqtech.model.bay.DelProductWork;
 import com.banqtech.model.core.DeliveryProductRel;
 import com.banqtech.model.core.SDelivery;
 import com.banqtech.service.core.BanqtechCoreService;
-import com.google.gson.Gson;
 
 @Service 
 @Transactional

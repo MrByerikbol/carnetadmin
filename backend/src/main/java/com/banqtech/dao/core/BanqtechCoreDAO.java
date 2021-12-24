@@ -2,8 +2,6 @@ package com.banqtech.dao.core;
 
 import java.util.List;
 
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
-
 import com.banqtech.model.core.Menu;
 
 public interface BanqtechCoreDAO {

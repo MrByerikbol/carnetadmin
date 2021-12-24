@@ -14,8 +14,6 @@ import com.banqtech.dto.bay.PvhKusokListDTO;
 import com.banqtech.model.bay.PvhKusok;
 import com.banqtech.service.bay.PvhKusokService;
 import com.banqtech.service.core.BanqtechCoreService;
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
 @RestController
 @RequestMapping("/admin/order")
 public class BackendKusokPvhController {

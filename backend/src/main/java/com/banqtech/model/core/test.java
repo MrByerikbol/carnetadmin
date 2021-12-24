@@ -1,11 +1,5 @@
 package com.banqtech.model.core;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.Table;
-
-
 public class test {
 	String name ;
 

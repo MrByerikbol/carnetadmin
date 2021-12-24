@@ -32,11 +32,14 @@ public class ProductCategoryController {
 			banqtechCoreService.saveObject(newProductCategory);
 		}
 		else {
-			String sql = "select id as id, cat_name as catName , cat_name_ru as catNameRu "
+			String sql = "select id as id, cat_name as catName , cat_name_ru as catNameRu,cat_code as catCode "
 					+ "from bay_product_category where id=? ";
 			ProductCategory uCat=
 					(ProductCategory)jdbcTemplate.queryForObject(sql,new Object[] {newProductCategory.getId()} ,new BeanPropertyRowMapper(ProductCategory.class));
 			uCat.setCatName(newProductCategory.getCatName());
+			uCat.setCatNameRu(newProductCategory.getCatNameRu());
+			
+			uCat.setCatCode(newProductCategory.getCatCode());
 			uCat.setCatNameRu(newProductCategory.getCatNameRu());
 			newProductCategory.setUpdateUserId(String.valueOf(loginedUser.getId()));
 			banqtechCoreService.updateObject(uCat);
@@ -58,7 +61,7 @@ public class ProductCategoryController {
 			 
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " where "
-				 		+ " UPPER(cat_name) like UPPER('%"+filter+"%') ";
+				 		+ "UPPER(cat_code) like UPPER('%"+filter+"%') or UPPER(cat_name) like UPPER('%"+filter+"%') ";
 				 
 			 }
 			 
@@ -66,6 +69,7 @@ public class ProductCategoryController {
 			 String query = " select \r\n" + 
 			 		"	c.id as id , \r\n" + 
 			 		"	c.cat_name as catName , \r\n" + 
+			 		"	c.cat_code as catCode , \r\n" + 
 			 		"	c.cat_name_ru as catNameRu , \n" + 
 			 		"	count(p.id) as productCount \r\n" + 
 			 		"	from bay_product_category c \r\n" + 
@@ -105,7 +109,7 @@ public class ProductCategoryController {
 			 
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " where "
-				 		+ " UPPER(c.color_name) like UPPER('%"+filter+"%') ";
+				 		+ " UPPER(c.color_name) like UPPER('%"+filter+"%') or UPPER(c.color_code) like UPPER('%"+filter+"%') ";
 				 
 			 }
 			 
@@ -113,6 +117,7 @@ public class ProductCategoryController {
 			 String query = " select "
 			 				
 			 				+ " id as id , "
+			 				+ " color_code as colorCode , "
 			 				+ "	color_name as colorName from bay_product_color c  ";
 			 
 			if(filterQuery!=null) {
@@ -150,7 +155,7 @@ public class ProductCategoryController {
 			 
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " where "
-				 		+ " UPPER(m.measure_name) like UPPER('%"+filter+"%') ";
+				 		+ " UPPER(m.measure_code) like UPPER('%"+filter+"%') or UPPER(m.measure_name) like UPPER('%"+filter+"%') ";
 				 
 			 }
 			 
@@ -159,6 +164,7 @@ public class ProductCategoryController {
 			 				
 			 				+ " m.id as id , "
 			 				+ "	m.measure_name as measureName, "
+			 				+ "	m.measure_code as measureCode, "
 			 				+ "	c.cat_name as catName "
 			 				
 			 				+ " from bay_product_measure m left join bay_product_category c on c.id = m.cat_id  ";

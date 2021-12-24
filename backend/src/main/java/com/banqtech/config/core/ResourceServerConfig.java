@@ -21,12 +21,13 @@ public class ResourceServerConfig extends ResourceServerConfigurerAdapter {
     @Override
     public void configure(HttpSecurity http) throws Exception {
         http.
-                anonymous().disable()
-                .authorizeRequests()
-                .antMatchers("/admin/**")
-                .access("hasRole('ADMIN')")
-
-                .and().exceptionHandling().accessDeniedHandler(new OAuth2AccessDeniedHandler());
+	        anonymous().disable()
+	        .authorizeRequests()
+	        .antMatchers("/admin/**")
+	        .access("hasRole('ADMIN')")
+	        .antMatchers("/raskroi/**")
+	        .access("hasRole('RASKROI') or hasRole('MEBEL')")
+	        .and().exceptionHandling().accessDeniedHandler(new OAuth2AccessDeniedHandler());
     }
 
 }

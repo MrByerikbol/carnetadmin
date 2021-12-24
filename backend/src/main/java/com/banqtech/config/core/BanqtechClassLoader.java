@@ -2,7 +2,6 @@ package com.banqtech.config.core;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 
 public class BanqtechClassLoader extends ClassLoader{
 	public String getCommonKendoGridQuery (String className,String queryfieldname ) {

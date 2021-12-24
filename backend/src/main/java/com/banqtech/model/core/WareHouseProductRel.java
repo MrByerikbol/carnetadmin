@@ -1,7 +1,6 @@
 package com.banqtech.model.core;
 
 import java.io.Serializable;
-
 import java.time.LocalDateTime;
 import java.util.Date;
 
@@ -17,7 +16,6 @@ import javax.persistence.Table;
 import javax.persistence.Temporal;
 import javax.persistence.TemporalType;
 
-import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 @Entity
 @Table(name = "del_warehouse_product_rel")

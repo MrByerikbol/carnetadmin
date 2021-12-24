@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.banqtech.dto.core.LoginedUserDTO;
 import com.banqtech.service.core.BanqtechCoreService;
-import com.google.gson.Gson;
 @RestController
 @RequestMapping("/admin/login")
 public class BanqtechCoreLoginController {

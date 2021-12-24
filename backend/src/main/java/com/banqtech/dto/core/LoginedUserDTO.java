@@ -1,6 +1,5 @@
 package com.banqtech.dto.core;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.banqtech.model.core.User;

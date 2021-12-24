@@ -1,11 +1,6 @@
 package com.banqtech.controller.core;
-import com.banqtech.model.core.ClientMenu;
-import com.banqtech.model.core.Menu;
-import com.banqtech.model.core.User;
-import com.banqtech.model.core.UserRoleRel;
-import com.banqtech.service.core.BanqtechCoreService;
-
 import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -17,6 +12,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.banqtech.model.core.ClientMenu;
+import com.banqtech.model.core.Menu;
+import com.banqtech.model.core.User;
+import com.banqtech.model.core.UserRoleRel;
+import com.banqtech.service.core.BanqtechCoreService;
 
 
 

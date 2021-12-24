@@ -24,11 +24,12 @@ public class ProductCategory {
 
 	private long id ;
 	private String catName ;
-	private String catNameRu=null;
+	private String catNameRu;
 	private Date createdDate ;
 	private Date modiDate;
 	private String userId ;
 	private String updateUserId;
+	private String catCode;
 	List<DeliveryProduct> products;
 	private String productCount ;
 	
@@ -101,6 +102,13 @@ public class ProductCategory {
 	}
 	public void setProductCount(String productCount) {
 		this.productCount = productCount;
+	}
+	@Column(name="cat_code")
+	public String getCatCode() {
+		return catCode;
+	}
+	public void setCatCode(String catCode) {
+		this.catCode = catCode;
 	}
 	
 	
