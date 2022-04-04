@@ -46,9 +46,9 @@ public class BackendClientController {
 	 @RequestMapping(value="/addraskroi",method=RequestMethod.POST)
 	 public String addNewRaskroi(@RequestBody RaskroiDTO raskroi) {
 		 try {
-			 String insertQuery = " insert into bay_raskroi_info (address,phone,system_ip,name) values(?,?,?,?) ";
+			 String insertQuery = " insert into bay_raskroi_info (address,phone,system_ip,name,is_post_user) values(?,?,?,?,?) ";
 			 jdbcTemplate.update(insertQuery,new Object[] 
-					 {raskroi.getAddress(),raskroi.getPhone(),raskroi.getSystemIp(),raskroi.getName()});
+					 {raskroi.getAddress(),raskroi.getPhone(),raskroi.getSystemIp(),raskroi.getName(),raskroi.getIsPostUser()});
 			 
 			 return "success";
 		 }
@@ -84,6 +84,7 @@ public class BackendClientController {
 		String phone ;
 		String systemIp;
 		String name ;
+		int isPostUser;
 		public RaskroiDTO() {}
 		public String getAddress() {
 			return address;
@@ -109,8 +110,14 @@ public class BackendClientController {
 		public void setName(String name) {
 			this.name = name;
 		}
-		
-		
+
+		 public int getIsPostUser() {
+			 return isPostUser;
+		 }
+
+		 public void setIsPostUser(int isPostUser) {
+			 this.isPostUser = isPostUser;
+		 }
 	 }
 	 
 }

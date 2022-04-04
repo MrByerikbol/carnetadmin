@@ -31,7 +31,7 @@ public class MainWebController {
 	@RequestMapping(value="/raskroilist",method=RequestMethod.GET)
 	public Object getRaskroiList() {
 		 try {
-			 String query = " select info_id as infoId ,address ,name , phone , system_ip as systemIp"
+			 String query = " select info_id as infoId ,address ,name , phone , system_ip as systemIp,is_post_user as isPostUser"
 			 		+ " from bay_raskroi_info group by info_id order by info_id desc ";
 			 return jdbcTemplate.queryForList(query);
 		 }
@@ -248,7 +248,6 @@ public class MainWebController {
 				colorQuery="select color_code as colorCode , color_name as colorName ,id as colorId,color_image as colorImage , 0 as clicked from "
 						+ " bay_product_color where id in ( select color_id from bay_cat_color_rel where cat_id = " +catId+ " ) and upper(color_name) like upper('%"+colorName+"%') order by color_name limit ? , ? ";
 			}
-			System.out.println(colorQuery);
 			return 
 					jdbcTemplate.queryForList(colorQuery,new Object[] {start,colorsPerPage});
 						

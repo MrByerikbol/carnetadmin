@@ -5,6 +5,7 @@ import java.util.Date;
 
 import javax.sql.DataSource;
 
+import com.banqtech.config.core.FileStorageProperties;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,12 +19,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.client.RestTemplate;
 
-import com.banqtech.config.core.FileStorageProperties;
 @SpringBootApplication
-
 @EnableConfigurationProperties({
-    FileStorageProperties.class
+	FileStorageProperties.class
 })
+
 //@EnableTransactionManagement
 public class SpringBootVuejsApplication extends SpringBootServletInitializer implements CommandLineRunner{
 	private static Logger logger = LogManager.getLogger(SpringBootVuejsApplication.class);
@@ -34,46 +34,44 @@ public class SpringBootVuejsApplication extends SpringBootServletInitializer imp
 	 * application.sources(SpringBootVuejsApplication.class); }
 	 */
 	/*
-	 * 
+	 *
 	 */
 	@Autowired DataSource dataSource;
-	public static void main(String[] args) {	
+	public static void main(String[] args) {
 		logger.info("la illaha il Allah Muhammadur rasul allah . "
 				+ " Osi kunge jetkizgen Allah tagala sheksiz rizamin . ");
 		SpringApplication.run(SpringBootVuejsApplication.class, args);
 	}
 
-	
-	 @Override 
+
+	 @Override
 	 public void run(String... args) throws Exception {
-	  
+
 		 System.out.println("DATASOURCE = " + dataSource);
-	  
+
 	 }
-	 
+
 	@Bean
 	public MethodInvokingFactoryBean methodInvokingFactoryBean() {
 	    MethodInvokingFactoryBean methodInvokingFactoryBean = new MethodInvokingFactoryBean();
 	    methodInvokingFactoryBean.setTargetClass(SecurityContextHolder.class);
 	    methodInvokingFactoryBean.setTargetMethod("setStrategyName");
 	    methodInvokingFactoryBean.setArguments(new String[]{SecurityContextHolder.MODE_INHERITABLETHREADLOCAL});
-	    
+
 	    return methodInvokingFactoryBean;
 	}
-	
-	@Bean 
+
+	@Bean
 	public Date currentDate() {
 		try {
-			
 			return new Date();
 		}
 		catch(Exception e) {
 			e.printStackTrace();
 			return null ;
 		}
-		
 	}
-	@Bean 
+	@Bean
 	public SimpleDateFormat defaultDateFormat() {
 		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		return formatter;

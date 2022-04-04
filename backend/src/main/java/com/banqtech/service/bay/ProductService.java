@@ -8,6 +8,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
 
+import com.banqtech.config.core.FileStorageProperties;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -16,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.banqtech.config.core.FileStorageProperties;
 import com.banqtech.exception.bay.FileStorageException;
 import com.banqtech.exception.bay.MyFileNotFoundException;
 import com.banqtech.model.bay.ProductImage;

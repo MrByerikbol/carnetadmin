@@ -1,11 +1,9 @@
 package com.banqtech.controller.core;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import com.banqtech.config.core.FileStorageProperties;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +17,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.banqtech.config.core.FileStorageProperties;
 import com.banqtech.dto.core.GridDataDTO;
 import com.banqtech.model.bay.ProductImage;
 import com.banqtech.model.bay.ProductRef;

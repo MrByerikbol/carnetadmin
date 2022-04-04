@@ -9,6 +9,7 @@ import java.util.Date;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.banqtech.config.core.FileStorageProperties;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +24,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.banqtech.config.core.FileStorageProperties;
 import com.banqtech.dto.core.UserDTO;
 import com.banqtech.dto.core.UserDeliveryStatistic;
 import com.banqtech.model.core.Role;
@@ -46,7 +46,7 @@ public class BanqtechCoreSystemController {
     @Autowired
     private TokenStore tokenStore;
     @Autowired
-    FileStorageProperties fileProperties;
+	FileStorageProperties fileProperties;
     @Autowired
     ClientOrderService clientOrderService;
     //get logineduser delivery statistic controller
@@ -207,6 +207,11 @@ public class BanqtechCoreSystemController {
         			return "dublicated";
         			
         		}
+				String oldUserName = null;
+				if(userId>0){
+					String oldSQL = "select username from banqtechcore_user where id = ?";
+					oldUserName = jdbctemplate.queryForObject(oldSQL,String.class,new Object[]{userId});
+				}
         		if(obj.getString("userPassword").trim().isEmpty()) {
         			return "noPassword";
         		}
@@ -217,7 +222,10 @@ public class BanqtechCoreSystemController {
         		String firstName = obj.getString("firstName");
         		String lastName = obj.getString("lastName");
         		String phonenumber = obj.getString("userPhone");
-        		String imagePath = obj.getString("imagepath");
+        		String imagePath = "";
+				if(!obj.isNull("imagepath")){
+					imagePath = obj.getString("imagepath");
+				}
         		String shortIntroduction = obj.isNull("shortIntroduction") ? "" : obj.getString("shortIntroduction");
         		long userRoleId = obj.getLong("userRoleId");
         		int userType = obj.getInt("userType");
@@ -296,7 +304,10 @@ public class BanqtechCoreSystemController {
 				banqtechCoreService.saveObject(new_rel);
 				
 				JSONObject puser=new JSONObject(userInfo);
-				puser.put("userId", new_user.getId());
+				puser.put("userId", userId);
+				if(oldUserName!=null){
+					puser.put("oldUserName",oldUserName);
+				}
 				clientOrderService.postWareHouseUsers(new Gson().toJson(puser));
 				
         		return "success";	

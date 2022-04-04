@@ -13,4 +13,7 @@ public class FileStorageProperties {
     public void setUploadDir(String uploadDir) {
         this.uploadDir = uploadDir;
     }
+    public void createdFolderWithUserProp(String userProp) {
+    	this.uploadDir=uploadDir+"/"+userProp;
+    }
 }

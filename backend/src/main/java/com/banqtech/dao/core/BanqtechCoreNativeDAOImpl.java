@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
+import com.banqtech.config.core.BanqtechClassLoader;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +22,6 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedCaseInsensitiveMap;
 
-import com.banqtech.config.core.BanqtechClassLoader;
 import com.banqtech.model.core.DataSourceResult;
 @Repository("banqtechcorenativedao")
 @SuppressWarnings("rawtypes")
@@ -160,16 +160,16 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
 			JSONObject obj = new JSONObject(jsonString);
     		String className = obj.getString("classname");
     		String queryfield = obj.getString("queryfield");
-    		
+
     		BanqtechClassLoader loader = new BanqtechClassLoader();
     		String queryString = loader.getCommonKendoGridQuery(className,queryfield);
-    		
+
     		//begining of the query parameter
-    		
+
     		String conditionString=null;
-    		
+
     		if(obj.has("banqtechqueryparams")) {
-    			
+
     			JSONObject queryparams = obj.getJSONObject("banqtechqueryparams");
     			if(queryparams.has("stringp")) { // querystring params
     				System.out.println("stringp bna ");
@@ -181,7 +181,7 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
     					System.out.println("splitted count "+splitted.length);
     					if(splitted.length>0) {
     						if(splitted.length==stringp.length()+1) {
-    							
+
     							for(int i =0;i<splitted.length;i++) {
     								String indexstr=splitted[i];
     								if(queryStringUpdateByQparams==null) {
@@ -195,7 +195,7 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
     										queryStringUpdateByQparams=queryStringUpdateByQparams+stringp.get(i-1)+indexstr;
     									}
     								}
-    							}	
+    							}
         					}
         					else {
         						System.err.println("query string iin parameteriin too zurj bna !!!");
@@ -226,7 +226,7 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
     			}
     		}
     		//end of the query parameter
-    		
+
 		    List l = null;
 		    int page = 0;
 		    int take = 0;
@@ -236,8 +236,8 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
 		    	take=obj.getInt("take");
 		    }
 		    DataSourceResult result = new DataSourceResult();
-		    
-		    
+
+
 		    if(conditionString!=null) {
 		    	if(queryString.toUpperCase().contains("WHERE")) {
 		    		queryString=queryString+" AND " +conditionString;
@@ -245,32 +245,32 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
 		    	else {
 		    		queryString=queryString+" WHERE " +conditionString;
 		    	}
-		    	
-		    	
+
+
 		    }
-		    
-		    
-		    
+
+
+
 		    String countQueryString = "SELECT COUNT(*) from  ( "+queryString+" ) b ";
-		    
-		   
-		    
+
+
+
 		    if (take>0) {
 		    	page = page*take;
 		    	limitstring = "LIMIT " +page+ ", "+ take +"";
 		    }
-		   
-		    
-		    //LOGIC 
+
+
+		    //LOGIC
 		    //"filter":{"logic":"and","filters":[{"value":"hic","operator":"startswith","field":"name","ignoreCase":true}]}}
-		    
+
 		    String mainQueryString = "SELECT * FROM ( "+queryString+" ) b ";
-		    
+
 		    if(obj.has("filter")) {
 		    	if(!obj.isNull("filter")) {
 		    		JSONObject filter = obj.getJSONObject("filter");
 			    	if (filter.has("filters")) {
-			    		
+
 			    		JSONArray filters = filter.getJSONArray("filters");
 			    		String conditionstring = "WHERE";
 			    		if (filters.length()>0) {
@@ -280,7 +280,7 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
 			    					String field = filterobject.getString("field");
 			    					String value = filterobject.getString("value");
 			    					String operator = filterobject.getString("operator");
-			    					
+
 			    					if ("WHERE".equals(conditionstring)) {
 			    						if("startswith".equals(operator.toLowerCase())) {
 			    							conditionstring=conditionstring + " LOWER("+field+") " + " LIKE '%"+value.toLowerCase()+"%'";
@@ -288,7 +288,7 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
 			    						if("eq".equals(operator.toLowerCase())) {
 			    							conditionstring=conditionstring + " LOWER("+field+") " + " = '"+value.toLowerCase()+"'";
 			    						}
-			    						
+
 			    					}
 			    					else {
 			    						if("startswith".equals(operator.toLowerCase())) {
@@ -302,7 +302,7 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
 			    			}
 			    			if(!conditionstring.equals("WHERE")) {
 			    				mainQueryString=mainQueryString+conditionstring;
-			    				
+
 			    				if(conditionString!=null) {
 			    					mainQueryString=mainQueryString+" AND  " +conditionString;
 			    				}
@@ -310,16 +310,16 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
 			    		}
 			    	}
 		    	}
-		    	
+
 		    }
 		    if(limitstring!=null) {
 		    	mainQueryString=mainQueryString+" " +limitstring;
 		    }
-		    
+
 		    System.out.println("<=======>");
 		    System.out.println(mainQueryString);
 		    System.out.println("<=======>");
-		    
+
 		    if (queryparameters!=null) {
 		    	l = jdbctemplate.queryForList(mainQueryString,queryparameters);
 		    }
@@ -328,7 +328,7 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
 		    }
 		    int total = jdbctemplate.queryForObject(
 				    countQueryString, Integer.class);
-		    
+
 		    result.setTotal(total);
 			result.setData(l);
 			return result;
@@ -338,7 +338,7 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
 			return null;
 		}
 	}
-	
+
 	// getTotal km for single vehicle created 2018-11-02 
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public double getTotalKm(String d,String v,String f) {
