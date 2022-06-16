@@ -579,7 +579,7 @@ public class PvhService {
 						
 						"	from bay_pvh_user_rel_confirm c  \r\n" + 
 						"	left join bay_pvh_user_rel r on c.pvh_user_rel_id=r.pvh_user_rel_id\r\n" + 
-						"	left join banqtechcore_user u on c.user_id=u.id\r\n" + 
+						"	left join umscore_user u on c.user_id=u.id\r\n" + 
 						"	left join bay_pvh_user_rel rr on u.id = rr.user_id\r\n" + 
 						"	where \r\n" + 
 						"		rr.is_active=1\r\n" + 
@@ -909,7 +909,7 @@ public class PvhService {
 					"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
 			 
 			String query = " from del_delivery d \r\n" + 
-								" left join banqtechcore_user u on d.user_id = u.id " +
+								" left join umscore_user u on d.user_id = u.id " +
 								" left join del_deliveryproduct_rel pr on d.id = pr.delivery_id\r\n" + 
 								" left join bay_del_waiting w on d.id = w.delivery_id \r\n" +
 								" left join bay_list_user_rel ur on pr.id = ur.del_product_id "+

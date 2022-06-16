@@ -12,7 +12,7 @@ import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 
 @Entity
-@Table(name = "banqtechcore_userrolerel")
+@Table(name = "umscore_userrolerel")
 public class UserRoleRel {
     private Long id ;
 

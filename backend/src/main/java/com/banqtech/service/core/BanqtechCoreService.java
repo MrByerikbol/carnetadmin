@@ -39,7 +39,6 @@ public class BanqtechCoreService {
     @Autowired 
     @Qualifier("banqtechcorenativedao")
     private  BanqtechCoreNativeDAO banqtechcorenativedao;
-  
     @Autowired
     private JdbcTemplate jdbcTemplate;
     public long getCountingQueryResult(String countQuery,Object[] params) {

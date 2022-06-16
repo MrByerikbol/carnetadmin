@@ -16,7 +16,7 @@ public class ClientUserService {
 	private static Logger logger = LogManager.getLogger(ClientUserService.class);
 	public boolean isUserPossible2Order(String userId) {
 		try {
-			String userCheckQuery  = "select count(*) from banqtechcore_user where id = ?";
+			String userCheckQuery  = "select count(*) from umscore_user where id = ?";
 			long userCheckCount = coreService.getCountingQueryResult(userCheckQuery, new Object[] {userId});
 			if(userCheckCount==1) {
 				return true;

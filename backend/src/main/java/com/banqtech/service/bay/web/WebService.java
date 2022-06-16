@@ -165,7 +165,7 @@ public class WebService {
 					+ "		c.cat_name_ru as catNameRu \r\n"
 					+ "	from del_delivery_product p \r\n"
 					+ "		left join bay_product_color pc on p.color_id = pc.id\r\n"
-					+ "		left join banqtechcore_user u on p.user_id = u.id \r\n"
+					+ "		left join umscore_user u on p.user_id = u.id \r\n"
 					+ "		left join bay_product_image pi on p.id = pi.product_id \r\n"
 					+ "		left join bay_product_category c on p.cat_id = c.id \r\n"
 					+ "			group by p.id order by p.id desc limit 0 , 30 ";
@@ -196,9 +196,9 @@ public class WebService {
 					+ "	u.image_path as imagePath,\r\n"
 					+ "	date_format(u.datecreated,'%Y-%m-%d') as datecreated \r\n"
 					+ "from \r\n"
-					+ "banqtechcore_user u \r\n"
-					+ "left join banqtechcore_userrolerel rel on u.id = rel.user_id\r\n"
-					+ "left join banqtechcore_role r on r.id=rel.role_id\r\n"
+					+ "umscore_user u \r\n"
+					+ "left join umscore_userrolerel rel on u.id = rel.user_id\r\n"
+					+ "left join umscore_role r on r.id=rel.role_id\r\n"
 					+ "		where r.name = 'MEBEL' group by u.id order by u.id  desc limit 0,18 ";
 			
 			return jdbcTemplate.query(homeProductQuery, new BeanPropertyRowMapper(User.class));
@@ -236,7 +236,7 @@ public class WebService {
 					+ "		c.cat_name_ru as catNameRu \r\n"
 					+ "	from del_delivery_product p \r\n"
 					+ "		left join bay_product_color pc on p.color_id = pc.id\r\n"
-					+ "		left join banqtechcore_user u on p.user_id = u.id \r\n"
+					+ "		left join umscore_user u on p.user_id = u.id \r\n"
 					+ "		left join bay_product_image pi on p.id = pi.product_id \r\n"
 					+ "		left join bay_product_category c on p.cat_id = c.id \r\n"
 					+ "			where c.id= ?  ";
@@ -319,7 +319,7 @@ public class WebService {
 					+ "	u.phonenumber as phoneNumber,\r\n"
 					+ "	u.email as email \r\n"
 					+ "from \r\n"
-					+ "banqtechcore_user u where id = ? ";
+					+ "umscore_user u where id = ? ";
 			String currentProductQuery =  " select \r\n"
 					+ "		p.product_name as productName , \r\n"
 					+ "		p.product_name_ru as productNameRu , \r\n"
@@ -419,7 +419,7 @@ public class WebService {
 					+ "		c.cat_name_ru as catNameRu \r\n"
 					+ "	from del_delivery_product p \r\n"
 					+ "		left join bay_product_color pc on p.color_id = pc.id\r\n"
-					+ "		left join banqtechcore_user u on p.user_id = u.id \r\n"
+					+ "		left join umscore_user u on p.user_id = u.id \r\n"
 					+ "		left join bay_product_image pi on p.id = pi.product_id \r\n"
 					+ "		left join bay_product_category c on p.cat_id = c.id \r\n"
 					+ "			where p.user_id=? ";
@@ -514,7 +514,7 @@ public class WebService {
 					+ "		c.cat_name_ru as catNameRu \r\n"
 					+ "	from del_delivery_product p \r\n"
 					+ "		left join bay_product_color pc on p.color_id = pc.id\r\n"
-					+ "		left join banqtechcore_user u on p.user_id = u.id \r\n"
+					+ "		left join umscore_user u on p.user_id = u.id \r\n"
 					+ "		left join bay_product_image pi on p.id = pi.product_id \r\n"
 					+ "		left join bay_product_category c on p.cat_id = c.id \r\n"
 					+ "			where c.id= ? and p.user_id=? ";
@@ -607,7 +607,7 @@ public class WebService {
 					+ "		c.cat_name_ru as catNameRu \r\n"
 					+ "	from del_delivery_product p \r\n"
 					+ "		left join bay_product_color pc on p.color_id = pc.id\r\n"
-					+ "		left join banqtechcore_user u on p.user_id = u.id \r\n"
+					+ "		left join umscore_user u on p.user_id = u.id \r\n"
 					+ "		left join bay_product_image pi on p.id = pi.product_id \r\n"
 					+ "		left join bay_product_category c on p.cat_id = c.id \r\n";
 			String priceFilter =null;
@@ -657,7 +657,7 @@ public class WebService {
 					+ "	u.phonenumber as phoneNumber,\r\n"
 					+ "	u.email as email \r\n"
 					+ "from \r\n"
-					+ "banqtechcore_user u where id = ? ";
+					+ "umscore_user u where id = ? ";
 			Map<String,Object> currentUser=jdbcTemplate.queryForMap(currentUserQuery,
 					new Object[] {userId});
 			Map<String,Object> result = new HashMap<String,Object>();
@@ -693,9 +693,9 @@ public class WebService {
 					
 					+ "	date_format(u.datecreated,'%Y-%m-%d') as datecreated \r\n"
 					+ "from \r\n"
-					+ "banqtechcore_user u \r\n"
-					+ "left join banqtechcore_userrolerel rel on u.id = rel.user_id\r\n"
-					+ "left join banqtechcore_role r on r.id=rel.role_id\r\n"
+					+ "umscore_user u \r\n"
+					+ "left join umscore_userrolerel rel on u.id = rel.user_id\r\n"
+					+ "left join umscore_role r on r.id=rel.role_id\r\n"
 					+ "		where r.name = 'MEBEL' group by u.id order by u.id  desc limit ?,? ";
 			int beginPage = (pageNumber-1)*itemsPerPage;
 			int endPage = itemsPerPage;
@@ -721,9 +721,9 @@ public class WebService {
 			String countQuery= " select \r\n"
 					+ "	count(u.id) as count  \r\n"
 					+ "from \r\n"
-					+ "banqtechcore_user u \r\n"
-					+ "left join banqtechcore_userrolerel rel on u.id = rel.user_id\r\n"
-					+ "left join banqtechcore_role r on r.id=rel.role_id\r\n"
+					+ "umscore_user u \r\n"
+					+ "left join umscore_userrolerel rel on u.id = rel.user_id\r\n"
+					+ "left join umscore_role r on r.id=rel.role_id\r\n"
 					+ "		where r.name = 'MEBEL'";
 			Object[] params =null;
 			long creatorCount = jdbcTemplate.queryForObject(countQuery,params, Long.class);

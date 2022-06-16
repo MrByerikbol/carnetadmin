@@ -15,7 +15,7 @@ public class BackendMainQuery {
 		
 	public static final String advancedSearchStatisticKusokPvhQuery=
 			" from 	bay_pvh_kusok d \r\n" + 
-			"			 left join banqtechcore_user u on d.user_id=u.id\r\n" +		
+			"			 left join umscore_user u on d.user_id=u.id\r\n" +		
 			"			 left join bay_delproduct_rel_detail dl on dl.pvh_kusok_id=d.kusok_id\r\n" + 
 			"			 left join del_delivery_product dp on dp.id=dl.product_id\r\n" + 
 			"			 left join bay_product_color dcl on dp.color_id = dcl.id\r\n" + 
@@ -63,7 +63,7 @@ public class BackendMainQuery {
 	
 	public static final String advancedSearchStatisticQuery = 
 			"	 from del_delivery d \r\n" + 
-			"	 left join banqtechcore_user u on d.user_id = u.id \r\n" + 
+			"	 left join umscore_user u on d.user_id = u.id \r\n" + 
 			"	 left join del_deliveryproduct_rel r on d.id=r.delivery_id\r\n" + 
 			"	 left join del_delivery_product p on p.id=r.product_id\r\n" + 
 			"	 left join bay_product_color cl on p.color_id = cl.id\r\n" + 
@@ -97,14 +97,14 @@ public class BackendMainQuery {
 			"	CONCAT_WS('-',ou.lastname,ou.firstname) as regUserInfo,  \r\n"+
 			"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
 	public static final String advancedSearchQuery = " from del_delivery d \r\n" + 
-			" left join banqtechcore_user u on d.user_id = u.id \r\n"+
+			" left join umscore_user u on d.user_id = u.id \r\n"+
 			" left join del_deliveryproduct_rel r on d.id=r.delivery_id\r\n" + 
 			" left join del_delivery_product p on p.id=r.product_id\r\n" + 
 			" left join bay_product_color cl on p.color_id = cl.id\r\n" + 
 			" left join bay_product_measure m on p.measure_id=m.id\r\n" + 
 			" left join bay_product_category c on p.cat_id = c.id\r\n" + 
 			" left join del_warehouse w on w.id = r.warehouse_id\r\n" +
-			" left join banqtechcore_user ou on d.reg_user_id = ou.id "+
+			" left join umscore_user ou on d.reg_user_id = ou.id "+
 			//begining of the pvh
 			" left join bay_delproduct_rel_detail dl on r.id = dl.rel_id\r\n" +
 			" left join del_delivery_product dp on dp.id=dl.product_id\r\n" + 
@@ -185,7 +185,7 @@ public class BackendMainQuery {
 			
 			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo \r\n" + 
 			"	from bay_pvh_user_rel r"+
-			"	left join banqtechcore_user u on u.id = r.user_id  "
+			"	left join umscore_user u on u.id = r.user_id  "
 			+ " where r.detail_id = ? ";
 	
 	public static final String myPvhJudgesQuery = " select  \r\n" + 
@@ -193,7 +193,7 @@ public class BackendMainQuery {
 			"	from  \r\n" + 
 			"			bay_pvh_user_rel_confirm c\r\n" + 
 			"			left join bay_pvh_user_rel r on c.pvh_user_rel_id=r.pvh_user_rel_id \r\n" + 
-			"			left join banqtechcore_user u on c.user_id=u.id\r\n" + 
+			"			left join umscore_user u on c.user_id=u.id\r\n" + 
 			"			where  \r\n" + 
 			"			  c.is_confirmed=0\r\n" + 
 			"				and r.is_active=1\r\n" + 
@@ -212,7 +212,7 @@ public class BackendMainQuery {
 			"			from \r\n" + 
 			"				bay_pvh_user_rel_confirm c \r\n" + 
 			"				left join bay_pvh_user_rel r on c.pvh_user_rel_id=r.pvh_user_rel_id \r\n" + 
-			"				left join banqtechcore_user u on r.user_id=u.id  \r\n" + 
+			"				left join umscore_user u on r.user_id=u.id  \r\n" + 
 			"				left join bay_pvh_user_rel cr on cr.user_id=c.user_id \r\n" + 
 			"				where  \r\n" + 
 			"					r.done_pvh_count>0 \r\n" + 
@@ -233,14 +233,14 @@ public class BackendMainQuery {
 			"	r.work_user_rel_id as workUserRelId, \r\n" +
 			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo \r\n" + 
 			"	from bay_work_user_rel r"+
-			"	left join banqtechcore_user u on u.id = r.user_id  "
+			"	left join umscore_user u on u.id = r.user_id  "
 			+ " where work_id = ? ";
 	public static final String myWorkJudgesQuery = "  select  \r\n" + 
 			"	CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo  \r\n" + 
 			"	from  \r\n" + 
 			"			bay_work_user_rel_confirm c\r\n" + 
 			"			left join bay_work_user_rel r on c.work_user_rel_id=r.work_user_rel_id \r\n" + 
-			"			left join banqtechcore_user u on c.user_id=u.id\r\n" + 
+			"			left join umscore_user u on c.user_id=u.id\r\n" + 
 			"			where  \r\n" + 
 			"				u.id not in\r\n" + 
 			"				(select user_id from bay_work_user_rel where work_id= ? and is_active = 0)\r\n" + 
@@ -258,7 +258,7 @@ public class BackendMainQuery {
 			"			from \r\n" + 
 			"				bay_work_user_rel_confirm c \r\n" + 
 			"				left join bay_work_user_rel r on c.work_user_rel_id=r.work_user_rel_id \r\n" + 
-			"				left join banqtechcore_user u on r.user_id=u.id\r\n" + 
+			"				left join umscore_user u on r.user_id=u.id\r\n" + 
 			"				left join bay_work_user_rel rr on rr.user_id=c.user_id\r\n" + 
 			"				where  \r\n" + 
 			"					r.done_work_count>0\r\n" + 
@@ -355,7 +355,7 @@ public class BackendMainQuery {
 			
 			"CONCAT_WS('-',u.firstname,u.phonenumber) as relUserInfo\r\n" + 
 			"from bay_list_user_rel ur \r\n" + 
-			"	left join banqtechcore_user u on ur.user_id = u.id where ur.user_id is not null and  ur.del_product_id=? \r\n" + 
+			"	left join umscore_user u on ur.user_id = u.id where ur.user_id is not null and  ur.del_product_id=? \r\n" + 
 			"	group by ur.rel_id ";
 	
 	private static final String myJudgesQuery = "  select \r\n" + 
@@ -364,7 +364,7 @@ public class BackendMainQuery {
 			"from \r\n" + 
 			"	bay_list_user_rel_confirm c\r\n" + 
 			"	left join bay_list_user_rel r on c.list_user_rel_id=r.rel_id\r\n" + 
-			"	left join banqtechcore_user u on u.id=c.user_id \r\n" + 
+			"	left join umscore_user u on u.id=c.user_id \r\n" + 
 			"where \r\n" + 
 			"	c.is_confirmed=0	\r\n" + 
 			"	and r.is_active =1\r\n" + 
@@ -385,7 +385,7 @@ public class BackendMainQuery {
 			"from \r\n" + 
 			"bay_list_user_rel_confirm c\r\n" + 
 			"left join bay_list_user_rel r on c.list_user_rel_id=r.rel_id\r\n" + 
-			"left join banqtechcore_user u on r.user_id=u.id \r\n" +
+			"left join umscore_user u on r.user_id=u.id \r\n" +
 			//end batlah yostoi hun uuruu idevhitei baih heregtei
 			"left join bay_list_user_rel cr on cr.user_id=c.user_id \r\n" +
 			 

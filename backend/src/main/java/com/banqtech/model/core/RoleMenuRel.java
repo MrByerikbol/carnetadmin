@@ -15,7 +15,7 @@ import javax.persistence.Table;
 
 
 @Entity
-@Table(name = "banqtechcore_rolemenurel")
+@Table(name = "umscore_rolemenurel")
 public class RoleMenuRel implements Serializable {
 
 	

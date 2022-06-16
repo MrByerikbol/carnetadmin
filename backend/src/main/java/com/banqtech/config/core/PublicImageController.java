@@ -92,7 +92,7 @@ public class PublicImageController {
 // + "from \r\n"
 // + " bay_product_image i \r\n"
 // + " left join del_delivery_product p on p.id=i.product_id\r\n"
-// + " left join banqtechcore_user u on u.id=p.user_id\r\n"
+// + " left join umscore_user u on u.id=p.user_id\r\n"
 // + " group by i.image_id ";
 //
 // List<Map<String,Object>> images = jdbcTemplate.queryForList(query);

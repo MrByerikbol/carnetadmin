@@ -93,7 +93,7 @@ public class ProductService {
                     	
                     	//watermarking the product image
                     	Resource resource = loadFileAsResource(productImage.getImageId());
-                    	String firstName=jdbcTemplate.queryForObject("select firstname from banqtechcore_user where id=?",new Object[] {newProduct.getUserId()},String.class);
+                    	String firstName=jdbcTemplate.queryForObject("select firstname from umscore_user where id=?",new Object[] {newProduct.getUserId()},String.class);
         				File wfile = resource.getFile();
         				webService.waterMarkImage("www.baybesik.kz",firstName ,wfile, wfile, coreService.getFileExtension(renamedName));
         				

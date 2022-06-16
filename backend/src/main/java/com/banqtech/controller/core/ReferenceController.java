@@ -57,16 +57,16 @@ public class ReferenceController {
 			 		"	u.loan_limit as loanLimit , \r\n" +
 			 		"	u.email as eMail , \r\n" +
 			 		"	u.firstname as text \r\n" + 
-			 		"		from banqtechcore_user u \r\n" + 
-			 		"		left join banqtechcore_userrolerel rel on u.id = rel.user_id\r\n" + 
-			 		"		left join banqtechcore_role r on rel.role_id = r.id \r\n" + 
+			 		"		from umscore_user u \r\n" + 
+			 		"		left join umscore_userrolerel rel on u.id = rel.user_id\r\n" + 
+			 		"		left join umscore_role r on rel.role_id = r.id \r\n" + 
 			 		"		\r\n" + 
 			 		"		where r.name = 'CLIENT' and u.user_type=1\r\n" +
 			 		
 			 		"			group by u.id order by u.firstname ";
 		 }
 		 if(type==3) {
-			 query = " select id as value , defination as text from banqtechcore_role order by id ";
+			 query = " select id as value , defination as text from umscore_role order by id ";
 		 }
 		 if(type==4) {
 			 query = "  select \n" + 
@@ -86,9 +86,9 @@ public class ReferenceController {
 			 		"u.phonenumber as phoneNumber \r\n" +
 			 		"u.whatsup_number as whatsUpNumber \r\n" +
 			 		"from \r\n" + 
-			 		"	banqtechcore_user u \r\n" + 
-			 		"	left join banqtechcore_userrolerel rel on u.id = rel.user_id\r\n" + 
-			 		"	left join banqtechcore_role r on rel.role_id = r.id\r\n" + 
+			 		"	umscore_user u \r\n" + 
+			 		"	left join umscore_userrolerel rel on u.id = rel.user_id\r\n" + 
+			 		"	left join umscore_role r on rel.role_id = r.id\r\n" + 
 			 		"	where r.name='CLIENT'\r\n" + 
 			 		"	group by u.id order by u.firstname ";
 		 }
@@ -169,9 +169,9 @@ public class ReferenceController {
 			 		+ "	u.id as userId,  \r\n"
 			 		+ "	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo\r\n"
 			 		+ "from \r\n"
-			 		+ "banqtechcore_user u \r\n"
-			 		+ "left join banqtechcore_userrolerel rel on u.id = rel.user_id\r\n"
-			 		+ "left join banqtechcore_role r on rel.role_id=r.id\r\n"
+			 		+ "umscore_user u \r\n"
+			 		+ "left join umscore_userrolerel rel on u.id = rel.user_id\r\n"
+			 		+ "left join umscore_role r on rel.role_id=r.id\r\n"
 			 		+ "	where r.name ='MEBEL'\r\n"
 			 		+ "		group by u.id order by u.firstname ";
 		 }
@@ -317,8 +317,14 @@ public class ReferenceController {
 		 
 	 } 
 	
-	 
-	//hereglegchiin jagsaalt avah api
+	 @RequestMapping(value = "/changeislbocked/{userId}",method = RequestMethod.POST)
+	 public void changeIsBlocked(@PathVariable long userId){
+		 int isBlocked = jdbcTemplate.queryForObject("select is_blocked from umscore_user where id = ?",
+				 Integer.class,new Object[]{userId});
+		 int blocked = isBlocked == 0 ? 1 :0;
+		 jdbcTemplate.update("update umscore_user set is_blocked= ? where id = ?",new Object[]{blocked,userId});
+	 }
+	 //hereglegchiin jagsaalt avah api
 	 @RequestMapping(value="/userlist",method=RequestMethod.POST)
 	 public Object getUserslist(@RequestBody String ctx) {
 		 try {
@@ -327,31 +333,36 @@ public class ReferenceController {
 			 int perPage = ctxObj.getInt("perPage");
 			 int currentPage = ctxObj.getInt("currentPage");
 			 int beginPage = (currentPage-1)*perPage;
-			 
 			 String filter=ctxObj.getString("filter");
 			 String filterQuery = null;
-			 
 			 if(!filter.trim().isEmpty()) {
 				 filterQuery = " where UPPER(u.firstname) like UPPER('%"+filter+"%') or "
 				 		+ " UPPER(u.username) like UPPER('%"+filter+"%') or "
 				 		+ " UPPER(u.phonenumber) like UPPER('%"+filter+"%') ";
-				 
 			 }
-			 
-			 //System.out.println(beginPage + " " +perPage);
+			 int sysUserType = ctxObj.getInt("sysUserType");
+			 if(sysUserType>0){
+				 if(filterQuery==null){
+					 filterQuery = " where u.sys_user_type = "+sysUserType+" ";
+				 }else{
+					 filterQuery = filterQuery + " and u.sys_user_type = "+sysUserType+" ";
+				 }
+			 }
 			 String query = " select \r\n" + 
 					"	u.id as userId , \r\n" +
 			 		"	u.firstname as firstName , \r\n" + 
 			 		"	u.lastName as lastName , \r\n" + 
 			 		"	u.username as userName , \r\n" + 
-			 		"	u.phonenumber as phoneNumber,\r\n" + 
+			 		"	(case when u.phonenumber is null then g.phone_number else u.phonenumber end) as phoneNumber,\r\n" +
 			 		"	u.email as userEmail ,\r\n" + 
 			 		"	u.image_path  as imagePath ,\r\n" +
-			 		
-			 		"	r.defination as roleName \r\n" + 
-			 		"	from banqtechcore_user u \r\n" + 
-			 		"	left join banqtechcore_userrolerel rel on u.id = rel.user_id\r\n" + 
-			 		"	left join banqtechcore_role r on rel.role_id=r.id\r\n";
+			 		"	u.is_blocked  as isBlocked ,\r\n" +
+			 		"	(case when r.defination is null then u.sys_user_type else r.defination end) as roleName \r\n" +
+					 
+			 		"	from umscore_user u \r\n" + 
+			 		"	left join umscore_userrolerel rel on u.id = rel.user_id\r\n" + 
+			 		"	left join carnet_guest g on g.guest_id = u.guest_id\r\n" +
+			 		"	left join umscore_role r on rel.role_id=r.id\r\n";
 			 
 			if(filterQuery!=null) {
 				query=query+filterQuery;
@@ -504,10 +515,10 @@ public class ReferenceController {
 			query = " select \r\n" + 
 					"	u.id as userId , \r\n" + 
 					"	u.firstname as userName \r\n" + 
-					"	from banqtechcore_user u \r\n" + 
+					"	from umscore_user u \r\n" + 
 					"	\r\n" + 
-					"	left join banqtechcore_userrolerel rel on u.id=rel.user_id\r\n" + 
-					"	left join banqtechcore_role r on rel.role_id=r.id\r\n" + 
+					"	left join umscore_userrolerel rel on u.id=rel.user_id\r\n" + 
+					"	left join umscore_role r on rel.role_id=r.id\r\n" + 
 					"	\r\n" + 
 					"	where r.name = 'DELIVERY'\r\n" + 
 					"	group by u.id order by u.firstname ";

@@ -178,7 +178,7 @@ public class DeliveryReportController {
 		 		"		from del_deliveryproduct_rel rel \r\n" + 
 		 		"			left join del_delivery d on d.id = rel.delivery_id\r\n" + 
 		 		"			left join del_delivery_product p on p.id = rel.product_id\r\n" + 
-		 		"			left join banqtechcore_user u on u.id = d."+userType+" \r\n" + 
+		 		"			left join umscore_user u on u.id = d."+userType+" \r\n" + 
 		 		"			where d.del_status in (1,2) and date(d.confirmed_date)  >= '"+beginDate+"'"
 		 						+ " and u.firstname is not null and date(d.confirmed_date)  <=  '"+endDate+"'  \r\n" ;
 		 		
@@ -198,9 +198,9 @@ public class DeliveryReportController {
 				+ "  and "+userType+" in ( select \r\n" + 
 						"\r\n" + 
 						"	u.id\r\n" + 
-						"	from banqtechcore_user u\r\n" + 
-						"	left join banqtechcore_userrolerel rel on rel.user_id = u.id \r\n" + 
-						"	left join banqtechcore_role r on rel.role_id = r.id \r\n" + 
+						"	from umscore_user u\r\n" + 
+						"	left join umscore_userrolerel rel on rel.user_id = u.id \r\n" + 
+						"	left join umscore_role r on rel.role_id = r.id \r\n" + 
 						"	where r.name in ('OPERATOR','DELIVERY') GROUP BY u.id  )   and date(d.confirmed_date)"
 				+ ">= '"+beginDate+"' and date(d.confirmed_date)  <=  '"+endDate+"'";
 		

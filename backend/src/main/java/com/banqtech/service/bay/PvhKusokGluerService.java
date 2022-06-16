@@ -78,10 +78,10 @@ public class PvhKusokGluerService {
 					"		date_format(k.created_date,'%Y-%m-%d %H:%i') as createdDate  ";
 			 
 			String query = " from  bay_pvh_kusok k  \r\n" + 
-					"		left join banqtechcore_user u on k.user_id = u.id  \r\n" + 
+					"		left join umscore_user u on k.user_id = u.id  \r\n" + 
 					"		left join bay_delproduct_rel_detail d on d.pvh_kusok_id = k.kusok_id  \r\n" + 
 					"		left join bay_pvh_user_rel pur on pur.detail_id = d.id  \r\n" + 
-					"		left join banqtechcore_user ru on ru.id = pur.user_id   \r\n"
+					"		left join umscore_user ru on ru.id = pur.user_id   \r\n"
 					
 					
 						+ " where k.kusok_status in "+statusString+"";
@@ -161,7 +161,7 @@ public class PvhKusokGluerService {
 	        String userDtoPath = "com.banqtech.dto.bay.OrderUserDTO";
 	        String userQuery = "select id as userId ,"
 	        		+ "	 firstname as firstName , "
-	        		+ "	 lastname as lastName ,phonenumber as phoneNumber from banqtechcore_user where id = ?  ";
+	        		+ "	 lastname as lastName ,phonenumber as phoneNumber from umscore_user where id = ?  ";
 	        
 	        
 			Consumer<PvhKusokDTO> consumer = pvhKusok->{

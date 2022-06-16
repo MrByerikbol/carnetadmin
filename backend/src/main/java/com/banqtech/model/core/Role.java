@@ -15,7 +15,7 @@ import javax.persistence.Table;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
-@Table(name = "banqtechcore_role")
+@Table(name = "umscore_role")
 @JsonIgnoreProperties({ "vmenus","vusers"})
 public class Role {
     private Long id;

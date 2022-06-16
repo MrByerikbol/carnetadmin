@@ -258,8 +258,8 @@ public class BackendOrderController {
 					"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
 			 
 			String query = " from del_delivery d \r\n" + 
-								" left join banqtechcore_user u on d.user_id = u.id "+
-								" left join banqtechcore_user ou on d.reg_user_id = ou.id "+
+								" left join umscore_user u on d.user_id = u.id "+
+								" left join umscore_user ou on d.reg_user_id = ou.id "+
 								" where del_status = "+delStatus+" ";
 			String sortType =  ctxObj.isNull("sortType") ? null : ctxObj.getString("sortType");
 			

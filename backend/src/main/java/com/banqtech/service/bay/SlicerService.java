@@ -484,7 +484,7 @@ public class SlicerService {
 						
 						"	from bay_list_user_rel_confirm c  \r\n" + 
 						"	left join bay_list_user_rel r on c.list_user_rel_id=r.rel_id\r\n" + 
-						"	left join banqtechcore_user u on c.user_id=u.id\r\n" + 
+						"	left join umscore_user u on c.user_id=u.id\r\n" + 
 						"	left join bay_list_user_rel rr on u.id = rr.user_id\r\n" + 
 						"	where \r\n" + 
 						"		rr.is_active=1\r\n" + 
@@ -720,7 +720,7 @@ public class SlicerService {
 					"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
 			 
 			String query = " from del_delivery d \r\n" + 
-								" left join banqtechcore_user u on d.user_id = u.id " +
+								" left join umscore_user u on d.user_id = u.id " +
 								" left join del_deliveryproduct_rel pr on d.id = pr.delivery_id\r\n" + 
 								" left join bay_del_waiting w on d.id = w.delivery_id \r\n" +
 								" left join bay_list_user_rel ur on pr.id = ur.del_product_id "+
@@ -1332,7 +1332,7 @@ public class SlicerService {
 				+ "	left join del_deliveryproduct_rel dp on l.del_product_id=dp.id\r\n"
 				+ "	left join del_delivery_product p on p.id = dp.product_id\r\n"
 				+ "	left join bay_product_category pc on p.cat_id = pc.id \r\n"
-				+ "	left join banqtechcore_user u on l.user_id=u.id\r\n"
+				+ "	left join umscore_user u on l.user_id=u.id\r\n"
 				+ "		where u.id = ? and date(l.modi_date) >= ? and date(l.modi_date) <= ?\r\n"
 				+ "		\r\n"
 				+ "			group by pc.id order by pc.cat_name ";

@@ -43,7 +43,7 @@ public class SalaryCalculationService {
 		
 		String listUserDTOPath = "com.banqtech.dto.bay.ListUserDTO";
 		String periodUserQuery =" select CONCAT_WS('-',firstname,phonenumber) as relUserInfo \r\n" + 
-			"	from banqtechcore_user where id = ?  ";
+			"	from umscore_user where id = ?  ";
 		ListUserDTO periodUser = (ListUserDTO)coreService.getSingleObjectById(periodUserQuery, 
 				new Object[] {anyWorkPeriod.getUserId()}, listUserDTOPath);
 		anyWorkPeriod.setPeriodUser(periodUser);
@@ -225,7 +225,7 @@ public class SalaryCalculationService {
 					"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
 			 
 			String query = " from del_delivery d \r\n" + 
-								" left join banqtechcore_user u on d.user_id = u.id " +
+								" left join umscore_user u on d.user_id = u.id " +
 								" left join del_deliveryproduct_rel pr on d.id = pr.delivery_id\r\n" + 
 								" left join bay_del_waiting w on w.delivery_id = d.id\r\n" +
 								
@@ -318,7 +318,7 @@ public class SalaryCalculationService {
 					"  date_format(d.created_date,'%Y-%m-%d %H:%i') as orderDate , \r\n" + 
 					"  CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo\r\n" + 
 					"  from bay_pvh_kusok d \r\n" + 
-					"	left join banqtechcore_user u on d.user_id = u.id  	\r\n" + 
+					"	left join umscore_user u on d.user_id = u.id  	\r\n" + 
 					"	left join bay_delproduct_rel_detail pvh on d.kusok_id = pvh.pvh_kusok_id \r\n" + 
 					"   left join bay_pvh_user_rel pur on pvh.id = pur.detail_id \r\n" + 
 					"		where  pvh.is_done=2 and \r\n" + 
@@ -424,7 +424,7 @@ public class SalaryCalculationService {
 					"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
 			 
 			String query = " from del_delivery d \r\n" + 
-								" left join banqtechcore_user u on d.user_id = u.id " +
+								" left join umscore_user u on d.user_id = u.id " +
 								" left join del_deliveryproduct_rel pr on d.id = pr.delivery_id\r\n" + 
 								" left join bay_del_waiting w on w.delivery_id = d.id\r\n" +
 								
@@ -543,9 +543,9 @@ public class SalaryCalculationService {
 				"	u.phonenumber as phoneNumber ,\r\n" + 
 				"	u.id as userId, \r\n" + 
 				"	r.name as position\r\n" + 
-				"from banqtechcore_user u \r\n" + 
-				"	left join banqtechcore_userrolerel ur on u.id = ur.user_id\r\n" + 
-				"	left join banqtechcore_role r on ur.role_id = r.id\r\n" + 
+				"from umscore_user u \r\n" + 
+				"	left join umscore_userrolerel ur on u.id = ur.user_id\r\n" + 
+				"	left join umscore_role r on ur.role_id = r.id\r\n" + 
 				"where r.name in ('GLUER','SLICER') \r\n" + 
 				"	group by u.id order by u.firstname  ";
 		return coreService.getNativeList(query, null);

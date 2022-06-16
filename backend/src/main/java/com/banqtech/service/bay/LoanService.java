@@ -49,11 +49,11 @@ public class LoanService {
 		JSONObject resultJSON = new JSONObject();
 		try {
 			
-			String singleFieldQuery ="select loan_limit from banqtechcore_user where id = ?";
+			String singleFieldQuery ="select loan_limit from umscore_user where id = ?";
 			//eronhii zeeleh hemjee yum
 			double loanLimit = Double.parseDouble(coreService.getCurrentFieldQuery(singleFieldQuery, new Object[] {userId}));
 			//odoogiin bdlaarhi zeeliin hemjee
-			String singleFieldLoanBalanceQuery ="select loan_balance from banqtechcore_user where id = ?";
+			String singleFieldLoanBalanceQuery ="select loan_balance from umscore_user where id = ?";
 			double loanBalance = Double.parseDouble(coreService.getCurrentFieldQuery(singleFieldLoanBalanceQuery, new Object[] {userId}));
 			
 			
@@ -101,13 +101,13 @@ public class LoanService {
 					
 					//update the user loanLastBalance 
 					double currentBalance = 0;
-					String gettingCurrentBalanceQuery = "select loan_balance from banqtechcore_user where id=?";
+					String gettingCurrentBalanceQuery = "select loan_balance from umscore_user where id=?";
 					currentBalance = Double.parseDouble(
 							coreService.getCurrentFieldQuery(gettingCurrentBalanceQuery, new Object[] {userId}).toString());
 					
 					double updatedValue = currentBalance-loan;
 					
-					String updateQuery = "update banqtechcore_user set loan_balance = ? where id = ?";
+					String updateQuery = "update umscore_user set loan_balance = ? where id = ?";
 				}
 				catch(Exception e) {
 					status.setRollbackOnly();
@@ -132,13 +132,13 @@ public class LoanService {
 		
 		try {
 			double currentBalance = 0;
-			String gettingCurrentBalanceQuery = "select loan_balance from banqtechcore_user where id=?";
+			String gettingCurrentBalanceQuery = "select loan_balance from umscore_user where id=?";
 			currentBalance = Double.parseDouble(
 					coreService.getCurrentFieldQuery(gettingCurrentBalanceQuery, new Object[] {userId}).toString());
 			
 			double updatedValue = "in".equals(type) ? currentBalance+newLoanValue : currentBalance-newLoanValue;
 			
-			String updateQuery = "update banqtechcore_user set loan_balance set loan_balance = ? ";
+			String updateQuery = "update umscore_user set loan_balance set loan_balance = ? ";
 			coreService.updateRecord(updateQuery, new Object[] {updatedValue});
 		} 
 		catch (NumberFormatException e) {
@@ -174,11 +174,11 @@ public class LoanService {
 					namedJdbcTemplate.update(insertLoanOutQuery,sqlParams);
 					
 					double currentBalance = 0;
-					String gettingCurrentBalanceQuery = "select loan_balance from banqtechcore_user where id=?";
+					String gettingCurrentBalanceQuery = "select loan_balance from umscore_user where id=?";
 					currentBalance = jdbcTemplate.queryForObject(gettingCurrentBalanceQuery,new Object[] {userId},Double.class);
 					double dbResult = currentBalance-loan;
 					
-					String updateQuery = "update banqtechcore_user set loan_balance=? where id=? ";
+					String updateQuery = "update umscore_user set loan_balance=? where id=? ";
 					jdbcTemplate.update(updateQuery,new Object[] {dbResult,userId});
 					
 				}
@@ -207,11 +207,11 @@ public class LoanService {
 		 * 
 		 * //update the user loanLastBalance double currentBalance = 0; String
 		 * gettingCurrentBalanceQuery =
-		 * "select loan_balance from banqtechcore_user where id=?"; currentBalance =
+		 * "select loan_balance from umscore_user where id=?"; currentBalance =
 		 * jdbctemplate.queryForObject(gettingCurrentBalanceQuery,new Object[]
 		 * {userId},Double.class); double dbResult = currentBalance-loan;
 		 * 
-		 * String updateQuery = "update banqtechcore_user update sdkjfjsld";
+		 * String updateQuery = "update umscore_user update sdkjfjsld";
 		 * jdbctemplate.update(updateQuery,new Object[] {12}); return true;
 		 * 
 		 * 

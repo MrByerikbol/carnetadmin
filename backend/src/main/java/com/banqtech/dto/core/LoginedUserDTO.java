@@ -25,7 +25,7 @@ public class LoginedUserDTO {
 		this.firstName=dbUser.getFirstName();
 		this.userEmail=dbUser.getEmail();
 		this.userPhone=dbUser.getPhonenumber();
-		this.customerId=  dbUser.getCustomerId() !=null ? Long.parseLong(dbUser.getCustomerId()) : 0;
+
 		
 		
 		

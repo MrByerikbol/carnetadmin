@@ -18,10 +18,10 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------
--- Table structure for banqtechcore_config
+-- Table structure for umscore_config
 -- ----------------------------
-DROP TABLE IF EXISTS `banqtechcore_config`;
-CREATE TABLE `banqtechcore_config`  (
+DROP TABLE IF EXISTS `umscore_config`;
+CREATE TABLE `umscore_config`  (
   `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
   `config_code` varchar(45) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
   `config_value` varchar(45) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
@@ -29,10 +29,10 @@ CREATE TABLE `banqtechcore_config`  (
 ) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
--- Table structure for banqtechcore_menu
+-- Table structure for umscore_menu
 -- ----------------------------
-DROP TABLE IF EXISTS `banqtechcore_menu`;
-CREATE TABLE `banqtechcore_menu`  (
+DROP TABLE IF EXISTS `umscore_menu`;
+CREATE TABLE `umscore_menu`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `url` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
   `component` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
@@ -46,29 +46,29 @@ CREATE TABLE `banqtechcore_menu`  (
   `isbadge` int(11) NULL DEFAULT 0,
   `title` int(11) NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `banqtechcore_menu_ibfk_1`(`parent_id`) USING BTREE,
-  CONSTRAINT `banqtechcore_menu_ibfk_1` FOREIGN KEY (`parent_id`) REFERENCES `banqtechcore_menu` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+  INDEX `umscore_menu_ibfk_1`(`parent_id`) USING BTREE,
+  CONSTRAINT `umscore_menu_ibfk_1` FOREIGN KEY (`parent_id`) REFERENCES `umscore_menu` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
--- Table structure for banqtechcore_menubadge
+-- Table structure for umscore_menubadge
 -- ----------------------------
-DROP TABLE IF EXISTS `banqtechcore_menubadge`;
-CREATE TABLE `banqtechcore_menubadge`  (
+DROP TABLE IF EXISTS `umscore_menubadge`;
+CREATE TABLE `umscore_menubadge`  (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `menu_id` bigint(20) NULL DEFAULT NULL,
   `variant` varchar(50) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
   `badge` varchar(50) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `menu_id`(`menu_id`) USING BTREE,
-  CONSTRAINT `banqtechcore_menubadge_ibfk_1` FOREIGN KEY (`menu_id`) REFERENCES `banqtechcore_menu` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+  CONSTRAINT `umscore_menubadge_ibfk_1` FOREIGN KEY (`menu_id`) REFERENCES `umscore_menu` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
--- Table structure for banqtechcore_role
+-- Table structure for umscore_role
 -- ----------------------------
-DROP TABLE IF EXISTS `banqtechcore_role`;
-CREATE TABLE `banqtechcore_role`  (
+DROP TABLE IF EXISTS `umscore_role`;
+CREATE TABLE `umscore_role`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `name` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `defination` varchar(50) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
@@ -76,19 +76,19 @@ CREATE TABLE `banqtechcore_role`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
--- Records of banqtechcore_role
+-- Records of umscore_role
 -- ----------------------------
-INSERT INTO `banqtechcore_role` VALUES (6, 'ADMIN', 'Админ');
-INSERT INTO `banqtechcore_role` VALUES (7, 'SLICER', 'Зүсэгч');
-INSERT INTO `banqtechcore_role` VALUES (8, 'GLUER', 'Наагч');
-INSERT INTO `banqtechcore_role` VALUES (9, 'MANAGER', 'Зохицуулагч');
-INSERT INTO `banqtechcore_role` VALUES (10, 'CLIENT', 'КЛИЕНТ');
+INSERT INTO `umscore_role` VALUES (6, 'ADMIN', 'Админ');
+INSERT INTO `umscore_role` VALUES (7, 'SLICER', 'Зүсэгч');
+INSERT INTO `umscore_role` VALUES (8, 'GLUER', 'Наагч');
+INSERT INTO `umscore_role` VALUES (9, 'MANAGER', 'Зохицуулагч');
+INSERT INTO `umscore_role` VALUES (10, 'CLIENT', 'КЛИЕНТ');
 
 -- ----------------------------
--- Table structure for banqtechcore_rolemenurel
+-- Table structure for umscore_rolemenurel
 -- ----------------------------
-DROP TABLE IF EXISTS `banqtechcore_rolemenurel`;
-CREATE TABLE `banqtechcore_rolemenurel`  (
+DROP TABLE IF EXISTS `umscore_rolemenurel`;
+CREATE TABLE `umscore_rolemenurel`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `role_id` bigint(20) NULL DEFAULT NULL,
   `menu_id` int(11) NULL DEFAULT NULL,
@@ -96,10 +96,10 @@ CREATE TABLE `banqtechcore_rolemenurel`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
--- Table structure for banqtechcore_user
+-- Table structure for umscore_user
 -- ----------------------------
-DROP TABLE IF EXISTS `banqtechcore_user`;
-CREATE TABLE `banqtechcore_user`  (
+DROP TABLE IF EXISTS `umscore_user`;
+CREATE TABLE `umscore_user`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `username` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
   `password` varchar(250) CHARACTER SET utf8 COLLATE utf8_unicode_ci NULL DEFAULT NULL,
@@ -127,23 +127,23 @@ CREATE TABLE `banqtechcore_user`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 77 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
--- Records of banqtechcore_user
+-- Records of umscore_user
 -- ----------------------------
-INSERT INTO `banqtechcore_user` VALUES (1, 'admin', '$2a$04$I9Q2sDc4QGGg5WNTLmsz0.fvGv3OjoZyj81PrSFyGOqMphqfS2qKu', NULL, '2019-08-27 14:41:29', '2019-08-27 14:41:31', 0, NULL, 'admin', 'admin', NULL, NULL, NULL, 'admin', NULL, NULL, 0, 0, NULL, NULL, 0);
-INSERT INTO `banqtechcore_user` VALUES (23, 'nurjan@gmail.com', '$2a$10$vnZcJT2Ge3obKSk8T30pt.lMIUwGvVFas.7jQBjO03Y21jWeD6MH.', NULL, '2019-12-24 19:43:48', '2019-12-24 19:31:50', NULL, '88082640', 'Нуржан', 'Өнерхан', NULL, NULL, NULL, 'nurjan@gmail.com', NULL, NULL, 5000, 0, NULL, NULL, 1);
-INSERT INTO `banqtechcore_user` VALUES (26, 'berik@gmail.com', '$2a$10$u3gupyGr9TqUQ2l4F67PV.7Sdkb6YJytRGPnXoCr85XDK03LCyDcW', NULL, '2020-05-01 16:31:46', '2020-02-05 01:04:12', NULL, '88082645', 'berik', 'berik', NULL, NULL, NULL, 'berik@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 1);
-INSERT INTO `banqtechcore_user` VALUES (28, 'kanat@kanat.com', '$2a$10$ad5ZYWbdDD6qUXaol/ghfeTlB1AZpkbjwaIdWKxDyg5LXGe83WcIa', NULL, '2020-05-15 19:00:32', '2020-03-06 13:15:15', NULL, '87775256365', 'kanat', 'Kanat', NULL, NULL, NULL, 'kanat@kanat.com', NULL, NULL, 0, 0, NULL, NULL, 0);
-INSERT INTO `banqtechcore_user` VALUES (29, 'tolik@gmail.com', '$2a$10$yHazduqBVnk.g8uYmVwUMueCaq1EmNqnKIeF4EvfzdObSXcFQ28xu', NULL, '2020-06-05 11:30:58', '2020-03-06 13:17:10', NULL, '99428786', 'tolik', 'tolik', NULL, NULL, NULL, 'tolik@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 0);
-INSERT INTO `banqtechcore_user` VALUES (30, 'dauren@gmail.com', '$2a$10$Wqb5RStc5d1BeH0VSOStiebo8v8p/z9sMq51IwRm2bujq14fRmWny', NULL, '2020-06-05 11:30:24', '2020-03-06 20:28:16', NULL, '8888888888', 'Dauren zusegch', 'Dauren zusegch', NULL, NULL, NULL, 'dauren@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 0);
-INSERT INTO `banqtechcore_user` VALUES (58, 'sailau@gmail.com', '$2a$10$mzOgyi9gqHSxLFBhv4FQROSq23JFfPfg0MKRHp/SzVRb/tHfuGcwW', NULL, '2020-06-02 16:54:42', '2020-05-12 09:32:37', NULL, '8 708 618 3969', 'сайлау', 'сайлау', NULL, NULL, NULL, 'sailau@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 0);
-INSERT INTO `banqtechcore_user` VALUES (59, 'eldar052995@gmail.com', '$2a$10$en7nfYhTBLCsSvLpv14XAOSId8zGN6vLR9RkU8PMcYwa44astt6uq', NULL, '2020-06-05 11:30:39', '2020-05-12 09:42:05', NULL, '8 747 123 1995', 'Елдар', 'Мурат улы', NULL, NULL, NULL, 'eldar052995@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 0);
-INSERT INTO `banqtechcore_user` VALUES (76, 'daulet1@gmail.com', '$2a$10$SKJIdYsrCazVrouRBsEyMuKCWUyljrgmWvyJSeNbhsCBsAmsZFF6O', NULL, '2020-06-02 21:39:07', '2020-06-02 21:39:07', NULL, '9 888 555 6633', 'daulet1', 'daulet1', NULL, NULL, NULL, 'daulet1@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 1);
+INSERT INTO `umscore_user` VALUES (1, 'admin', '$2a$04$I9Q2sDc4QGGg5WNTLmsz0.fvGv3OjoZyj81PrSFyGOqMphqfS2qKu', NULL, '2019-08-27 14:41:29', '2019-08-27 14:41:31', 0, NULL, 'admin', 'admin', NULL, NULL, NULL, 'admin', NULL, NULL, 0, 0, NULL, NULL, 0);
+INSERT INTO `umscore_user` VALUES (23, 'nurjan@gmail.com', '$2a$10$vnZcJT2Ge3obKSk8T30pt.lMIUwGvVFas.7jQBjO03Y21jWeD6MH.', NULL, '2019-12-24 19:43:48', '2019-12-24 19:31:50', NULL, '88082640', 'Нуржан', 'Өнерхан', NULL, NULL, NULL, 'nurjan@gmail.com', NULL, NULL, 5000, 0, NULL, NULL, 1);
+INSERT INTO `umscore_user` VALUES (26, 'berik@gmail.com', '$2a$10$u3gupyGr9TqUQ2l4F67PV.7Sdkb6YJytRGPnXoCr85XDK03LCyDcW', NULL, '2020-05-01 16:31:46', '2020-02-05 01:04:12', NULL, '88082645', 'berik', 'berik', NULL, NULL, NULL, 'berik@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 1);
+INSERT INTO `umscore_user` VALUES (28, 'kanat@kanat.com', '$2a$10$ad5ZYWbdDD6qUXaol/ghfeTlB1AZpkbjwaIdWKxDyg5LXGe83WcIa', NULL, '2020-05-15 19:00:32', '2020-03-06 13:15:15', NULL, '87775256365', 'kanat', 'Kanat', NULL, NULL, NULL, 'kanat@kanat.com', NULL, NULL, 0, 0, NULL, NULL, 0);
+INSERT INTO `umscore_user` VALUES (29, 'tolik@gmail.com', '$2a$10$yHazduqBVnk.g8uYmVwUMueCaq1EmNqnKIeF4EvfzdObSXcFQ28xu', NULL, '2020-06-05 11:30:58', '2020-03-06 13:17:10', NULL, '99428786', 'tolik', 'tolik', NULL, NULL, NULL, 'tolik@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 0);
+INSERT INTO `umscore_user` VALUES (30, 'dauren@gmail.com', '$2a$10$Wqb5RStc5d1BeH0VSOStiebo8v8p/z9sMq51IwRm2bujq14fRmWny', NULL, '2020-06-05 11:30:24', '2020-03-06 20:28:16', NULL, '8888888888', 'Dauren zusegch', 'Dauren zusegch', NULL, NULL, NULL, 'dauren@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 0);
+INSERT INTO `umscore_user` VALUES (58, 'sailau@gmail.com', '$2a$10$mzOgyi9gqHSxLFBhv4FQROSq23JFfPfg0MKRHp/SzVRb/tHfuGcwW', NULL, '2020-06-02 16:54:42', '2020-05-12 09:32:37', NULL, '8 708 618 3969', 'сайлау', 'сайлау', NULL, NULL, NULL, 'sailau@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 0);
+INSERT INTO `umscore_user` VALUES (59, 'eldar052995@gmail.com', '$2a$10$en7nfYhTBLCsSvLpv14XAOSId8zGN6vLR9RkU8PMcYwa44astt6uq', NULL, '2020-06-05 11:30:39', '2020-05-12 09:42:05', NULL, '8 747 123 1995', 'Елдар', 'Мурат улы', NULL, NULL, NULL, 'eldar052995@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 0);
+INSERT INTO `umscore_user` VALUES (76, 'daulet1@gmail.com', '$2a$10$SKJIdYsrCazVrouRBsEyMuKCWUyljrgmWvyJSeNbhsCBsAmsZFF6O', NULL, '2020-06-02 21:39:07', '2020-06-02 21:39:07', NULL, '9 888 555 6633', 'daulet1', 'daulet1', NULL, NULL, NULL, 'daulet1@gmail.com', NULL, NULL, 0, 0, NULL, NULL, 1);
 
 -- ----------------------------
--- Table structure for banqtechcore_userrolerel
+-- Table structure for umscore_userrolerel
 -- ----------------------------
-DROP TABLE IF EXISTS `banqtechcore_userrolerel`;
-CREATE TABLE `banqtechcore_userrolerel`  (
+DROP TABLE IF EXISTS `umscore_userrolerel`;
+CREATE TABLE `umscore_userrolerel`  (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
   `role_id` bigint(20) NULL DEFAULT NULL,
   `user_id` bigint(20) NULL DEFAULT NULL,
@@ -151,84 +151,84 @@ CREATE TABLE `banqtechcore_userrolerel`  (
 ) ENGINE = InnoDB AUTO_INCREMENT = 147 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Compact;
 
 -- ----------------------------
--- Records of banqtechcore_userrolerel
+-- Records of umscore_userrolerel
 -- ----------------------------
-INSERT INTO `banqtechcore_userrolerel` VALUES (27, 6, 1);
-INSERT INTO `banqtechcore_userrolerel` VALUES (29, 6, 3);
-INSERT INTO `banqtechcore_userrolerel` VALUES (30, 6, 4);
-INSERT INTO `banqtechcore_userrolerel` VALUES (31, 6, 5);
-INSERT INTO `banqtechcore_userrolerel` VALUES (32, 6, 6);
-INSERT INTO `banqtechcore_userrolerel` VALUES (33, 6, 7);
-INSERT INTO `banqtechcore_userrolerel` VALUES (34, 6, 8);
-INSERT INTO `banqtechcore_userrolerel` VALUES (38, 6, 9);
-INSERT INTO `banqtechcore_userrolerel` VALUES (39, 7, 2);
-INSERT INTO `banqtechcore_userrolerel` VALUES (41, 7, 11);
-INSERT INTO `banqtechcore_userrolerel` VALUES (45, 7, 12);
-INSERT INTO `banqtechcore_userrolerel` VALUES (51, 7, 15);
-INSERT INTO `banqtechcore_userrolerel` VALUES (54, 7, 16);
-INSERT INTO `banqtechcore_userrolerel` VALUES (55, 8, 14);
-INSERT INTO `banqtechcore_userrolerel` VALUES (56, 7, 10);
-INSERT INTO `banqtechcore_userrolerel` VALUES (57, 7, 13);
-INSERT INTO `banqtechcore_userrolerel` VALUES (58, 7, 17);
-INSERT INTO `banqtechcore_userrolerel` VALUES (59, 8, 18);
-INSERT INTO `banqtechcore_userrolerel` VALUES (60, 7, 19);
-INSERT INTO `banqtechcore_userrolerel` VALUES (61, 8, 20);
-INSERT INTO `banqtechcore_userrolerel` VALUES (62, 10, 21);
-INSERT INTO `banqtechcore_userrolerel` VALUES (65, 10, 22);
-INSERT INTO `banqtechcore_userrolerel` VALUES (67, 10, 23);
-INSERT INTO `banqtechcore_userrolerel` VALUES (68, 10, 24);
-INSERT INTO `banqtechcore_userrolerel` VALUES (70, 10, 25);
-INSERT INTO `banqtechcore_userrolerel` VALUES (72, 10, 27);
-INSERT INTO `banqtechcore_userrolerel` VALUES (76, 6, 31);
-INSERT INTO `banqtechcore_userrolerel` VALUES (83, 7, 32);
-INSERT INTO `banqtechcore_userrolerel` VALUES (86, 10, 26);
-INSERT INTO `banqtechcore_userrolerel` VALUES (88, 10, 33);
-INSERT INTO `banqtechcore_userrolerel` VALUES (89, 10, 34);
-INSERT INTO `banqtechcore_userrolerel` VALUES (90, 10, 35);
-INSERT INTO `banqtechcore_userrolerel` VALUES (91, 10, 36);
-INSERT INTO `banqtechcore_userrolerel` VALUES (92, 10, 37);
-INSERT INTO `banqtechcore_userrolerel` VALUES (93, 10, 38);
-INSERT INTO `banqtechcore_userrolerel` VALUES (94, 10, 39);
-INSERT INTO `banqtechcore_userrolerel` VALUES (95, 10, 40);
-INSERT INTO `banqtechcore_userrolerel` VALUES (96, 10, 41);
-INSERT INTO `banqtechcore_userrolerel` VALUES (97, 10, 42);
-INSERT INTO `banqtechcore_userrolerel` VALUES (99, 8, 43);
-INSERT INTO `banqtechcore_userrolerel` VALUES (100, 8, 44);
-INSERT INTO `banqtechcore_userrolerel` VALUES (101, 10, 45);
-INSERT INTO `banqtechcore_userrolerel` VALUES (102, 10, 46);
-INSERT INTO `banqtechcore_userrolerel` VALUES (103, 10, 47);
-INSERT INTO `banqtechcore_userrolerel` VALUES (104, 10, 48);
-INSERT INTO `banqtechcore_userrolerel` VALUES (105, 10, 49);
-INSERT INTO `banqtechcore_userrolerel` VALUES (107, 10, 50);
-INSERT INTO `banqtechcore_userrolerel` VALUES (108, 10, 51);
-INSERT INTO `banqtechcore_userrolerel` VALUES (109, 10, 52);
-INSERT INTO `banqtechcore_userrolerel` VALUES (110, 10, 53);
-INSERT INTO `banqtechcore_userrolerel` VALUES (111, 10, 54);
-INSERT INTO `banqtechcore_userrolerel` VALUES (112, 10, 55);
-INSERT INTO `banqtechcore_userrolerel` VALUES (115, 10, 56);
-INSERT INTO `banqtechcore_userrolerel` VALUES (117, 8, 57);
-INSERT INTO `banqtechcore_userrolerel` VALUES (120, 10, 60);
-INSERT INTO `banqtechcore_userrolerel` VALUES (121, 10, 61);
-INSERT INTO `banqtechcore_userrolerel` VALUES (122, 10, 62);
-INSERT INTO `banqtechcore_userrolerel` VALUES (124, 10, 63);
-INSERT INTO `banqtechcore_userrolerel` VALUES (125, 10, 64);
-INSERT INTO `banqtechcore_userrolerel` VALUES (126, 10, 65);
-INSERT INTO `banqtechcore_userrolerel` VALUES (127, 10, 66);
-INSERT INTO `banqtechcore_userrolerel` VALUES (128, 10, 67);
-INSERT INTO `banqtechcore_userrolerel` VALUES (130, 10, 68);
-INSERT INTO `banqtechcore_userrolerel` VALUES (131, 10, 69);
-INSERT INTO `banqtechcore_userrolerel` VALUES (133, 10, 71);
-INSERT INTO `banqtechcore_userrolerel` VALUES (134, 10, 72);
-INSERT INTO `banqtechcore_userrolerel` VALUES (135, 10, 70);
-INSERT INTO `banqtechcore_userrolerel` VALUES (137, 8, 28);
-INSERT INTO `banqtechcore_userrolerel` VALUES (138, 7, 73);
-INSERT INTO `banqtechcore_userrolerel` VALUES (139, 7, 74);
-INSERT INTO `banqtechcore_userrolerel` VALUES (141, 7, 75);
-INSERT INTO `banqtechcore_userrolerel` VALUES (142, 7, 58);
-INSERT INTO `banqtechcore_userrolerel` VALUES (143, 10, 76);
-INSERT INTO `banqtechcore_userrolerel` VALUES (144, 7, 30);
-INSERT INTO `banqtechcore_userrolerel` VALUES (145, 7, 59);
-INSERT INTO `banqtechcore_userrolerel` VALUES (146, 7, 29);
+INSERT INTO `umscore_userrolerel` VALUES (27, 6, 1);
+INSERT INTO `umscore_userrolerel` VALUES (29, 6, 3);
+INSERT INTO `umscore_userrolerel` VALUES (30, 6, 4);
+INSERT INTO `umscore_userrolerel` VALUES (31, 6, 5);
+INSERT INTO `umscore_userrolerel` VALUES (32, 6, 6);
+INSERT INTO `umscore_userrolerel` VALUES (33, 6, 7);
+INSERT INTO `umscore_userrolerel` VALUES (34, 6, 8);
+INSERT INTO `umscore_userrolerel` VALUES (38, 6, 9);
+INSERT INTO `umscore_userrolerel` VALUES (39, 7, 2);
+INSERT INTO `umscore_userrolerel` VALUES (41, 7, 11);
+INSERT INTO `umscore_userrolerel` VALUES (45, 7, 12);
+INSERT INTO `umscore_userrolerel` VALUES (51, 7, 15);
+INSERT INTO `umscore_userrolerel` VALUES (54, 7, 16);
+INSERT INTO `umscore_userrolerel` VALUES (55, 8, 14);
+INSERT INTO `umscore_userrolerel` VALUES (56, 7, 10);
+INSERT INTO `umscore_userrolerel` VALUES (57, 7, 13);
+INSERT INTO `umscore_userrolerel` VALUES (58, 7, 17);
+INSERT INTO `umscore_userrolerel` VALUES (59, 8, 18);
+INSERT INTO `umscore_userrolerel` VALUES (60, 7, 19);
+INSERT INTO `umscore_userrolerel` VALUES (61, 8, 20);
+INSERT INTO `umscore_userrolerel` VALUES (62, 10, 21);
+INSERT INTO `umscore_userrolerel` VALUES (65, 10, 22);
+INSERT INTO `umscore_userrolerel` VALUES (67, 10, 23);
+INSERT INTO `umscore_userrolerel` VALUES (68, 10, 24);
+INSERT INTO `umscore_userrolerel` VALUES (70, 10, 25);
+INSERT INTO `umscore_userrolerel` VALUES (72, 10, 27);
+INSERT INTO `umscore_userrolerel` VALUES (76, 6, 31);
+INSERT INTO `umscore_userrolerel` VALUES (83, 7, 32);
+INSERT INTO `umscore_userrolerel` VALUES (86, 10, 26);
+INSERT INTO `umscore_userrolerel` VALUES (88, 10, 33);
+INSERT INTO `umscore_userrolerel` VALUES (89, 10, 34);
+INSERT INTO `umscore_userrolerel` VALUES (90, 10, 35);
+INSERT INTO `umscore_userrolerel` VALUES (91, 10, 36);
+INSERT INTO `umscore_userrolerel` VALUES (92, 10, 37);
+INSERT INTO `umscore_userrolerel` VALUES (93, 10, 38);
+INSERT INTO `umscore_userrolerel` VALUES (94, 10, 39);
+INSERT INTO `umscore_userrolerel` VALUES (95, 10, 40);
+INSERT INTO `umscore_userrolerel` VALUES (96, 10, 41);
+INSERT INTO `umscore_userrolerel` VALUES (97, 10, 42);
+INSERT INTO `umscore_userrolerel` VALUES (99, 8, 43);
+INSERT INTO `umscore_userrolerel` VALUES (100, 8, 44);
+INSERT INTO `umscore_userrolerel` VALUES (101, 10, 45);
+INSERT INTO `umscore_userrolerel` VALUES (102, 10, 46);
+INSERT INTO `umscore_userrolerel` VALUES (103, 10, 47);
+INSERT INTO `umscore_userrolerel` VALUES (104, 10, 48);
+INSERT INTO `umscore_userrolerel` VALUES (105, 10, 49);
+INSERT INTO `umscore_userrolerel` VALUES (107, 10, 50);
+INSERT INTO `umscore_userrolerel` VALUES (108, 10, 51);
+INSERT INTO `umscore_userrolerel` VALUES (109, 10, 52);
+INSERT INTO `umscore_userrolerel` VALUES (110, 10, 53);
+INSERT INTO `umscore_userrolerel` VALUES (111, 10, 54);
+INSERT INTO `umscore_userrolerel` VALUES (112, 10, 55);
+INSERT INTO `umscore_userrolerel` VALUES (115, 10, 56);
+INSERT INTO `umscore_userrolerel` VALUES (117, 8, 57);
+INSERT INTO `umscore_userrolerel` VALUES (120, 10, 60);
+INSERT INTO `umscore_userrolerel` VALUES (121, 10, 61);
+INSERT INTO `umscore_userrolerel` VALUES (122, 10, 62);
+INSERT INTO `umscore_userrolerel` VALUES (124, 10, 63);
+INSERT INTO `umscore_userrolerel` VALUES (125, 10, 64);
+INSERT INTO `umscore_userrolerel` VALUES (126, 10, 65);
+INSERT INTO `umscore_userrolerel` VALUES (127, 10, 66);
+INSERT INTO `umscore_userrolerel` VALUES (128, 10, 67);
+INSERT INTO `umscore_userrolerel` VALUES (130, 10, 68);
+INSERT INTO `umscore_userrolerel` VALUES (131, 10, 69);
+INSERT INTO `umscore_userrolerel` VALUES (133, 10, 71);
+INSERT INTO `umscore_userrolerel` VALUES (134, 10, 72);
+INSERT INTO `umscore_userrolerel` VALUES (135, 10, 70);
+INSERT INTO `umscore_userrolerel` VALUES (137, 8, 28);
+INSERT INTO `umscore_userrolerel` VALUES (138, 7, 73);
+INSERT INTO `umscore_userrolerel` VALUES (139, 7, 74);
+INSERT INTO `umscore_userrolerel` VALUES (141, 7, 75);
+INSERT INTO `umscore_userrolerel` VALUES (142, 7, 58);
+INSERT INTO `umscore_userrolerel` VALUES (143, 10, 76);
+INSERT INTO `umscore_userrolerel` VALUES (144, 7, 30);
+INSERT INTO `umscore_userrolerel` VALUES (145, 7, 59);
+INSERT INTO `umscore_userrolerel` VALUES (146, 7, 29);
 
 -- ----------------------------
 -- Table structure for bay_anywork_confirm
@@ -258,7 +258,7 @@ CREATE TABLE `bay_anywork_confirm`  (
   CONSTRAINT `bay_anywork_confirm_ibfk_1` FOREIGN KEY (`list_id`) REFERENCES `bay_list_user_rel` (`rel_id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_anywork_confirm_ibfk_2` FOREIGN KEY (`pvh_id`) REFERENCES `bay_pvh_user_rel` (`pvh_user_rel_id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_anywork_confirm_ibfk_3` FOREIGN KEY (`work_id`) REFERENCES `bay_work_user_rel` (`work_user_rel_id`) ON DELETE CASCADE ON UPDATE RESTRICT,
-  CONSTRAINT `bay_anywork_confirm_ibfk_4` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
+  CONSTRAINT `bay_anywork_confirm_ibfk_4` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 548 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -388,7 +388,7 @@ CREATE TABLE `bay_del_waiting`  (
   INDEX `delivery_id`(`delivery_id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `bay_del_waiting_ibfk_1` FOREIGN KEY (`delivery_id`) REFERENCES `del_delivery` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
-  CONSTRAINT `bay_del_waiting_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
+  CONSTRAINT `bay_del_waiting_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 65 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -492,7 +492,7 @@ CREATE TABLE `bay_list_user_rel`  (
   INDEX `del_product_id`(`del_product_id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `bay_list_user_rel_ibfk_1` FOREIGN KEY (`del_product_id`) REFERENCES `del_deliveryproduct_rel` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
-  CONSTRAINT `bay_list_user_rel_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+  CONSTRAINT `bay_list_user_rel_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 675 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -515,7 +515,7 @@ CREATE TABLE `bay_list_user_rel_confirm`  (
   INDEX `list_user_rel_id`(`list_user_rel_id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `bay_list_user_rel_confirm_ibfk_1` FOREIGN KEY (`list_user_rel_id`) REFERENCES `bay_list_user_rel` (`rel_id`) ON DELETE CASCADE ON UPDATE RESTRICT,
-  CONSTRAINT `bay_list_user_rel_confirm_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
+  CONSTRAINT `bay_list_user_rel_confirm_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 789 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -774,8 +774,8 @@ CREATE TABLE `bay_pvh_kusok`  (
   `kusok_status` int(11) NULL DEFAULT 0,
   PRIMARY KEY (`kusok_id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
-  CONSTRAINT `bay_pvh_kusok_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
-  CONSTRAINT `bay_pvh_kusok_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+  CONSTRAINT `bay_pvh_kusok_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
+  CONSTRAINT `bay_pvh_kusok_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 52 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci COMMENT = '0 - shine \r\n1- hiigdej baigaa \r\n2 - hiigdej duussan ' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -814,7 +814,7 @@ CREATE TABLE `bay_pvh_user_rel`  (
   PRIMARY KEY (`pvh_user_rel_id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   INDEX `detail_id`(`detail_id`) USING BTREE,
-  CONSTRAINT `bay_pvh_user_rel_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
+  CONSTRAINT `bay_pvh_user_rel_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_pvh_user_rel_ibfk_2` FOREIGN KEY (`detail_id`) REFERENCES `bay_delproduct_rel_detail` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 145 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
@@ -843,7 +843,7 @@ CREATE TABLE `bay_pvh_user_rel_confirm`  (
   PRIMARY KEY (`pvh_confirm_id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   INDEX `pvh_user_rel_id`(`pvh_user_rel_id`) USING BTREE,
-  CONSTRAINT `bay_pvh_user_rel_confirm_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
+  CONSTRAINT `bay_pvh_user_rel_confirm_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_pvh_user_rel_confirm_ibfk_2` FOREIGN KEY (`pvh_user_rel_id`) REFERENCES `bay_pvh_user_rel` (`pvh_user_rel_id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 47 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
@@ -865,7 +865,7 @@ CREATE TABLE `bay_user_loan`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   INDEX `del_id`(`del_id`) USING BTREE,
-  CONSTRAINT `bay_user_loan_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
+  CONSTRAINT `bay_user_loan_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_user_loan_ibfk_2` FOREIGN KEY (`del_id`) REFERENCES `del_delivery` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
@@ -967,7 +967,7 @@ CREATE TABLE `bay_user_salary_calculation`  (
   `pvh_salary_sum` double NULL DEFAULT 0,
   PRIMARY KEY (`calculation_id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
-  CONSTRAINT `bay_user_salary_calculation_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+  CONSTRAINT `bay_user_salary_calculation_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 105 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -1147,7 +1147,7 @@ CREATE TABLE `bay_work_user_rel`  (
   PRIMARY KEY (`work_user_rel_id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   INDEX `work_id`(`work_id`) USING BTREE,
-  CONSTRAINT `bay_work_user_rel_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
+  CONSTRAINT `bay_work_user_rel_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `bay_work_user_rel_ibfk_2` FOREIGN KEY (`work_id`) REFERENCES `bay_delproduct_rel_work` (`work_id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 95 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
@@ -1176,7 +1176,7 @@ CREATE TABLE `bay_work_user_rel_confirm`  (
   INDEX `work_user_rel_id`(`work_user_rel_id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `bay_work_user_rel_confirm_ibfk_1` FOREIGN KEY (`work_user_rel_id`) REFERENCES `bay_work_user_rel` (`work_user_rel_id`) ON DELETE CASCADE ON UPDATE RESTRICT,
-  CONSTRAINT `bay_work_user_rel_confirm_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+  CONSTRAINT `bay_work_user_rel_confirm_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 42 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -1225,9 +1225,9 @@ CREATE TABLE `del_delivery`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   INDEX `reg_user_id`(`reg_user_id`) USING BTREE,
-  CONSTRAINT `del_delivery_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
-  CONSTRAINT `del_delivery_ibfk_2` FOREIGN KEY (`reg_user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
-  CONSTRAINT `del_delivery_ibfk_3` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+  CONSTRAINT `del_delivery_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
+  CONSTRAINT `del_delivery_ibfk_2` FOREIGN KEY (`reg_user_id`) REFERENCES `umscore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT,
+  CONSTRAINT `del_delivery_ibfk_3` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 540 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci COMMENT = '0 -  shine  zahialaga \r\n1- hiigdej baigaa zahialaga \r\n2-duussan zahialaga ' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -1255,7 +1255,7 @@ CREATE TABLE `del_delivery_calculation`  (
   `is_confirmed` int(11) NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
-  CONSTRAINT `del_delivery_calculation_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+  CONSTRAINT `del_delivery_calculation_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 23 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -3194,7 +3194,7 @@ CREATE TABLE `del_user_product_rel`  (
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   INDEX `product_id`(`product_id`) USING BTREE,
-  CONSTRAINT `del_user_product_rel_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
+  CONSTRAINT `del_user_product_rel_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `del_user_product_rel_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `del_delivery_product` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `del_user_product_rel_ibfk_3` FOREIGN KEY (`product_id`) REFERENCES `del_delivery_product` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 47 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
@@ -3837,7 +3837,7 @@ CREATE TABLE `sys_request_respondent`  (
   INDEX `work_request_id`(`work_request_id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `sys_request_respondent_ibfk_1` FOREIGN KEY (`work_request_id`) REFERENCES `sys_work_request` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
-  CONSTRAINT `sys_request_respondent_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
+  CONSTRAINT `sys_request_respondent_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE SET NULL ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
@@ -3957,7 +3957,7 @@ CREATE TABLE `sys_task_comment`  (
   INDEX `task_id`(`task_id`) USING BTREE,
   INDEX `user_id`(`user_id`) USING BTREE,
   CONSTRAINT `sys_task_comment_ibfk_1` FOREIGN KEY (`task_id`) REFERENCES `sys_task` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
-  CONSTRAINT `sys_task_comment_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `banqtechcore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
+  CONSTRAINT `sys_task_comment_ibfk_2` FOREIGN KEY (`user_id`) REFERENCES `umscore_user` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT
 ) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_unicode_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------

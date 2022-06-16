@@ -452,7 +452,7 @@ public class BanqtechCoreNativeDAOImpl implements BanqtechCoreNativeDAO{
     
     public boolean isUserExistWithCurrentEmail(String email) {
     	try {
-    		String sql = "SELECT count(*) FROM banqtechcore_user WHERE username = ?";
+    		String sql = "SELECT count(*) FROM umscore_user WHERE username = ?";
     	    boolean result = false;
     	    int count = jdbctemplate.queryForObject(sql, new Object[] { email }, Integer.class);
     	    if (count > 0) {

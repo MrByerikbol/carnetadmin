@@ -196,9 +196,9 @@ public class BanqtechCoreSystemController {
         		long userId = obj.getLong("userId");
         		String usernameAndmail = obj.getString("userEmail");
         		String countQuery = "select count(*) "
-        				+ "from banqtechcore_user where UPPER(username) = UPPER('"+usernameAndmail+"') ";
+        				+ "from umscore_user where UPPER(username) = UPPER('"+usernameAndmail+"') ";
         		String countQuery1 = "select count(*) "
-        				+ "from banqtechcore_user where UPPER(email) = UPPER('"+usernameAndmail+"') ";
+        				+ "from umscore_user where UPPER(email) = UPPER('"+usernameAndmail+"') ";
         		long isExist = banqtechCoreService.getCountingQueryResult(countQuery, null);
         		long emailCheck=banqtechCoreService.getCountingQueryResult(countQuery1, null);
         		
@@ -209,7 +209,7 @@ public class BanqtechCoreSystemController {
         		}
 				String oldUserName = null;
 				if(userId>0){
-					String oldSQL = "select username from banqtechcore_user where id = ?";
+					String oldSQL = "select username from umscore_user where id = ?";
 					oldUserName = jdbctemplate.queryForObject(oldSQL,String.class,new Object[]{userId});
 				}
         		if(obj.getString("userPassword").trim().isEmpty()) {
@@ -244,8 +244,7 @@ public class BanqtechCoreSystemController {
         		new_user.setFirstName(firstName);
         		new_user.setLastName(lastName);
         		new_user.setUserType(userType);
-        		new_user.setLoanLimit(loanLimit);
-        		new_user.setShortIntroduction(shortIntroduction);
+
         		
         		new_user.setPhonenumber(phonenumber);
         		if(password!=null)
@@ -292,7 +291,7 @@ public class BanqtechCoreSystemController {
         			}
         			banqtechCoreService.updateObject(new_user);
         		}
-        		String deleteQuery = "delete from banqtechcore_userrolerel where user_id = ? ";
+        		String deleteQuery = "delete from umscore_userrolerel where user_id = ? ";
         		
         		banqtechCoreService.deleteRecord(deleteQuery, new Object[] {userId});
         	
@@ -339,14 +338,13 @@ public class BanqtechCoreSystemController {
 					String userPhone = currentUser.getPhonenumber();
 					String userEmail = currentUser.getEmail();
 					int userType= currentUser.getUserType();
-					double loanLimit = currentUser.getLoanLimit();
-					String shortIntroduction = currentUser.getShortIntroduction();
-					String singleFieldQuery = "select role_id from banqtechcore_userrolerel where user_id=? ";
+
+					String singleFieldQuery = "select role_id from umscore_userrolerel where user_id=? ";
 					long userRoleId 
 						= Integer.parseInt(banqtechCoreService.getCurrentFieldQuery(singleFieldQuery, new Object[] {sUserId}));
 					
 					return new Gson().toJson(new UserDTO(sUserId,firstName,
-							lastName,userPhone,userEmail,userRoleId,userType,loanLimit,shortIntroduction));
+							lastName,userPhone,userEmail,userRoleId,userType));
 					
 					
 				}
@@ -357,7 +355,7 @@ public class BanqtechCoreSystemController {
 			}
 			
     	}
-    	return new Gson().toJson(new UserDTO(0,"","","","",0,0,0,""));
+    	return new Gson().toJson(new UserDTO(0,"","","","",0,0));
     }
     @RequestMapping(value="/deleterecord",method=RequestMethod.POST)
     public void deleteRecods(@RequestBody String jsonStr) throws Exception {
@@ -376,7 +374,7 @@ public class BanqtechCoreSystemController {
     		}
     		if(delIndexes!=null) {
     			System.out.println(delIndexes);
-    			String deleteQuery = "delete from banqtechcore_user where id in ("+delIndexes+")";
+    			String deleteQuery = "delete from umscore_user where id in ("+delIndexes+")";
     			banqtechCoreService.deleteRecord(deleteQuery, null);
     			
     		}

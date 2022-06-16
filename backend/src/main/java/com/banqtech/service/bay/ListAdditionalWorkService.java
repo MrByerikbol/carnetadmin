@@ -451,7 +451,7 @@ public class ListAdditionalWorkService {
 						
 						"	from bay_work_user_rel_confirm c  \r\n" + 
 						"	left join bay_work_user_rel r on c.work_user_rel_id=r.work_user_rel_id\r\n" + 
-						"	left join banqtechcore_user u on c.user_id=u.id\r\n" + 
+						"	left join umscore_user u on c.user_id=u.id\r\n" + 
 						"	left join bay_work_user_rel rr on u.id = rr.user_id\r\n" + 
 						"	where \r\n" + 
 						"		rr.is_active=1\r\n" + 

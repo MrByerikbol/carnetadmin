@@ -80,7 +80,7 @@ public class ClientService {
 					"	CONCAT_WS('-',u.lastname,u.firstname,u.phonenumber) as userInfo  ";
 			 
 			String query = " from del_delivery d \r\n" + 
-								" left join banqtechcore_user u on d.user_id = u.id " +
+								" left join umscore_user u on d.user_id = u.id " +
 								" left join del_deliveryproduct_rel pr on d.id = pr.delivery_id\r\n" + 
 								" left join bay_del_waiting w on d.id = w.delivery_id \r\n" +
 								" left join bay_list_user_rel ur on pr.id = ur.del_product_id "+

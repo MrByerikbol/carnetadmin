@@ -15,7 +15,7 @@ import javax.persistence.Table;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
-@Table(name = "banqtechcore_menubadge")
+@Table(name = "umscore_menubadge")
 @JsonIgnoreProperties({"menu_id"})
 public class MenuBadge implements Serializable {
 	

@@ -22,7 +22,7 @@ import javax.persistence.Transient;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
-@Table(name = "banqtechcore_menu")
+@Table(name = "umscore_menu")
 @JsonIgnoreProperties({ "parent","vroles","parent_id","datecreated","datecreated","listquery","datemodified",
 	"createduser_id","isbadge","iswrapper","handler","hibernateLazyInitializer"})
 public class Menu implements Serializable{
@@ -31,7 +31,7 @@ public class Menu implements Serializable{
     		" select "
     		+ "name as name , "
     		+ "url as url ,"
-    		+ "icon as icon from banqtechcore_menu where name is not null ";
+    		+ "icon as icon from umscore_menu where name is not null ";
     
 	
     private Long id ;

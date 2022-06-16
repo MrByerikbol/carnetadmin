@@ -104,7 +104,7 @@ public class LoanOrderService {
 			 		"u.firstname as firstName , \r\n" + 
 			 		"u.phonenumber as phoneNumber , \r\n" + 
 			 		"u.lastname as lastName \r\n" + 
-			 		"from bay_order_loan l left join banqtechcore_user u on l.user_id=u.id\r\n" ;
+			 		"from bay_order_loan l left join umscore_user u on l.user_id=u.id\r\n" ;
 			 
 			if(filterQuery!=null) {
 				query=query+filterQuery;
@@ -185,7 +185,7 @@ public class LoanOrderService {
 					+ "	as possLoan\r\n"
 					+ "	\r\n"
 					+ "from \r\n"
-					+ "banqtechcore_user u \r\n"
+					+ "umscore_user u \r\n"
 					+ "	left join bay_delivery_loan dl on u.id = dl.dUserId\r\n"
 					+ "	left join bay_loan_info li on u.id=li.luserId where u.id= ? ";
 			

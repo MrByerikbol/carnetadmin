@@ -15,7 +15,7 @@ public class UserDTO implements Serializable{
 	
 	public UserDTO(long userId, String firstName, 
 			String lastName, String userPhone, 
-			String userEmail,long roleId,int userType,double loanLimit,String shortIntroduction) {
+			String userEmail,long roleId,int userType) {
 		super();
 		this.userId = userId;
 		this.firstName = firstName;

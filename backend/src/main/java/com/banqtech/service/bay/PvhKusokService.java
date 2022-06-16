@@ -54,7 +54,7 @@ public class PvhKusokService {
 	 */
 	public boolean saveOrUpdateKusokPvh(PvhKusokDTO pvhKusokDTO) {
 		try {
-			String countQuery = " select count(*) from banqtechcore_user where id=? ";
+			String countQuery = " select count(*) from umscore_user where id=? ";
 			long checkerCount = coreService.getCountingQueryResult(countQuery, new Object[] {pvhKusokDTO.getUserId()});
 			PvhKusok newPvhKusok = null;
 			if(pvhKusokDTO.getUserId()>0 && checkerCount==1) {
@@ -164,7 +164,7 @@ public class PvhKusokService {
 					"		k.total_kusok_price as totalKusokPrice ,\r\n" + 
 					"		date_format(k.created_date,'%Y-%m-%d %H:%i') as createdDate  ";
 			 
-			String query = " from bay_pvh_kusok k left join banqtechcore_user u on k.user_id = u.id "
+			String query = " from bay_pvh_kusok k left join umscore_user u on k.user_id = u.id "
 					+ "	where "
 					+ " k.user_id is not null and "
 					+ "kusok_status in "+dStatusStr+"";
@@ -230,7 +230,7 @@ public class PvhKusokService {
 	        String userDtoPath = "com.banqtech.dto.bay.OrderUserDTO";
 	        String userQuery = "select id as userId ,"
 	        		+ "	 firstname as firstName , "
-	        		+ "	 lastname as lastName ,phonenumber as phoneNumber from banqtechcore_user where id = ?  ";
+	        		+ "	 lastname as lastName ,phonenumber as phoneNumber from umscore_user where id = ?  ";
 	        
 	        
 			Consumer<PvhKusokDTO> consumer = pvhKusok->{
