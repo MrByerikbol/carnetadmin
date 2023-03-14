@@ -93,6 +93,8 @@ public class PortHttpRequest {
         result.put("measures",template.queryForList(measureSQL));
         result.put("productcats",template.queryForList(productCatSQL));
         result.put("inouts",template.queryForList(inoutSQL));
+        //serik nachin hartsaga (daraan zaah bolson ter jilee shuud)  bolov saihan
+        //daa 2022-07-12 @Enu main office
         return result;
     }
 }

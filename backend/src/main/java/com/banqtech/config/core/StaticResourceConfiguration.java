@@ -10,6 +10,7 @@ import java.io.IOException;
 @Configuration
 @EnableWebMvc
 public class StaticResourceConfiguration implements WebMvcConfigurer {
+
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
         registry.addRedirectViewController("/", "index.html");
@@ -22,7 +23,7 @@ public class StaticResourceConfiguration implements WebMvcConfigurer {
 	public void addResourceHandlers(ResourceHandlerRegistry registry) {
       // All resources go to where they should go
       registry
-        .addResourceHandler("/**/*.css", "/**/*.html", "/**/*.js", "/**/*.jsx", "/**/*.jpg","/**/*.svg","/**/*.png", "/**/*.ttf", "/**/*.woff", "/**/*.woff2")
+        .addResourceHandler("/**/*.css", "/**/*.html", "/**/*.js", "/**/*.jsx", "/**/*.jpg","/**/*.svg","/**/*.png", "/**/*.ttf", "/**/*.woff","/**/*.mp4","/**/*.mp3", "/**/*.woff2")
         .setCachePeriod(Integer.MAX_VALUE)
         .addResourceLocations("classpath:/public/","classpath:/static/");
 
